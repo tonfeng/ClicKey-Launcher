@@ -6,12 +6,12 @@
 
 When I first came across small-screen phones with a full physical keyboard, I kept wondering: if a phone could
 avoid deep menu hierarchies and let you reach information and enter content by the shortest path, you would also
-be spared from being distracted by the prompts along the way — no jumping to another screen just to spend more of
-your limited display time.
+be spared from being distracted by the prompts along the way — no jumping to another screen just to spend more
+screen time.
 
 I strongly agree with the Minimal OS philosophy. But I also kept asking whether simplifying too much would make
 everyday life inconvenient, and whether there might be a way for AI to step in more naturally and less intrusively,
-without taking up any more of that screen time.
+without adding to the screen time.
 
 That is where the idea for ClicKey came from:
 
@@ -25,7 +25,7 @@ device tools" into a launcher you can drive without the touchscreen.
 ## Features
 
 - **Home screen**: app list, favorites, weather and date, adjustable font scale and keyboard row height for keyboard phones
-- **Built-in English keyboard**: a simple full keyboard for devices without one, with long-press shortcuts for symbols
+- **Built-in English keyboard and rich CLI operations**: a simple full keyboard for devices without one, with long-press shortcuts for symbols, forming a rich set of CLI combinations
 - **Custom personal modules**: a deliberately simplified todo list and calendar, so everyday use stays simple
 - **AI assistant**: works with OpenClaw or a local CLI runtime; sessions, reminders and voice input; the model can call the device tools below
 - **Device tools**: device status/health, contact creation, SMS search and send, location, photo and video capture, notification actions, system notifications, photo library, personal modules
