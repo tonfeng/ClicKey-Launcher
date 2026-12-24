@@ -568,7 +568,7 @@ internal fun CliExtensionsSettingsScreen(
                                 ExtensionNetworkMode.entries.forEach { mode ->
                                     val selected = currentNetMode == mode
                                     MinimalButton(
-                                        text = mode.label,
+                                        text = stringResource(mode.labelRes()),
                                         onClick = { onSetExtFlags(ext.alias, null, null, mode.name.lowercase(), null, null, null) },
                                         outlined = !selected,
                                         compact = true,
@@ -1032,7 +1032,7 @@ private fun CliAuthEditor(
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             CliAuthMode.entries.forEach { m ->
                 MinimalButton(
-                    m.label,
+                    stringResource(m.labelRes()),
                     { mode = m },
                     outlined = mode != m,
                     compact = true,
@@ -1612,21 +1612,21 @@ private fun CapabilityPermissionRow(
     var dragIndex by remember(level, resetKey) { mutableFloatStateOf(tiers.indexOf(level).coerceAtLeast(0).toFloat()) }
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(capability.title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onBackground)
+            Text(stringResource(capability.titleRes()), fontSize = 14.sp, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onBackground)
             if (capability.dangerous) {
                 Spacer(Modifier.width(6.dp))
                 Text(stringResource(R.string.settings_sensitive), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.weight(1f))
             Text(
-                shown.displayLabel(capability),
+                stringResource(shown.displayLabelRes(capability)),
                 fontSize = 12.sp,
                 color = if (shown == AiPermissionLevel.OFF) MaterialTheme.colorScheme.onSurfaceVariant
                 else MaterialTheme.colorScheme.onBackground
             )
         }
         SettingsCaption(
-            com.clickey.launcher.data.capabilityDescription(capability),
+            stringResource(com.clickey.launcher.data.capabilityDescriptionRes(capability)),
             modifier = Modifier.padding(top = 2.dp, bottom = 8.dp)
         )
         ThreeTierSegmentedSlider(
@@ -1769,7 +1769,7 @@ private fun ThreeTierSegmentedSlider(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = tier.displayLabel(capability),
+                        text = stringResource(tier.displayLabelRes(capability)),
                         fontSize = 11.sp,
                         maxLines = 1,
                         fontWeight = if (isSelected) FontWeight.Medium else FontWeight.Normal,

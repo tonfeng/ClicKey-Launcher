@@ -1,5 +1,7 @@
 package com.clickey.launcher.data
 
+import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import java.io.File
 import java.util.zip.ZipFile
 
@@ -20,66 +22,113 @@ object OfficeDocumentReader {
             "docx" -> extractDocx(file, maxChars)
             "xlsx" -> extractXlsx(file, maxChars)
             "pptx" -> extractPptx(file, maxChars)
-            else -> OfficeExtraction("", false, "暂不支持的 Office 格式: ${file.extension}")
+            else -> OfficeExtraction(
+                "",
+                false,
+                rtText(
+                    R.string.svc_office_err_unsupported_format,
+                    "暂不支持的 Office 格式: ${file.extension}",
+                    file.extension
+                )
+            )
         }
 
-    fun extractDocx(file: File, maxChars: Int = 50_000): OfficeExtraction = readZipXmls(file, maxChars, "Word 文档") { zip, readEntry ->
-        val xml = readEntry("word/document.xml")
-            ?: return@readZipXmls OfficeExtraction("", false, "不是有效的 Word 文档（缺少 word/document.xml）")
-        val text = extractDocxText(xml)
-        if (text.isBlank()) OfficeExtraction("", false, "文档中未提取到文字内容") else OfficeExtraction(text, false)
-    }
-
-    fun extractXlsx(file: File, maxChars: Int = 50_000): OfficeExtraction = readZipXmls(file, maxChars, "Excel 表格") { zip, readEntry ->
-        val sharedStrings = readEntry("xl/sharedStrings.xml")?.let { parseSharedStrings(it) }.orEmpty()
-        val sheetNames = readEntry("xl/workbook.xml")?.let { parseSheetNames(it) }.orEmpty()
-        val sheets = zip.entries().asSequence()
-            .map { it.name }
-            .filter { it.matches(Regex("xl/worksheets/sheet\\d+\\.xml")) }
-            .sortedBy { it.substringAfterLast("sheet").substringBefore(".xml").toIntOrNull() ?: Int.MAX_VALUE }
-            .take(MAX_SHEETS)
-            .toList()
-        if (sheets.isEmpty()) return@readZipXmls OfficeExtraction("", false, "不是有效的 Excel 表格（缺少工作表）")
-
-        val out = StringBuilder()
-        sheets.forEachIndexed { idx, path ->
-            if (out.length >= maxChars) return@forEachIndexed
-            val xml = readEntry(path) ?: return@forEachIndexed
-            val rows = extractSheetRows(xml, sharedStrings)
-            if (rows.isNotBlank()) {
-                if (out.isNotEmpty()) out.append("\n\n")
-                val name = sheetNames.getOrNull(idx)?.takeIf { it.isNotBlank() } ?: "Sheet${idx + 1}"
-                out.append("[工作表: ").append(xmlUnescape(name)).append("]\n").append(rows)
+    fun extractDocx(file: File, maxChars: Int = 50_000): OfficeExtraction =
+        readZipXmls(file, maxChars, rtText(R.string.svc_office_label_docx, "Word 文档")) { zip, readEntry ->
+            val xml = readEntry("word/document.xml") ?: return@readZipXmls OfficeExtraction(
+                "",
+                false,
+                rtText(
+                    R.string.svc_office_err_docx_missing_body,
+                    "不是有效的 Word 文档（缺少 word/document.xml）"
+                )
+            )
+            val text = extractDocxText(xml)
+            if (text.isBlank()) {
+                OfficeExtraction("", false, rtText(R.string.svc_office_err_docx_no_text, "文档中未提取到文字内容"))
+            } else {
+                OfficeExtraction(text, false)
             }
         }
-        if (out.isBlank()) OfficeExtraction("", false, "表格中未提取到内容") else OfficeExtraction(out.toString(), false)
-    }
 
-    fun extractPptx(file: File, maxChars: Int = 50_000): OfficeExtraction = readZipXmls(file, maxChars, "PPT 演示文稿") { zip, readEntry ->
-        val slides = zip.entries().asSequence()
-            .map { it.name }
-            .filter { it.matches(Regex("ppt/slides/slide\\d+\\.xml")) }
-            .sortedBy { it.substringAfterLast("slide").substringBefore(".xml").toIntOrNull() ?: Int.MAX_VALUE }
-            .take(MAX_SLIDES)
-            .toList()
-        if (slides.isEmpty()) return@readZipXmls OfficeExtraction("", false, "不是有效的 PPT（缺少幻灯片）")
+    fun extractXlsx(file: File, maxChars: Int = 50_000): OfficeExtraction =
+        readZipXmls(file, maxChars, rtText(R.string.svc_office_label_xlsx, "Excel 表格")) { zip, readEntry ->
+            val sharedStrings = readEntry("xl/sharedStrings.xml")?.let { parseSharedStrings(it) }.orEmpty()
+            val sheetNames = readEntry("xl/workbook.xml")?.let { parseSheetNames(it) }.orEmpty()
+            val sheets = zip.entries().asSequence()
+                .map { it.name }
+                .filter { it.matches(Regex("xl/worksheets/sheet\\d+\\.xml")) }
+                .sortedBy { it.substringAfterLast("sheet").substringBefore(".xml").toIntOrNull() ?: Int.MAX_VALUE }
+                .take(MAX_SHEETS)
+                .toList()
+            if (sheets.isEmpty()) {
+                return@readZipXmls OfficeExtraction(
+                    "",
+                    false,
+                    rtText(R.string.svc_office_err_xlsx_no_sheets, "不是有效的 Excel 表格（缺少工作表）")
+                )
+            }
 
-        val out = StringBuilder()
-        slides.forEachIndexed { idx, path ->
-            if (out.length >= maxChars) return@forEachIndexed
-            val xml = readEntry(path) ?: return@forEachIndexed
-            val body = extractDrawingParagraphs(xml)
-            val slideNo = path.substringAfterLast("slide").substringBefore(".xml")
-            val notes = readEntry("ppt/notesSlides/notesSlide$slideNo.xml")?.let { extractDrawingParagraphs(it) }.orEmpty()
-            if (body.isNotBlank() || notes.isNotBlank()) {
-                if (out.isNotEmpty()) out.append("\n\n")
-                out.append("[第 ").append(idx + 1).append(" 页]")
-                if (body.isNotBlank()) out.append('\n').append(body)
-                if (notes.isNotBlank()) out.append("\n备注: ").append(notes)
+            val out = StringBuilder()
+            sheets.forEachIndexed { idx, path ->
+                if (out.length >= maxChars) return@forEachIndexed
+                val xml = readEntry(path) ?: return@forEachIndexed
+                val rows = extractSheetRows(xml, sharedStrings)
+                if (rows.isNotBlank()) {
+                    if (out.isNotEmpty()) out.append("\n\n")
+                    val name = xmlUnescape(
+                        sheetNames.getOrNull(idx)?.takeIf { it.isNotBlank() } ?: "Sheet${idx + 1}"
+                    )
+                    out.append(rtText(R.string.svc_office_worksheet_header, "[工作表: $name]", name))
+                    out.append('\n').append(rows)
+                }
+            }
+            if (out.isBlank()) {
+                OfficeExtraction("", false, rtText(R.string.svc_office_err_xlsx_no_text, "表格中未提取到内容"))
+            } else {
+                OfficeExtraction(out.toString(), false)
             }
         }
-        if (out.isBlank()) OfficeExtraction("", false, "幻灯片中未提取到文字") else OfficeExtraction(out.toString(), false)
-    }
+
+    fun extractPptx(file: File, maxChars: Int = 50_000): OfficeExtraction =
+        readZipXmls(file, maxChars, rtText(R.string.svc_office_label_pptx, "PPT 演示文稿")) { zip, readEntry ->
+            val slides = zip.entries().asSequence()
+                .map { it.name }
+                .filter { it.matches(Regex("ppt/slides/slide\\d+\\.xml")) }
+                .sortedBy { it.substringAfterLast("slide").substringBefore(".xml").toIntOrNull() ?: Int.MAX_VALUE }
+                .take(MAX_SLIDES)
+                .toList()
+            if (slides.isEmpty()) {
+                return@readZipXmls OfficeExtraction(
+                    "",
+                    false,
+                    rtText(R.string.svc_office_err_pptx_no_slides, "不是有效的 PPT（缺少幻灯片）")
+                )
+            }
+
+            val out = StringBuilder()
+            slides.forEachIndexed { idx, path ->
+                if (out.length >= maxChars) return@forEachIndexed
+                val xml = readEntry(path) ?: return@forEachIndexed
+                val body = extractDrawingParagraphs(xml)
+                val slideNo = path.substringAfterLast("slide").substringBefore(".xml")
+                val notes = readEntry("ppt/notesSlides/notesSlide$slideNo.xml")
+                    ?.let { extractDrawingParagraphs(it) }.orEmpty()
+                if (body.isNotBlank() || notes.isNotBlank()) {
+                    if (out.isNotEmpty()) out.append("\n\n")
+                    out.append(rtText(R.string.svc_office_slide_header, "[第 ${idx + 1} 页]", idx + 1))
+                    if (body.isNotBlank()) out.append('\n').append(body)
+                    if (notes.isNotBlank()) {
+                        out.append(rtText(R.string.svc_office_slide_notes, "\n备注: $notes", notes))
+                    }
+                }
+            }
+            if (out.isBlank()) {
+                OfficeExtraction("", false, rtText(R.string.svc_office_err_pptx_no_text, "幻灯片中未提取到文字"))
+            } else {
+                OfficeExtraction(out.toString(), false)
+            }
+        }
 
     private inline fun readZipXmls(
         file: File,
@@ -87,7 +136,9 @@ object OfficeDocumentReader {
         label: String,
         block: (ZipFile, (String) -> String?) -> OfficeExtraction
     ): OfficeExtraction {
-        if (!file.isFile) return OfficeExtraction("", false, "文件不存在")
+        if (!file.isFile) {
+            return OfficeExtraction("", false, rtText(R.string.svc_office_err_file_missing, "文件不存在"))
+        }
         return runCatching {
             ZipFile(file).use { zip ->
                 val oversized = booleanArrayOf(false)
@@ -114,7 +165,11 @@ object OfficeDocumentReader {
                 )
             }
         }.getOrElse { e ->
-            OfficeExtraction("", false, e.message ?: "$label 解析失败")
+            OfficeExtraction(
+                "",
+                false,
+                e.message ?: rtText(R.string.svc_office_err_parse_failed, "$label 解析失败", label)
+            )
         }
     }
 

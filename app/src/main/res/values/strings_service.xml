@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Location service notification -->
+    <string name="svc_location_channel_name">Location update service</string>
+    <string name="svc_location_channel_desc">Refreshes the location cache periodically so AI tools can read it directly</string>
+    <string name="svc_location_state_fetching">Getting location…</string>
+    <string name="svc_location_state_updated">Location updated · %1$s</string>
+    <string name="svc_location_state_plugin_updated">Plugin location updated · %1$s · %2$s</string>
+    <string name="svc_location_state_cached">No new location · %1$s %2$s (%3$s)</string>
+    <string name="svc_location_cache_source">Cache</string>
+    <string name="svc_location_cache_source_plugin">%1$s cache</string>
+    <string name="svc_location_state_unavailable">Unable to get the location right now · %1$s</string>
+    <string name="svc_location_action_force_refresh">Refresh now</string>
+    <string name="svc_location_age_minutes">%1$d min ago</string>
+    <string name="svc_location_age_hours">%1$d hr ago</string>
+    <string name="svc_location_age_days">%1$d d ago</string>
+
+    <!-- Location plugin client -->
+    <string name="svc_plugin_status_no_response">The plugin is not responding</string>
+    <string name="svc_plugin_status_unknown">Unknown status</string>
+    <string name="svc_plugin_err_not_configured">No location plugin selected</string>
+    <string name="svc_plugin_err_call_failed">Plugin call failed</string>
+    <string name="svc_plugin_err_reported_failure">The plugin reported a failure</string>
+    <string name="svc_plugin_err_coord_not_wgs84">The plugin coordinate reference is not WGS-84</string>
+    <string name="svc_plugin_err_invalid_coord">The plugin returned invalid coordinates</string>
+    <string name="svc_plugin_err_not_installed">The plugin is not installed</string>
+    <string name="svc_plugin_err_authority_taken">This authority is already in use by %1$s</string>
+    <string name="svc_plugin_err_signature_mismatch">The plugin signature does not match the saved record. Please choose it again</string>
+    <string name="svc_plugin_err_no_return">The plugin returned nothing</string>
+
+    <!-- Weather lookup -->
+    <string name="svc_weather_err_city_empty">City cannot be empty</string>
+    <string name="svc_weather_err_city_not_found">City not found: %1$s</string>
+    <string name="svc_weather_err_city_not_set">No weather city is set</string>
+    <string name="svc_weather_err_response_invalid">The weather service returned an unexpected response</string>
+
+    <!-- Office documents -->
+    <string name="svc_office_err_unsupported_format">Unsupported Office format: %1$s</string>
+    <string name="svc_office_err_docx_missing_body">Not a valid Word document (word/document.xml is missing)</string>
+    <string name="svc_office_err_docx_no_text">No text was extracted from the document</string>
+    <string name="svc_office_err_xlsx_no_sheets">Not a valid Excel workbook (no worksheets)</string>
+    <string name="svc_office_err_xlsx_no_text">No content was extracted from the worksheets</string>
+    <string name="svc_office_err_pptx_no_slides">Not a valid PPT (no slides)</string>
+    <string name="svc_office_err_pptx_no_text">No text was extracted from the slides</string>
+    <string name="svc_office_err_file_missing">The file does not exist</string>
+    <string name="svc_office_err_parse_failed">%1$s parsing failed</string>
+    <string name="svc_office_label_docx">Word document</string>
+    <string name="svc_office_label_xlsx">Excel workbook</string>
+    <string name="svc_office_label_pptx">Presentation</string>
+    <string name="svc_office_worksheet_header">[Worksheet: %1$s]</string>
+    <string name="svc_office_slide_header">[Slide %1$d]</string>
+    <string name="svc_office_slide_notes">\nNotes: %1$s</string>
+
+    <!-- Shared content -->
+    <string name="svc_share_label_files_count">%1$d files</string>
+    <string name="svc_share_label_items_with_text">%1$s and %2$d more items</string>
+    <string name="svc_share_label_text">Shared text</string>
+    <string name="svc_share_prompt_intro">The following content was shared with me. Handle it by type: summarize the key points of documents or articles; explain the purpose of code, configuration or logs and analyze potential issues; if the content itself is a clear task request, complete it directly:</string>
+    <string name="svc_share_prompt_text_truncated">\n... (content too long, truncated)</string>
+    <string name="svc_share_prompt_file_truncated">\n... (file too long, truncated)</string>
+</resources>

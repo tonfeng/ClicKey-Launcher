@@ -399,6 +399,8 @@ private fun HomeHeader(
         animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
         label = "aiBottomPad"
     )
+    // 「未选择」与 MainActivity 生成的 aiLabel 用同一个资源，避免按语言比较失败
+    val notSelectedLabel = stringResource(R.string.core_not_selected)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(Modifier.height(vPad))
@@ -495,7 +497,7 @@ private fun HomeHeader(
                     .combinedClickable(
                         onClick = {
                             if (aiLabel == "Claw") onOpenOc()
-                            else if (aiLabel == "未选择") onOpenSettings()
+                            else if (aiLabel == notSelectedLabel) onOpenSettings()
                             else onOpenCliSettings()
                         },
                         onLongClick = onOpenSettings

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 能力名称（AiCapability） -->
+    <string name="label_cap_device">设备状态</string>
+    <string name="label_cap_apps">已安装应用</string>
+    <string name="label_cap_notifications">通知监听</string>
+    <string name="label_cap_contacts">通讯录</string>
+    <string name="label_cap_calendar">日历</string>
+    <string name="label_cap_calls">通话记录与拨号</string>
+    <string name="label_cap_sms">短信</string>
+    <string name="label_cap_location">位置</string>
+    <string name="label_cap_camera">相机</string>
+    <string name="label_cap_photos">相册照片</string>
+    <string name="label_cap_screen">屏幕与界面控制</string>
+    <string name="label_cap_motion">运动与计步</string>
+    <string name="label_cap_files">文件访问</string>
+    <string name="label_cap_plugins">扩展与技能</string>
+    <string name="label_cap_personal">软件内部个人事务</string>
+
+    <!-- 能力说明 -->
+    <string name="label_cap_desc_device">读取设备型号、系统版本、电量、网络、存储与权限状态，供 AI 了解设备运行情况（device.status / device.health / device.permissions）</string>
+    <string name="label_cap_desc_apps">搜索已安装应用，并在允许时打开指定应用</string>
+    <string name="label_cap_desc_notifications">监听其他应用的通知，支持读取通知列表、执行打开/清除/快捷回复，以及由 AI 发送通知</string>
+    <string name="label_cap_desc_contacts">搜索或新增通讯录联系人</string>
+    <string name="label_cap_desc_calendar">读取或新增日历日程</string>
+    <string name="label_cap_desc_calls">查询通话记录</string>
+    <string name="label_cap_desc_sms">搜索或发送短信</string>
+    <string name="label_cap_desc_location">获取设备当前位置；可在调用时选择精确或模糊位置</string>
+    <string name="label_cap_desc_camera">使用相机拍照或录制短视频</string>
+    <string name="label_cap_desc_photos">读取相册最近照片的元数据</string>
+    <string name="label_cap_desc_screen">录屏或控制界面（暂未开放）</string>
+    <string name="label_cap_desc_motion">读取运动与计步数据（暂未开放）</string>
+    <string name="label_cap_desc_files">读取或写入已授权的文件夹</string>
+    <string name="label_cap_desc_plugins">管理 CLI 扩展与技能</string>
+    <string name="label_cap_desc_personal">读取 ClicKey 内记录的待办事项、笔记与计时器状态</string>
+
+    <!-- 权限档位（AiPermissionLevel） -->
+    <string name="label_perm_off">关闭</string>
+    <string name="label_perm_local">本地读写</string>
+    <string name="label_perm_ai_read">AI 读取</string>
+    <string name="label_perm_ai">AI 读写</string>
+    <string name="label_perm_ai_exposed">AI 暴露</string>
+
+    <!-- 页面名称（Screen） -->
+    <string name="label_screen_home">桌面</string>
+    <string name="label_screen_notes">笔记</string>
+    <string name="label_screen_todos">待办</string>
+    <string name="label_screen_calendar">日历</string>
+    <string name="label_screen_phone">电话</string>
+    <string name="label_screen_timer">计时器</string>
+    <string name="label_screen_openclaw">OpenClaw</string>
+    <string name="label_screen_notifications">通知</string>
+    <string name="label_screen_settings">设置</string>
+    <string name="label_screen_settings_cli">CLI 扩展</string>
+    <string name="label_screen_settings_cli_advanced">扩展高级配置</string>
+    <string name="label_screen_settings_skills">技能管理</string>
+
+    <!-- CLI 命令结果标记 -->
+    <string name="label_badge_long_output">长输出</string>
+    <string name="label_badge_cancelled">已取消 · %1$s</string>
+    <string name="label_badge_timeout">执行超时 · %1$s</string>
+    <string name="label_badge_error">错误</string>
+    <string name="label_badge_failed">执行失败 · %1$s</string>
+    <string name="label_badge_exit_code">退出码 %1$d · %2$s</string>
+    <string name="label_badge_duration_context">%1$s · 上下文 %2$s</string>
+    <string name="label_badge_done">已完成 · %1$s</string>
+
+    <!-- CLI 扩展认证方式与状态 -->
+    <string name="label_auth_mode_none">无需验证</string>
+    <string name="label_auth_mode_api_key">API 密钥</string>
+    <string name="label_auth_mode_oauth">OAuth 登录</string>
+    <string name="label_auth_state_not_required">无需登录</string>
+    <string name="label_auth_state_missing_credential">未配置凭证</string>
+    <string name="label_auth_state_api_key_ready">API 密钥已配置</string>
+    <string name="label_auth_state_oauth_pending">等待 OAuth 授权</string>
+    <string name="label_auth_state_oauth_authenticated">OAuth 已授权</string>
+    <string name="label_auth_api_key_missing">未配置 API 密钥</string>
+    <string name="label_auth_api_key_saved">API 密钥已保存</string>
+    <string name="label_auth_api_key_synced">API 密钥已保存 · 已写入登录态</string>
+    <string name="label_auth_logged_in">已登录: %1$s</string>
+    <string name="label_auth_logged_in_no_account">已登录</string>
+    <string name="label_auth_oauth_confirm">等待浏览器授权确认</string>
+    <string name="label_auth_not_logged_in">未登录</string>
+
+    <!-- CLI 扩展实例状态 -->
+    <string name="label_instance_starting">◌ 启动中…</string>
+    <string name="label_instance_running_port">● 运行中 · :%1$d</string>
+    <string name="label_instance_running_nat">● 运行中 · :%1$d→:%2$d</string>
+    <string name="label_instance_running_pid">● 运行中 · PID %1$d</string>
+    <string name="label_instance_stopped">○ 已停止</string>
+    <string name="label_instance_exited">✕ 异常退出 (%1$d)</string>
+
+    <!-- 扩展网络暴露模式 -->
+    <string name="label_net_loopback">内部回环</string>
+    <string name="label_net_loopback_desc">仅监听 127.0.0.1，仅本机与 AI 可访问</string>
+    <string name="label_net_nat">NAT 映射</string>
+    <string name="label_net_nat_desc">进程仅监听回环，由 ClicKey 转发指定外部端口到局域网</string>
+    <string name="label_net_passthrough">透传</string>
+    <string name="label_net_passthrough_desc">不限制监听地址与协议，直接绑定任意网卡/IPv6/广播</string>
+
+    <!-- OpenClaw 思考等级 -->
+    <string name="label_thinking_off">关闭</string>
+    <string name="label_thinking_minimal">极低</string>
+    <string name="label_thinking_low">低</string>
+    <string name="label_thinking_medium">中</string>
+    <string name="label_thinking_high">高</string>
+    <string name="label_thinking_xhigh">极高</string>
+    <string name="label_thinking_adaptive">自适应</string>
+    <string name="label_thinking_max">最大</string>
+
+    <!-- OpenClaw 节点协议提示（模型可见） -->
+    <string name="label_node_local_mode">本地模式已开启，节点能力未向 AI 开放；请引导用户在设置中关闭「本地模式」，不要编造已执行结果</string>
+    <string name="label_node_unknown_command">未适配的节点指令: %1$s</string>
+    <string name="label_node_permission_required">「%1$s」未获得系统授权；请引导用户在系统设置中为 ClicKey 授权，不要编造已执行结果</string>
+    <string name="label_node_level_ai_read_write">「%1$s」当前为「AI 读取」，AI 只能读取不能发送或修改；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「%2$s」，不要编造已执行结果</string>
+    <string name="label_node_level_ai_read_blocked">「%1$s」当前为「AI 读取」，无法执行该操作；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「%2$s」，不要编造已执行结果</string>
+    <string name="label_node_level_local">「%1$s」当前为「本地读写」，仅本机可用，未向 AI 开放；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「AI 读取」或「%2$s」，不要编造已执行结果</string>
+    <string name="label_node_level_off">「%1$s」当前已关闭；请引导用户在 设置 › 系统与权限 › 能力权限 中开启，不要编造已执行结果</string>
+    <string name="label_node_level_other">「%1$s」当前档位不允许该操作；请引导用户在 设置 › 系统与权限 › 能力权限 中调整</string>
+</resources>

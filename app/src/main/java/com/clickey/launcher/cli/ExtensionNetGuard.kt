@@ -1,7 +1,9 @@
 package com.clickey.launcher.cli
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import java.io.File
 import kotlinx.serialization.json.Json
 
@@ -10,10 +12,37 @@ import kotlinx.serialization.json.Json
  * 未开启「网络暴露」时，将 0.0.0.0 / :: / 非回环地址强制收敛到 127.0.0.1，仅允许本机回环访问；
  * 开启后允许监听局域网地址，并在状态栏与设置页展示局域网访问 URL。
  */
-enum class ExtensionNetworkMode(val label: String, val description: String) {
+enum class ExtensionNetworkMode(
+    /** 中文原文，仅用于日志与无 Context 回退；UI 请使用 [labelRes] */
+    private val labelText: String,
+    /** 中文原文，仅用于日志与无 Context 回退；UI 请使用 [descriptionRes] */
+    private val descriptionText: String
+) {
     LOOPBACK("内部回环", "仅监听 127.0.0.1，仅本机与 AI 可访问"),
     NAT("NAT 映射", "进程仅监听回环，由 ClicKey 转发指定外部端口到局域网"),
     PASSTHROUGH("透传", "不限制监听地址与协议，直接绑定任意网卡/IPv6/广播");
+
+    /** 模式名称（无 Context：优先读 Application 资源，无上下文时回退中文原文） */
+    val label: String get() = rtText(labelRes(), labelText)
+
+    /** 模式说明（无 Context：优先读 Application 资源，无上下文时回退中文原文） */
+    val description: String get() = rtText(descriptionRes(), descriptionText)
+
+    /** 模式名称的字符串资源 */
+    @StringRes
+    fun labelRes(): Int = when (this) {
+        LOOPBACK -> R.string.label_net_loopback
+        NAT -> R.string.label_net_nat
+        PASSTHROUGH -> R.string.label_net_passthrough
+    }
+
+    /** 模式说明的字符串资源 */
+    @StringRes
+    fun descriptionRes(): Int = when (this) {
+        LOOPBACK -> R.string.label_net_loopback_desc
+        NAT -> R.string.label_net_nat_desc
+        PASSTHROUGH -> R.string.label_net_passthrough_desc
+    }
 
     companion object {
         fun from(raw: String?): ExtensionNetworkMode =

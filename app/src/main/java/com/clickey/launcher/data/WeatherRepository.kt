@@ -1,5 +1,7 @@
 package com.clickey.launcher.data
 
+import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -71,8 +73,9 @@ class WeatherRepository(private val settingsRepo: SettingsRepository) {
 
     suspend fun setCity(city: String): Result<WeatherInfo> = withContext(Dispatchers.IO) {
         runCatching {
-            require(city.isNotBlank()) { "城市不能为空" }
-            val geo = geocode(city.trim()) ?: error("未找到城市: $city")
+            require(city.isNotBlank()) { rtText(R.string.svc_weather_err_city_empty, "城市不能为空") }
+            val geo = geocode(city.trim())
+                ?: error(rtText(R.string.svc_weather_err_city_not_found, "未找到城市: $city", city))
             val resolvedName = geo.name.ifBlank { city.trim() }
             val info = fetchForecast(geo.latitude, geo.longitude, resolvedName)
             _weather.value = info
@@ -84,11 +87,19 @@ class WeatherRepository(private val settingsRepo: SettingsRepository) {
 
     suspend fun refresh(settings: LauncherSettings): Result<WeatherInfo> = withContext(Dispatchers.IO) {
         runCatching {
-            require(settings.weatherCity.isNotBlank()) { "未设置天气城市" }
+            require(settings.weatherCity.isNotBlank()) {
+                rtText(R.string.svc_weather_err_city_not_set, "未设置天气城市")
+            }
             var lat = settings.weatherLat
             var lon = settings.weatherLon
             if (lat == null || lon == null) {
-                val geo = geocode(settings.weatherCity) ?: error("未找到城市: ${settings.weatherCity}")
+                val geo = geocode(settings.weatherCity) ?: error(
+                    rtText(
+                        R.string.svc_weather_err_city_not_found,
+                        "未找到城市: ${settings.weatherCity}",
+                        settings.weatherCity
+                    )
+                )
                 lat = geo.latitude
                 lon = geo.longitude
                 settingsRepo.setWeatherLocation(settings.weatherCity, lat, lon)
@@ -124,7 +135,7 @@ class WeatherRepository(private val settingsRepo: SettingsRepository) {
                 "&current=temperature_2m,weather_code&timezone=auto"
         )
         val current = json.parseToJsonElement(body).jsonObject["current"]?.jsonObject
-            ?: error("天气接口返回异常")
+            ?: error(rtText(R.string.svc_weather_err_response_invalid, "天气接口返回异常"))
         return WeatherInfo(
             city = city,
             tempC = current["temperature_2m"]?.jsonPrimitive?.double?.toInt() ?: 0,

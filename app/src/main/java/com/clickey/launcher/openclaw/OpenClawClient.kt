@@ -1,7 +1,9 @@
 package com.clickey.launcher.openclaw
 
 import android.content.Context
+import androidx.annotation.StringRes
 import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -146,22 +148,37 @@ fun resolveOcThinkingLevel(session: OcSession?, selectedModel: OcModelOption?): 
     return "off"
 }
 
+/** 思考等级的字符串资源；未知等级返回 null，由调用方回退到服务端名称 */
+@StringRes
+fun ocThinkingDisplayLabelRes(id: String): Int? =
+    when (id.trim().lowercase()) {
+        "off" -> R.string.label_thinking_off
+        "minimal" -> R.string.label_thinking_minimal
+        "low" -> R.string.label_thinking_low
+        "medium" -> R.string.label_thinking_medium
+        "high" -> R.string.label_thinking_high
+        "xhigh" -> R.string.label_thinking_xhigh
+        "adaptive" -> R.string.label_thinking_adaptive
+        "max" -> R.string.label_thinking_max
+        else -> null
+    }
+
 fun ocThinkingDisplayLabel(id: String, serverLabel: String = ""): String =
     when (id.trim().lowercase()) {
-        "off" -> "关闭"
-        "minimal" -> "极低"
-        "low" -> "低"
-        "medium" -> "中"
-        "high" -> "高"
-        "xhigh" -> "极高"
-        "adaptive" -> "自适应"
-        "max" -> "最大"
+        "off" -> rtText(R.string.label_thinking_off, "关闭")
+        "minimal" -> rtText(R.string.label_thinking_minimal, "极低")
+        "low" -> rtText(R.string.label_thinking_low, "低")
+        "medium" -> rtText(R.string.label_thinking_medium, "中")
+        "high" -> rtText(R.string.label_thinking_high, "高")
+        "xhigh" -> rtText(R.string.label_thinking_xhigh, "极高")
+        "adaptive" -> rtText(R.string.label_thinking_adaptive, "自适应")
+        "max" -> rtText(R.string.label_thinking_max, "最大")
         else -> serverLabel.trim().ifBlank { id }
     }
 
 fun inferOcSessionModelName(session: OcSession?, models: List<OcModelOption>): String {
     val ref = session?.model?.trim().orEmpty()
-    if (ref.isEmpty()) return "跟随默认"
+    if (ref.isEmpty()) return rtText(R.string.openclaw_follow_default, "跟随默认")
     val model = models.firstOrNull { it.ref == ref || it.id == ref }
     return model?.name?.takeIf { it.isNotBlank() } ?: ref
 }

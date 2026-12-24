@@ -1,8 +1,10 @@
 package com.clickey.launcher.openclaw
 
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AiCapability
 import com.clickey.launcher.data.AiPermissionLevel
 import com.clickey.launcher.data.capabilityLevel
+import com.clickey.launcher.tool.rtText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -110,12 +112,28 @@ object OpenClawNodeProtocol {
         isSystemGranted: (AiCapability) -> Boolean = { true }
     ): NodeInvokeResult? {
         if (localMode) {
-            return NodeInvokeResult.failure(ERR_AI_EXPOSURE_DISABLED, "本地模式已开启，节点能力未向 AI 开放；请引导用户在设置中关闭「本地模式」，不要编造已执行结果")
+            return NodeInvokeResult.failure(
+                ERR_AI_EXPOSURE_DISABLED,
+                rtText(
+                    R.string.label_node_local_mode,
+                    "本地模式已开启，节点能力未向 AI 开放；请引导用户在设置中关闭「本地模式」，不要编造已执行结果"
+                )
+            )
         }
         val capability = AiCapability.entries.firstOrNull { command in it.nodeCommands }
-            ?: return NodeInvokeResult.failure(ERR_UNKNOWN_COMMAND, "未适配的节点指令: $command")
+            ?: return NodeInvokeResult.failure(
+                ERR_UNKNOWN_COMMAND,
+                rtText(R.string.label_node_unknown_command, "未适配的节点指令: $command", command)
+            )
         if (!isSystemGranted(capability)) {
-            return NodeInvokeResult.failure(ERR_PERMISSION_REQUIRED, "「${capability.title}」未获得系统授权；请引导用户在系统设置中为 ClicKey 授权，不要编造已执行结果")
+            return NodeInvokeResult.failure(
+                ERR_PERMISSION_REQUIRED,
+                rtText(
+                    R.string.label_node_permission_required,
+                    "「${capability.title}」未获得系统授权；请引导用户在系统设置中为 ClicKey 授权，不要编造已执行结果",
+                    capability.title
+                )
+            )
         }
         val level = capabilityLevel(levels, capability)
         val isWrite = com.clickey.launcher.data.WRITE_NODE_COMMANDS.contains(command)
@@ -124,19 +142,43 @@ object OpenClawNodeProtocol {
         return when (level) {
             AiPermissionLevel.AI_READ -> NodeInvokeResult.failure(
                 ERR_AI_EXPOSURE_DISABLED,
-                "「${capability.title}」当前为「AI 读取」，AI 只能读取不能${if (isWrite) "发送或修改" else "读取"}；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「${AiPermissionLevel.AI.displayLabel(capability)}」，不要编造已执行结果"
+                if (isWrite) {
+                    rtText(
+                        R.string.label_node_level_ai_read_write,
+                        "「${capability.title}」当前为「AI 读取」，AI 只能读取不能发送或修改；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「${AiPermissionLevel.AI.displayLabel(capability)}」，不要编造已执行结果",
+                        capability.title, AiPermissionLevel.AI.displayLabel(capability)
+                    )
+                } else {
+                    rtText(
+                        R.string.label_node_level_ai_read_blocked,
+                        "「${capability.title}」当前为「AI 读取」，无法执行该操作；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「${AiPermissionLevel.AI.displayLabel(capability)}」，不要编造已执行结果",
+                        capability.title, AiPermissionLevel.AI.displayLabel(capability)
+                    )
+                }
             )
             AiPermissionLevel.LOCAL -> NodeInvokeResult.failure(
                 ERR_AI_EXPOSURE_DISABLED,
-                "「${capability.title}」当前为「本地读写」，仅本机可用，未向 AI 开放；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「AI 读取」或「${AiPermissionLevel.AI.displayLabel(capability)}」，不要编造已执行结果"
+                rtText(
+                    R.string.label_node_level_local,
+                    "「${capability.title}」当前为「本地读写」，仅本机可用，未向 AI 开放；请引导用户在 设置 › 系统与权限 › 能力权限 中切换为「AI 读取」或「${AiPermissionLevel.AI.displayLabel(capability)}」，不要编造已执行结果",
+                    capability.title, AiPermissionLevel.AI.displayLabel(capability)
+                )
             )
             AiPermissionLevel.OFF -> NodeInvokeResult.failure(
                 ERR_CAPABILITY_DISABLED,
-                "「${capability.title}」当前已关闭；请引导用户在 设置 › 系统与权限 › 能力权限 中开启，不要编造已执行结果"
+                rtText(
+                    R.string.label_node_level_off,
+                    "「${capability.title}」当前已关闭；请引导用户在 设置 › 系统与权限 › 能力权限 中开启，不要编造已执行结果",
+                    capability.title
+                )
             )
             else -> NodeInvokeResult.failure(
                 ERR_AI_EXPOSURE_DISABLED,
-                "「${capability.title}」当前档位不允许该操作；请引导用户在 设置 › 系统与权限 › 能力权限 中调整"
+                rtText(
+                    R.string.label_node_level_other,
+                    "「${capability.title}」当前档位不允许该操作；请引导用户在 设置 › 系统与权限 › 能力权限 中调整",
+                    capability.title
+                )
             )
         }
     }

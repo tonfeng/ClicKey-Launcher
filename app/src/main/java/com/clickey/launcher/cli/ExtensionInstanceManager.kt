@@ -2,10 +2,12 @@ package com.clickey.launcher.cli
 
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import com.clickey.launcher.R
 import com.clickey.launcher.data.AppDatabase
 import com.clickey.launcher.data.SettingsRepository
 import com.clickey.launcher.service.ExtensionHostService
+import com.clickey.launcher.tool.rtText
 import java.io.File
 import java.net.ServerSocket
 import java.util.ArrayDeque
@@ -43,17 +45,48 @@ data class ExtensionInstanceState(
 ) {
     val isActive: Boolean get() = status == InstanceStatus.STARTING || status == InstanceStatus.RUNNING
 
+    /** 实例状态文案的资源，供 Compose 使用；参数见 [statusLabelArgs] */
+    @StringRes
+    fun statusLabelRes(): Int = when (status) {
+        InstanceStatus.STARTING -> R.string.label_instance_starting
+        InstanceStatus.RUNNING -> when {
+            networkMode == ExtensionNetworkMode.NAT && natExternalPort > 0 && natExternalPort != internalPort ->
+                R.string.label_instance_running_nat
+            port > 0 -> R.string.label_instance_running_port
+            else -> R.string.label_instance_running_pid
+        }
+        InstanceStatus.STOPPED -> R.string.label_instance_stopped
+        InstanceStatus.EXITED -> R.string.label_instance_exited
+    }
+
+    /** [statusLabelRes] 的格式化参数；多余的参数会被格式化器忽略 */
+    fun statusLabelArgs(): Array<Any> = when (status) {
+        InstanceStatus.RUNNING -> when {
+            networkMode == ExtensionNetworkMode.NAT && natExternalPort > 0 && natExternalPort != internalPort ->
+                arrayOf<Any>(natExternalPort, internalPort)
+            port > 0 -> arrayOf<Any>(port)
+            else -> arrayOf<Any>(pid)
+        }
+        InstanceStatus.EXITED -> arrayOf<Any>(exitCode ?: -1)
+        else -> emptyArray()
+    }
+
+    /** 状态文案（无 Context：优先读 Application 资源，无上下文时回退中文原文） */
     val statusLabel: String
         get() = when (status) {
-            InstanceStatus.STARTING -> "◌ 启动中…"
+            InstanceStatus.STARTING -> rtText(R.string.label_instance_starting, "◌ 启动中…")
             InstanceStatus.RUNNING -> when {
                 networkMode == ExtensionNetworkMode.NAT && natExternalPort > 0 && natExternalPort != internalPort ->
-                    "● 运行中 · :$natExternalPort→:$internalPort"
-                port > 0 -> "● 运行中 · :$port"
-                else -> "● 运行中 · PID $pid"
+                    rtText(
+                        R.string.label_instance_running_nat,
+                        "● 运行中 · :$natExternalPort→:$internalPort",
+                        natExternalPort, internalPort
+                    )
+                port > 0 -> rtText(R.string.label_instance_running_port, "● 运行中 · :$port", port)
+                else -> rtText(R.string.label_instance_running_pid, "● 运行中 · PID $pid", pid)
             }
-            InstanceStatus.STOPPED -> "○ 已停止"
-            InstanceStatus.EXITED -> "✕ 异常退出 (${exitCode ?: -1})"
+            InstanceStatus.STOPPED -> rtText(R.string.label_instance_stopped, "○ 已停止")
+            InstanceStatus.EXITED -> rtText(R.string.label_instance_exited, "✕ 异常退出 (${exitCode ?: -1})", exitCode ?: -1)
         }
 }
 

@@ -90,7 +90,7 @@ import com.clickey.launcher.openclaw.cronSetEnabled
 import com.clickey.launcher.openclaw.inferOcSessionModelName
 import com.clickey.launcher.openclaw.isOcDefaultMutedSession
 import com.clickey.launcher.openclaw.inferOcSessionModelRef
-import com.clickey.launcher.openclaw.ocThinkingDisplayLabel
+import com.clickey.launcher.openclaw.ocThinkingDisplayLabelRes
 import com.clickey.launcher.openclaw.ocThinkingOptions
 import com.clickey.launcher.openclaw.resolveOcThinkingLevel
 import com.clickey.launcher.openclaw.skillsInstall
@@ -130,6 +130,11 @@ private fun ocTabLabel(tab: String): String = when (tab) {
     "语音" -> stringResource(R.string.openclaw_tab_voice)
     else -> tab
 }
+
+/** 思考等级：已知等级走本地化文案，未知等级回退到服务端名称 */
+@Composable
+private fun ocThinkingLabel(id: String, serverLabel: String): String =
+    ocThinkingDisplayLabelRes(id)?.let { stringResource(it) } ?: serverLabel.trim().ifBlank { id }
 
 @Composable
 fun OpenClawScreen(
@@ -576,7 +581,7 @@ private fun OpenClawChatTab(
             }
             Box(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.openclaw_thinking_label, ocThinkingDisplayLabel(currentThinking, thinkingOptions.firstOrNull { it.id == currentThinking }?.label.orEmpty())),
+                    text = stringResource(R.string.openclaw_thinking_label, ocThinkingLabel(currentThinking, thinkingOptions.firstOrNull { it.id == currentThinking }?.label.orEmpty())),
                     fontSize = 10.sp,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -590,7 +595,7 @@ private fun OpenClawChatTab(
                 DropdownMenu(expanded = showThinkingMenu, onDismissRequest = { showThinkingMenu = false }) {
                     thinkingOptions.forEach { opt ->
                         DropdownMenuItem(
-                            text = { Text(ocThinkingDisplayLabel(opt.id, opt.label), fontSize = 12.sp) },
+                            text = { Text(ocThinkingLabel(opt.id, opt.label), fontSize = 12.sp) },
                             onClick = {
                                 showThinkingMenu = false
                                 onSetSessionThinking(sessionKey, opt.id)

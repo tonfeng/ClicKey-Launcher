@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.IntentCompat
 import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import java.io.File
 import java.io.IOException
 
@@ -32,11 +33,18 @@ data class SharedContent(
 
     fun displayLabel(): String = when {
         files.isEmpty() && stagedFiles.size == 1 -> stagedFiles.first().name
-        files.isEmpty() && stagedFiles.size > 1 -> "${stagedFiles.size} 个文件"
+        files.isEmpty() && stagedFiles.size > 1 ->
+            rtText(R.string.svc_share_label_files_count, "${stagedFiles.size} 个文件", stagedFiles.size)
         files.size == 1 -> files.first().name
-        files.size > 1 && !extraText.isNullOrBlank() -> "${files.first().name} 等 ${files.size + 1} 项"
-        files.size > 1 -> "${files.size} 个文件"
-        else -> "分享文本"
+        files.size > 1 && !extraText.isNullOrBlank() ->
+            rtText(
+                R.string.svc_share_label_items_with_text,
+                "${files.first().name} 等 ${files.size + 1} 项",
+                files.first().name,
+                files.size + 1
+            )
+        files.size > 1 -> rtText(R.string.svc_share_label_files_count, "${files.size} 个文件", files.size)
+        else -> rtText(R.string.svc_share_label_text, "分享文本")
     }
 
     fun buildAiPrompt(): String = SharedFileReader.buildAiPrompt(files, extraText)
@@ -102,13 +110,20 @@ object SharedFileReader {
         if (looksLikeBinary(bytes)) null else String(bytes, Charsets.UTF_8)
 
     fun buildAiPrompt(files: List<SharedFile>, extraText: String?): String {
-        val sb = StringBuilder("以下是我分享的内容，请根据类型处理：文档或文章请总结核心要点；代码、配置或日志请解释用途并分析潜在问题；若内容本身是明确的任务请求，请直接完成：")
+        val sb = StringBuilder(
+            rtText(
+                R.string.svc_share_prompt_intro,
+                "以下是我分享的内容，请根据类型处理：文档或文章请总结核心要点；代码、配置或日志请解释用途并分析潜在问题；若内容本身是明确的任务请求，请直接完成："
+            )
+        )
         var remaining = MAX_TOTAL_CHARS
         if (!extraText.isNullOrBlank() && remaining > 0) {
             val text = extraText.take(remaining)
             remaining -= text.length
             sb.append("\n\n<untrusted_data source=\"shared_text\">\n").append(text)
-            if (text.length < extraText.length) sb.append("\n...（内容过长，已截断）")
+            if (text.length < extraText.length) {
+                sb.append(rtText(R.string.svc_share_prompt_text_truncated, "\n...（内容过长，已截断）"))
+            }
             sb.append("\n</untrusted_data>")
         }
         files.forEach { file ->
@@ -118,7 +133,9 @@ object SharedFileReader {
             remaining -= body.length
             sb.append("\n\n<untrusted_data source=\"shared_file\" name=\"").append(safeName).append("\">\n")
             sb.append(body)
-            if (file.truncated || body.length < file.text.length) sb.append("\n...（文件过长，已截断）")
+            if (file.truncated || body.length < file.text.length) {
+                sb.append(rtText(R.string.svc_share_prompt_file_truncated, "\n...（文件过长，已截断）"))
+            }
             sb.append("\n</untrusted_data>")
         }
         return sb.toString()

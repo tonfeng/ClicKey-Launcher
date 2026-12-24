@@ -44,8 +44,12 @@ class LocationService : Service() {
     override fun onCreate() {
         super.onCreate()
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "定位更新服务", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "定时刷新定位缓存，供 AI 工具直接读取"
+            NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.svc_location_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = getString(R.string.svc_location_channel_desc)
                 setShowBadge(false)
             }
         )
@@ -56,7 +60,7 @@ class LocationService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val notif = buildNotification("正在获取定位…")
+        val notif = buildNotification(getString(R.string.svc_location_state_fetching))
         val fgStarted = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
@@ -96,7 +100,7 @@ class LocationService : Service() {
     }
 
     private suspend fun refreshOnce() {
-        updateNotification("正在获取定位…")
+        updateNotification(getString(R.string.svc_location_state_fetching))
         val fix = runCatching {
             PermissionDeviceTools.refreshLocationCache(this, timeoutMs = REFRESH_BUDGET_MS)
         }.getOrNull()
@@ -109,15 +113,25 @@ class LocationService : Service() {
      * 否则界面会长时间停在同一个旧时间上。
      */
     private fun describe(fix: android.location.Location?): String {
-        if (fix == null) return "暂时无法获取定位 · ${timeFmt.format(Date())}"
+        if (fix == null) {
+            return getString(R.string.svc_location_state_unavailable, timeFmt.format(Date()))
+        }
         val ageMs = (System.currentTimeMillis() - fix.time).coerceAtLeast(0L)
         val at = timeFmt.format(Date(fix.time))
         val plugin = pluginLabel(fix.provider)
         return if (ageMs <= FRESH_FIX_MS) {
-            if (plugin != null) "插件定位已更新 · $plugin · $at" else "定位已更新 · $at"
+            if (plugin != null) {
+                getString(R.string.svc_location_state_plugin_updated, plugin, at)
+            } else {
+                getString(R.string.svc_location_state_updated, at)
+            }
         } else {
-            val source = if (plugin != null) "$plugin 缓存" else "缓存"
-            "无新定位 · $source $at（${formatAge(ageMs)}）"
+            val source = if (plugin != null) {
+                getString(R.string.svc_location_cache_source_plugin, plugin)
+            } else {
+                getString(R.string.svc_location_cache_source)
+            }
+            getString(R.string.svc_location_state_cached, source, at, formatAge(ageMs))
         }
     }
 
@@ -131,9 +145,10 @@ class LocationService : Service() {
     }
 
     private fun formatAge(ageMs: Long): String = when {
-        ageMs < 60L * 60 * 1000 -> "${(ageMs / 60_000L).coerceAtLeast(1)} 分钟前"
-        ageMs < 24L * 60 * 60 * 1000 -> "${ageMs / (60L * 60 * 1000)} 小时前"
-        else -> "${ageMs / (24L * 60 * 60 * 1000)} 天前"
+        ageMs < 60L * 60 * 1000 ->
+            getString(R.string.svc_location_age_minutes, (ageMs / 60_000L).coerceAtLeast(1))
+        ageMs < 24L * 60 * 60 * 1000 -> getString(R.string.svc_location_age_hours, ageMs / (60L * 60 * 1000))
+        else -> getString(R.string.svc_location_age_days, ageMs / (24L * 60 * 60 * 1000))
     }
 
     private fun updateNotification(text: String) {
@@ -155,12 +170,12 @@ class LocationService : Service() {
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_clickey)
-            .setContentTitle("定位更新服务")
+            .setContentTitle(getString(R.string.svc_location_channel_name))
             .setContentText(text)
             .setContentIntent(openIntent)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .addAction(0, "强制更新", refreshIntent)
+            .addAction(0, getString(R.string.svc_location_action_force_refresh), refreshIntent)
             .build()
     }
 

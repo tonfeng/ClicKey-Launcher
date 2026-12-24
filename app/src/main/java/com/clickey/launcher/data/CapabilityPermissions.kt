@@ -4,8 +4,11 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 
 enum class AiRuntimeMode(val label: String) {
     OPENCLAW("OpenClaw"),
@@ -17,7 +20,10 @@ enum class AiRuntimeMode(val label: String) {
     }
 }
 
-enum class AiPermissionLevel(val label: String) {
+enum class AiPermissionLevel(
+    /** 中文原文，仅用于日志与无 Context 回退；UI 请使用 [labelRes] / [displayLabelRes] */
+    val label: String
+) {
     OFF("关闭"),
     LOCAL("本地读写"),
     AI_READ("AI 读取"),
@@ -30,10 +36,30 @@ enum class AiPermissionLevel(val label: String) {
     val canExposeWriteToAi: Boolean get() = this == AI
     val canExposeToAi: Boolean get() = this == AI
 
-    /** 按能力是否支持写粒度返回档位显示文案 */
+    /** 档位文案的字符串资源 */
+    @StringRes
+    fun labelRes(): Int = when (this) {
+        OFF -> R.string.label_perm_off
+        LOCAL -> R.string.label_perm_local
+        AI_READ -> R.string.label_perm_ai_read
+        AI -> R.string.label_perm_ai
+    }
+
+    /** 按能力是否支持写粒度返回档位显示文案（无 Context：优先读 Application 资源） */
     fun displayLabel(capability: AiCapability): String = when (this) {
-        AI -> if (capability.supportsWriteGranularity) "AI 读写" else "AI 暴露"
-        else -> label
+        AI -> if (capability.supportsWriteGranularity) {
+            rtText(R.string.label_perm_ai, "AI 读写")
+        } else {
+            rtText(R.string.label_perm_ai_exposed, "AI 暴露")
+        }
+        else -> rtText(labelRes(), label)
+    }
+
+    /** 与 [displayLabel] 对应的字符串资源，供 Compose 使用 */
+    @StringRes
+    fun displayLabelRes(capability: AiCapability): Int = when (this) {
+        AI -> if (capability.supportsWriteGranularity) R.string.label_perm_ai else R.string.label_perm_ai_exposed
+        else -> labelRes()
     }
 
     companion object {
@@ -49,7 +75,8 @@ enum class AiPermissionLevel(val label: String) {
 }
 
 enum class AiCapability(
-    val title: String,
+    /** 中文原文，仅用于日志与无 Context 回退；UI 请使用 [titleRes] 或 [title] */
+    private val titleText: String,
     val nodeCommands: List<String>,
     val defaultLevel: AiPermissionLevel,
     val dangerous: Boolean = false,
@@ -59,83 +86,83 @@ enum class AiCapability(
     val supportsWriteGranularity: Boolean = false
 ) {
     DEVICE(
-        title = "设备状态",
+        titleText = "设备状态",
         nodeCommands = listOf("device.info", "device.status", "device.permissions", "device.health"),
         defaultLevel = AiPermissionLevel.LOCAL
     ),
     APPS(
-        title = "已安装应用",
+        titleText = "已安装应用",
         nodeCommands = listOf("device.apps", "device.openApp"),
         defaultLevel = AiPermissionLevel.AI
     ),
     NOTIFICATIONS(
-        title = "通知监听",
+        titleText = "通知监听",
         nodeCommands = listOf("notifications.list", "notifications.actions", "system.notify"),
         defaultLevel = AiPermissionLevel.LOCAL,
         needsNotificationListener = true,
     ),
     CONTACTS(
-        title = "通讯录",
+        titleText = "通讯录",
         nodeCommands = listOf("contacts.search", "contacts.add"),
         defaultLevel = AiPermissionLevel.LOCAL,
         dangerous = true,
         supportsWriteGranularity = true
     ),
     CALENDAR(
-        title = "日历",
+        titleText = "日历",
         nodeCommands = listOf("calendar.events", "calendar.add", "calendar.update", "calendar.delete"),
         defaultLevel = AiPermissionLevel.LOCAL,
         dangerous = true,
         supportsWriteGranularity = true
     ),
     CALLS(
-        title = "通话记录与拨号",
+        titleText = "通话记录与拨号",
         nodeCommands = listOf("callLog.search"),
         defaultLevel = AiPermissionLevel.LOCAL
     ),
     SMS(
-        title = "短信",
+        titleText = "短信",
         nodeCommands = listOf("sms.search", "sms.send"),
         defaultLevel = AiPermissionLevel.LOCAL,
         dangerous = true,
         supportsWriteGranularity = true
     ),
     LOCATION(
-        title = "位置",
+        titleText = "位置",
         nodeCommands = listOf("location.get"),
         defaultLevel = AiPermissionLevel.OFF
     ),
     CAMERA(
-        title = "相机",
+        titleText = "相机",
         nodeCommands = listOf("camera.list", "camera.snap", "camera.clip"),
         defaultLevel = AiPermissionLevel.OFF,
         dangerous = true
     ),
     PHOTOS(
-        title = "相册照片",
+        titleText = "相册照片",
         nodeCommands = listOf("photos.latest"),
         defaultLevel = AiPermissionLevel.OFF
     ),
     SCREEN(
-        title = "屏幕与界面控制",
+        titleText = "屏幕与界面控制",
         nodeCommands = listOf("screen.record", "mobile.ui.observe", "mobile.ui.act"),
         defaultLevel = AiPermissionLevel.OFF,
         dangerous = true,
         needsAccessibility = true
     ),
     MOTION(
-        title = "运动与计步",
+        titleText = "运动与计步",
         nodeCommands = listOf("motion.activity", "motion.pedometer"),
         defaultLevel = AiPermissionLevel.OFF
     ),
     FILES(
-        title = "文件访问",
+        titleText = "文件访问",
         nodeCommands = listOf("files.list", "files.read", "files.write"),
         defaultLevel = AiPermissionLevel.OFF,
         dangerous = true
     ),
     PLUGINS(
-        title = "扩展与技能",
+        titleText = "扩展与技能",
         nodeCommands = listOf(
             "ext.list", "ext.invoke", "ext.read", "ext.write", "ext.rollback",
             "ext.configure", "ext.install", "ext.update", "ext.create", "ext.delete",
@@ -146,10 +173,33 @@ enum class AiCapability(
         dangerous = true
     ),
     PERSONAL(
-        title = "软件内部个人事务",
+        titleText = "软件内部个人事务",
         nodeCommands = listOf("personal.items"),
         defaultLevel = AiPermissionLevel.AI_READ
     );
+
+    /** 能力名称（无 Context：优先读 Application 资源，无上下文时回退中文原文） */
+    val title: String get() = rtText(titleRes(), titleText)
+
+    /** 能力名称的字符串资源 */
+    @StringRes
+    fun titleRes(): Int = when (this) {
+        DEVICE -> R.string.label_cap_device
+        APPS -> R.string.label_cap_apps
+        NOTIFICATIONS -> R.string.label_cap_notifications
+        CONTACTS -> R.string.label_cap_contacts
+        CALENDAR -> R.string.label_cap_calendar
+        CALLS -> R.string.label_cap_calls
+        SMS -> R.string.label_cap_sms
+        LOCATION -> R.string.label_cap_location
+        CAMERA -> R.string.label_cap_camera
+        PHOTOS -> R.string.label_cap_photos
+        SCREEN -> R.string.label_cap_screen
+        MOTION -> R.string.label_cap_motion
+        FILES -> R.string.label_cap_files
+        PLUGINS -> R.string.label_cap_plugins
+        PERSONAL -> R.string.label_cap_personal
+    }
 
     fun runtimePermissions(sdkInt: Int = Build.VERSION.SDK_INT): List<String> = when (this) {
         DEVICE, APPS, SCREEN, FILES, PLUGINS, NOTIFICATIONS, PERSONAL -> emptyList()
@@ -169,23 +219,47 @@ enum class AiCapability(
     }
 }
 
-fun capabilityDescription(capability: AiCapability): String = when (capability) {
-    AiCapability.DEVICE -> "读取设备型号、系统版本、电量、网络、存储与权限状态，供 AI 了解设备运行情况（device.status / device.health / device.permissions）"
-    AiCapability.APPS -> "搜索已安装应用，并在允许时打开指定应用"
-    AiCapability.NOTIFICATIONS -> "监听其他应用的通知，支持读取通知列表、执行打开/清除/快捷回复，以及由 AI 发送通知"
-    AiCapability.CONTACTS -> "搜索或新增通讯录联系人"
-    AiCapability.CALENDAR -> "读取或新增日历日程"
-    AiCapability.CALLS -> "查询通话记录"
-    AiCapability.SMS -> "搜索或发送短信"
-    AiCapability.LOCATION -> "获取设备当前位置；可在调用时选择精确或模糊位置"
-    AiCapability.CAMERA -> "使用相机拍照或录制短视频"
-    AiCapability.PHOTOS -> "读取相册最近照片的元数据"
-    AiCapability.SCREEN -> "录屏或控制界面（暂未开放）"
-    AiCapability.MOTION -> "读取运动与计步数据（暂未开放）"
-    AiCapability.FILES -> "读取或写入已授权的文件夹"
-    AiCapability.PLUGINS -> "管理 CLI 扩展与技能"
-    AiCapability.PERSONAL -> "读取 ClicKey 内记录的待办事项、笔记与计时器状态"
+/** 能力说明的字符串资源，供 Compose 使用 */
+@StringRes
+fun capabilityDescriptionRes(capability: AiCapability): Int = when (capability) {
+    AiCapability.DEVICE -> R.string.label_cap_desc_device
+    AiCapability.APPS -> R.string.label_cap_desc_apps
+    AiCapability.NOTIFICATIONS -> R.string.label_cap_desc_notifications
+    AiCapability.CONTACTS -> R.string.label_cap_desc_contacts
+    AiCapability.CALENDAR -> R.string.label_cap_desc_calendar
+    AiCapability.CALLS -> R.string.label_cap_desc_calls
+    AiCapability.SMS -> R.string.label_cap_desc_sms
+    AiCapability.LOCATION -> R.string.label_cap_desc_location
+    AiCapability.CAMERA -> R.string.label_cap_desc_camera
+    AiCapability.PHOTOS -> R.string.label_cap_desc_photos
+    AiCapability.SCREEN -> R.string.label_cap_desc_screen
+    AiCapability.MOTION -> R.string.label_cap_desc_motion
+    AiCapability.FILES -> R.string.label_cap_desc_files
+    AiCapability.PLUGINS -> R.string.label_cap_desc_plugins
+    AiCapability.PERSONAL -> R.string.label_cap_desc_personal
 }
+
+/** 能力说明（无 Context：优先读 Application 资源，无上下文时回退中文原文） */
+fun capabilityDescription(capability: AiCapability): String = rtText(
+    capabilityDescriptionRes(capability),
+    when (capability) {
+        AiCapability.DEVICE -> "读取设备型号、系统版本、电量、网络、存储与权限状态，供 AI 了解设备运行情况（device.status / device.health / device.permissions）"
+        AiCapability.APPS -> "搜索已安装应用，并在允许时打开指定应用"
+        AiCapability.NOTIFICATIONS -> "监听其他应用的通知，支持读取通知列表、执行打开/清除/快捷回复，以及由 AI 发送通知"
+        AiCapability.CONTACTS -> "搜索或新增通讯录联系人"
+        AiCapability.CALENDAR -> "读取或新增日历日程"
+        AiCapability.CALLS -> "查询通话记录"
+        AiCapability.SMS -> "搜索或发送短信"
+        AiCapability.LOCATION -> "获取设备当前位置；可在调用时选择精确或模糊位置"
+        AiCapability.CAMERA -> "使用相机拍照或录制短视频"
+        AiCapability.PHOTOS -> "读取相册最近照片的元数据"
+        AiCapability.SCREEN -> "录屏或控制界面（暂未开放）"
+        AiCapability.MOTION -> "读取运动与计步数据（暂未开放）"
+        AiCapability.FILES -> "读取或写入已授权的文件夹"
+        AiCapability.PLUGINS -> "管理 CLI 扩展与技能"
+        AiCapability.PERSONAL -> "读取 ClicKey 内记录的待办事项、笔记与计时器状态"
+    }
+)
 
 fun defaultCapabilityLevels(): Map<AiCapability, AiPermissionLevel> =
     AiCapability.entries.associateWith { it.defaultLevel }

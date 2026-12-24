@@ -5,6 +5,7 @@ import android.location.Location
 import android.net.Uri
 import android.os.Bundle
 import androidx.core.content.pm.PackageInfoCompat
+import com.clickey.launcher.R
 import java.security.MessageDigest
 
 /**
@@ -92,10 +93,11 @@ object LocationPluginClient {
         val mismatch = signatureMismatch(context, packageName, expectedSignature)
         if (mismatch != null) return mismatch
         val bundle = runCatching { call(context, METHOD_STATUS, 2_000L) }.getOrNull()
-            ?: return PluginStatus(false, "插件无响应")
+            ?: return PluginStatus(false, context.getString(R.string.svc_plugin_status_no_response))
         return PluginStatus(
             ready = bundle.getBoolean(KEY_OK, false),
-            message = bundle.getString(KEY_MESSAGE).orEmpty().ifBlank { "未知状态" }
+            message = bundle.getString(KEY_MESSAGE).orEmpty()
+                .ifBlank { context.getString(R.string.svc_plugin_status_unknown) }
         )
     }
 
@@ -105,25 +107,29 @@ object LocationPluginClient {
         expectedSignature: String,
         timeoutMs: Long = 5_000L
     ): LocateResult {
-        if (packageName.isBlank()) return LocateResult.Error("NOT_CONFIGURED", "未设置定位插件")
+        if (packageName.isBlank()) {
+            return LocateResult.Error("NOT_CONFIGURED", context.getString(R.string.svc_plugin_err_not_configured))
+        }
         signatureMismatch(context, packageName, expectedSignature)?.let {
             return LocateResult.Error("SIGNATURE", it.message)
         }
         val bundle = runCatching { call(context, METHOD_LOCATE, timeoutMs) }.getOrElse {
-            return LocateResult.Error("UPSTREAM", it.message ?: "插件调用失败")
+            return LocateResult.Error("UPSTREAM", it.message ?: context.getString(R.string.svc_plugin_err_call_failed))
         }
         if (!bundle.getBoolean(KEY_OK, false)) {
             return LocateResult.Error(
                 bundle.getString(KEY_ERR) ?: "UPSTREAM",
-                bundle.getString(KEY_MESSAGE) ?: "插件返回失败"
+                bundle.getString(KEY_MESSAGE) ?: context.getString(R.string.svc_plugin_err_reported_failure)
             )
         }
         if (bundle.getString(KEY_COORD) != COORD_WGS84) {
-            return LocateResult.Error("COORD", "插件坐标基准不是 WGS-84")
+            return LocateResult.Error("COORD", context.getString(R.string.svc_plugin_err_coord_not_wgs84))
         }
         val lat = bundle.getDouble(KEY_LAT, Double.NaN)
         val lon = bundle.getDouble(KEY_LON, Double.NaN)
-        if (lat.isNaN() || lon.isNaN()) return LocateResult.Error("UPSTREAM", "插件返回坐标无效")
+        if (lat.isNaN() || lon.isNaN()) {
+            return LocateResult.Error("UPSTREAM", context.getString(R.string.svc_plugin_err_invalid_coord))
+        }
         return LocateResult.Ok(
             Fix(
                 latitude = lat,
@@ -150,14 +156,17 @@ object LocationPluginClient {
     ): PluginStatus? {
         val pm = context.packageManager
         val provider = runCatching { pm.resolveContentProvider(AUTHORITY, 0) }.getOrNull()
-        if (provider == null) return PluginStatus(false, "插件未安装")
+        if (provider == null) return PluginStatus(false, context.getString(R.string.svc_plugin_err_not_installed))
         if (provider.packageName != packageName) {
-            return PluginStatus(false, "该 authority 已被 ${provider.packageName} 占用")
+            return PluginStatus(
+                false,
+                context.getString(R.string.svc_plugin_err_authority_taken, provider.packageName)
+            )
         }
         if (expectedSignature.isBlank()) return null
         val actual = signatureOf(context, packageName)
         if (!actual.equals(expectedSignature, ignoreCase = true)) {
-            return PluginStatus(false, "插件签名与记录不一致，请重新选择")
+            return PluginStatus(false, context.getString(R.string.svc_plugin_err_signature_mismatch))
         }
         return null
     }
@@ -170,7 +179,7 @@ object LocationPluginClient {
         }
         val uri = Uri.parse("content://$AUTHORITY")
         return context.contentResolver.call(uri, method, null, arg)
-            ?: throw IllegalStateException("插件无返回")
+            ?: throw IllegalStateException(context.getString(R.string.svc_plugin_err_no_return))
     }
 
     private fun sha256Hex(bytes: ByteArray): String =

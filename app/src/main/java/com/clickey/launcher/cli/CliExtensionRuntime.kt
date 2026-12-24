@@ -1,5 +1,6 @@
 package com.clickey.launcher.cli
 
+import androidx.annotation.StringRes
 import com.clickey.launcher.R
 import com.clickey.launcher.data.ExtensionEntity
 import com.clickey.launcher.tool.rtText
@@ -19,10 +20,21 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
 @Serializable
-enum class CliAuthMode(val label: String) {
+enum class CliAuthMode(
+    /** 中文原文，仅用于日志与无 Context 回退；UI 请使用 [labelRes] */
+    val label: String
+) {
     NONE("无需验证"),
     API_KEY("API 密钥"),
     OAUTH("OAuth 登录");
+
+    /** 认证方式名称的字符串资源 */
+    @StringRes
+    fun labelRes(): Int = when (this) {
+        NONE -> R.string.label_auth_mode_none
+        API_KEY -> R.string.label_auth_mode_api_key
+        OAUTH -> R.string.label_auth_mode_oauth
+    }
 
     companion object {
         fun fromName(raw: String?): CliAuthMode = entries.firstOrNull { it.name == raw } ?: NONE
@@ -30,12 +42,25 @@ enum class CliAuthMode(val label: String) {
 }
 
 @Serializable
-enum class CliAuthStatus(val label: String) {
+enum class CliAuthStatus(
+    /** 中文原文，仅用于日志与无 Context 回退；UI 请使用 [labelRes] */
+    val label: String
+) {
     NOT_REQUIRED("无需登录"),
     MISSING_CREDENTIAL("未配置凭证"),
     API_KEY_READY("API 密钥已配置"),
     OAUTH_PENDING("等待 OAuth 授权"),
     OAUTH_AUTHENTICATED("OAuth 已授权");
+
+    /** 认证状态名称的字符串资源 */
+    @StringRes
+    fun labelRes(): Int = when (this) {
+        NOT_REQUIRED -> R.string.label_auth_state_not_required
+        MISSING_CREDENTIAL -> R.string.label_auth_state_missing_credential
+        API_KEY_READY -> R.string.label_auth_state_api_key_ready
+        OAUTH_PENDING -> R.string.label_auth_state_oauth_pending
+        OAUTH_AUTHENTICATED -> R.string.label_auth_state_oauth_authenticated
+    }
 
     companion object {
         fun fromName(raw: String?): CliAuthStatus =
@@ -66,21 +91,46 @@ data class CliExtensionAuth(
             CliAuthMode.OAUTH -> oauthStatus == CliAuthStatus.OAUTH_AUTHENTICATED
         }
 
-    val statusLabel: String
-        get() = when (mode) {
-            CliAuthMode.NONE -> "无需验证"
-            CliAuthMode.API_KEY -> when {
-                apiKey.isBlank() -> "未配置 API 密钥"
-                credentialSynced -> "API 密钥已保存 · 已写入登录态"
-                else -> "API 密钥已保存"
-            }
-            CliAuthMode.OAUTH -> when (oauthStatus) {
-                CliAuthStatus.OAUTH_AUTHENTICATED ->
-                    "已登录${if (accountHint.isNotBlank()) ": $accountHint" else ""}"
-                CliAuthStatus.OAUTH_PENDING -> "等待浏览器授权确认"
-                else -> "未登录"
-            }
+    /** 登录状态展示文案的资源，供 Compose 使用；参数见 [statusLabelArgs] */
+    @StringRes
+    fun statusLabelRes(): Int = when (mode) {
+        CliAuthMode.NONE -> CliAuthMode.NONE.labelRes()
+        CliAuthMode.API_KEY -> when {
+            apiKey.isBlank() -> R.string.label_auth_api_key_missing
+            credentialSynced -> R.string.label_auth_api_key_synced
+            else -> R.string.label_auth_api_key_saved
         }
+        CliAuthMode.OAUTH -> when (oauthStatus) {
+            CliAuthStatus.OAUTH_AUTHENTICATED ->
+                if (accountHint.isNotBlank()) R.string.label_auth_logged_in else R.string.label_auth_logged_in_no_account
+            CliAuthStatus.OAUTH_PENDING -> R.string.label_auth_oauth_confirm
+            else -> R.string.label_auth_not_logged_in
+        }
+    }
+
+    /** [statusLabelRes] 的格式化参数；多余的参数会被格式化器忽略 */
+    fun statusLabelArgs(): Array<Any> = arrayOf<Any>(accountHint)
+
+    /** 登录状态文案（无 Context：优先读 Application 资源，无上下文时回退中文原文） */
+    val statusLabel: String
+        get() = rtText(
+            statusLabelRes(),
+            when (mode) {
+                CliAuthMode.NONE -> "无需验证"
+                CliAuthMode.API_KEY -> when {
+                    apiKey.isBlank() -> "未配置 API 密钥"
+                    credentialSynced -> "API 密钥已保存 · 已写入登录态"
+                    else -> "API 密钥已保存"
+                }
+                CliAuthMode.OAUTH -> when (oauthStatus) {
+                    CliAuthStatus.OAUTH_AUTHENTICATED ->
+                        "已登录${if (accountHint.isNotBlank()) ": $accountHint" else ""}"
+                    CliAuthStatus.OAUTH_PENDING -> "等待浏览器授权确认"
+                    else -> "未登录"
+                }
+            },
+            accountHint
+        )
 }
 
 data class CliOAuthStart(
