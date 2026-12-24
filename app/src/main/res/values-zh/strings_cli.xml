@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 公共 -->
+    <string name="cli_common_yes">是</string>
+    <string name="cli_common_no">否</string>
+    <string name="cli_common_on">开</string>
+    <string name="cli_common_off">关</string>
+    <string name="cli_common_allowed">允许</string>
+    <string name="cli_common_denied">禁止</string>
+    <string name="cli_common_auto">自动</string>
+    <string name="cli_common_auto_assign">自动分配</string>
+    <string name="cli_common_unknown_error">未知错误</string>
+    <string name="cli_common_no_reply">(无回复)</string>
+    <string name="cli_common_aborted">· 已中止</string>
+    <string name="cli_common_empty_response">(空响应)</string>
+    <string name="cli_common_not_required">无需验证</string>
+    <string name="cli_common_list_separator">；</string>
+    <string name="cli_common_deleted_id">已删除 #%1$d</string>
+    <string name="cli_common_not_found_id">未找到 #%1$d</string>
+
+    <!-- 模式限制 -->
+    <string name="cli_local_mode_ai_disabled">本地模式下未启用 AI，可在设置中切换到 AI 集成模式</string>
+    <string name="cli_local_mode_ext_hidden">本地模式下已隐藏 AI 扩展功能</string>
+    <string name="cli_local_mode_oc_hidden">本地模式下已隐藏 OpenClaw 功能</string>
+    <string name="cli_cli_source_oc_disabled">当前 AI 来源为 CLI，OpenClaw 扩展已停用</string>
+    <string name="cli_ai_source_cli_use_ai">当前 AI 来源为 CLI (/%1$s)，请使用 /ai &lt;内容&gt; 对话</string>
+    <string name="cli_unknown_command">未识别: %1$s · 输入 /help 查看全部指令</string>
+
+    <!-- AI 会话 -->
+    <string name="cli_ai_context_cleared">已清空 AI 会话上下文</string>
+    <string name="cli_no_ai_cli_extension">没有可用的 AI CLI 扩展，请先用 /ext add &lt;别名&gt; cli &lt;目标&gt; 添加</string>
+    <string name="cli_no_ai_cli_extension_short">没有可用的 AI CLI 扩展</string>
+    <string name="cli_ai_source_cli">当前 AI 来源: CLI /%1$s (%2$s)</string>
+    <string name="cli_ai_context_status">上下文: %1$d 轮 · 约 %2$s tok</string>
+    <string name="cli_usage_ai">用法: /ai &lt;内容&gt; · /ai reset 清空上下文</string>
+    <string name="cli_no_context_to_compact">当前 AI 会话暂无上下文需要压缩</string>
+    <string name="cli_compact_failed">上下文压缩失败，请稍后重试</string>
+    <string name="cli_compact_prompt">请将以下 AI 对话历史压缩为简洁摘要，保留关键事实、用户偏好、已做决定与待办事项，不超过 300 字，只输出摘要正文：\n\n%1$s</string>
+    <string name="cli_summary_unavailable_local">（模型摘要暂不可用，已本地保留近期要点）\n%1$s</string>
+    <string name="cli_summary_unavailable">模型摘要暂不可用，已本地精简上下文</string>
+    <string name="cli_context_compacted">已压缩上下文</string>
+    <string name="cli_context_auto_compacted">已自动压缩上下文</string>
+    <string name="cli_context_compact_result">%1$s: %2$s → %3$s tok</string>
+
+    <!-- 帮助 -->
+    <string name="cli_help_header">指令列表 (前缀 / 可省略):</string>
+    <string name="cli_help_symbols">  符号快捷: @ 短信 · # 电话 · ! 笔记 · * 日历 · + 计时 · - 待办</string>
+    <string name="cli_help_direct_input">  直接输入文字      匹配应用则启动；无匹配且处于 AI 模式时直接对话</string>
+    <string name="cli_help_msg">  @ &lt;号码&gt; &lt;内容&gt;   发送短信 | @ list 收件箱 (@ 同 /msg)</string>
+    <string name="cli_help_dail">  # &lt;号码&gt;          拨打电话 | # log 通话记录 (# 同 /dail)</string>
+    <string name="cli_help_note">  ! &lt;内容&gt;          快速记笔记 | ! list 笔记列表 (! 同 /note)</string>
+    <string name="cli_help_cal">  * [标题 时间]     打开日历快速处理 | * &lt;标题&gt; &lt;时间&gt; 快速添加 (* 同 /cal)</string>
+    <string name="cli_help_timer">  + &lt;时长&gt; [备注]   启动计时如 +10m | + stop 停止 (+ 同 /timer)</string>
+    <string name="cli_help_todo">  - &lt;内容&gt;          添加待办 | - list 待办列表 | - done &lt;id&gt; (- 同 /todo)</string>
+    <string name="cli_help_cal_quick">  /cal [标题 时间]  日历快速处理 | /cal today | /cal del &lt;id&gt;</string>
+    <string name="cli_help_weather">  /weather [城市]   查询天气 | /weather set &lt;城市&gt; 设置 | /weather off 关闭</string>
+    <string name="cli_help_notify">  /notify           打开通知中心 | /notify list 文本列出通知</string>
+    <string name="cli_help_ai">  /ai &lt;内容&gt;        向当前唯一 AI 来源提问（支持多轮上下文）| /ai reset 清空上下文</string>
+    <string name="cli_help_compact">  /compact          压缩总结当前 AI 会话上下文（超阈值会自动压缩）</string>
+    <string name="cli_help_oc">  /oc &lt;内容&gt;        与 OpenClaw 会话对话 | /oc summary | /oc usage</string>
+    <string name="cli_help_oc_use">  /oc use &lt;key&gt;     切换会话 | /oc open 打开对话界面</string>
+    <string name="cli_help_ext_install">  /ext install &lt;npm:包|URL|路径&gt; 安装扩展包（无需更新 APK）</string>
+    <string name="cli_help_ext_add">  /ext add &lt;别名&gt; &lt;http|cmd|cli&gt; &lt;目标&gt; | /ext use &lt;别名&gt; | /ext auth &lt;别名&gt; &lt;密钥&gt;</string>
+    <string name="cli_help_ext_image">  /ext img &lt;别名&gt; &lt;提示词&gt; 生成图片 | /ext video &lt;别名&gt; &lt;提示词&gt; 生成视频</string>
+    <string name="cli_help_ext_audio">  /ext tts &lt;别名&gt; &lt;文本&gt; 合成语音 | /ext search &lt;别名&gt; &lt;关键词&gt; web 搜索</string>
+    <string name="cli_help_ext_probe">  /ext probe &lt;别名&gt; 探测扩展能力</string>
+    <string name="cli_help_set_oc">  /set oc &lt;地址&gt; &lt;token&gt; 配置 OpenClaw | /set theme 切换黑白主题</string>
+    <string name="cli_help_reset_oc">  /reset 重置 OpenClaw 会话 | /compact 压缩 OpenClaw 上下文</string>
+    <string name="cli_help_home">  /home 回桌面 | /clear 清空输出与 AI 上下文 | /setting 系统设置</string>
+
+    <!-- 应用匹配 -->
+    <string name="cli_matches_header">匹配应用:</string>
+    <string name="cli_matches_multiple">匹配多个应用:</string>
+    <string name="cli_dial_hint">直接拨打号码请用: /dail %1$s</string>
+    <string name="cli_usage_open">用法: /open &lt;应用名&gt;</string>
+    <string name="cli_app_not_found">未找到应用: %1$s</string>
+
+    <!-- 权限 -->
+    <string name="cli_permission_required">需要%1$s权限，请在弹窗中允许后重试</string>
+    <string name="cli_perm_sms_read">短信读取</string>
+    <string name="cli_perm_sms_send">短信发送</string>
+    <string name="cli_perm_call_log">通话记录</string>
+    <string name="cli_perm_calendar_read">日历读取</string>
+    <string name="cli_perm_calendar_write">日历写入</string>
+
+    <!-- /set -->
+    <string name="cli_usage_set_oc">用法: /set oc &lt;ws://主机:18789&gt; &lt;token&gt;</string>
+    <string name="cli_oc_connected">OpenClaw 已连接: %1$s</string>
+    <string name="cli_oc_saved_connect_failed">已保存，但连接失败: %1$s</string>
+    <string name="cli_theme_light">已切换为浅色主题</string>
+    <string name="cli_theme_dark">已切换为黑色主题</string>
+    <string name="cli_set_context_current_manual">当前上下文窗口: %1$d tokens（手动）</string>
+    <string name="cli_set_context_current_auto">当前上下文窗口: %1$d tokens（按模型自动）</string>
+    <string name="cli_usage_set_context">用法: /set context &lt;tokens，如 64000 / 128000 / 200000；0 恢复自动&gt;</string>
+    <string name="cli_set_context_invalid">无效窗口大小，需为 0（自动）或 ≥ %1$d</string>
+    <string name="cli_set_context_auto_restored">已恢复按模型自动匹配上下文窗口</string>
+    <string name="cli_set_context_done">已设置上下文窗口为 %1$d tokens</string>
+    <string name="cli_usage_set">用法: /set oc &lt;地址&gt; &lt;token&gt; | /set theme | /set context &lt;tokens&gt;</string>
+
+    <!-- 短信 -->
+    <string name="cli_sms_disabled">短信已在设置中关闭</string>
+    <string name="cli_no_sms">没有短信</string>
+    <string name="cli_usage_msg">用法: /msg &lt;号码&gt; &lt;内容&gt; | /msg list</string>
+    <string name="cli_sms_sent">已发送给 %1$s</string>
+    <string name="cli_sms_send_failed">发送失败: %1$s</string>
+
+    <!-- 通话 -->
+    <string name="cli_calls_disabled">通话记录已在设置中关闭</string>
+    <string name="cli_no_call_logs">无通话记录</string>
+    <string name="cli_call_failed">无法发起呼叫: %1$s</string>
+    <string name="cli_call_incoming">呼入</string>
+    <string name="cli_call_outgoing">呼出</string>
+    <string name="cli_call_missed">未接</string>
+    <string name="cli_call_other">其他</string>
+
+    <!-- 笔记 -->
+    <string name="cli_no_notes">暂无笔记，用 /note add &lt;内容&gt; 创建</string>
+    <string name="cli_usage_note_add">用法: /note add &lt;内容&gt;</string>
+    <string name="cli_note_saved">已保存笔记 #%1$d</string>
+    <string name="cli_usage_note_del">用法: /note del &lt;id&gt;</string>
+
+    <!-- 待办 -->
+    <string name="cli_no_todos">没有待办事项</string>
+    <string name="cli_usage_todo_add">用法: /todo add &lt;内容&gt;</string>
+    <string name="cli_todo_added">已添加待办 #%1$d</string>
+    <string name="cli_usage_todo_done">用法: /todo done &lt;id&gt;</string>
+    <string name="cli_todo_done">已完成 #%1$d</string>
+    <string name="cli_usage_todo_del">用法: /todo del &lt;id&gt;</string>
+
+    <!-- 计时 -->
+    <string name="cli_timer_running">计时中: %1$s</string>
+    <string name="cli_timer_stopped">计时器已停止</string>
+    <string name="cli_timer_invalid_duration">无法识别时长 \'%1$s\'，示例: /timer 10m、/timer 1h30m 或 /timer 1 hour 30 min</string>
+    <string name="cli_timer_started">计时器已启动: %1$s</string>
+    <string name="cli_timer_started_with_label">计时器已启动: %1$s (%2$s)</string>
+
+    <!-- 日历 -->
+    <string name="cli_calendar_disabled">日历已在设置中关闭</string>
+    <string name="cli_no_events">近期没有日程</string>
+    <string name="cli_usage_cal_del">用法: /cal del &lt;日程id&gt;</string>
+    <string name="cli_event_deleted">已删除日程 #%1$d</string>
+    <string name="cli_event_delete_failed">删除日程失败</string>
+    <string name="cli_cal_invalid_event">无法识别日程，示例: * 周会 14:00 | * 明天 09:30 牙医 | * +1h 站会</string>
+    <string name="cli_event_added">已添加日程: %1$s @ %2$s</string>
+    <string name="cli_event_add_failed">写入日历失败</string>
+
+    <!-- 收藏 -->
+    <string name="cli_no_favorites">暂无收藏应用，用 /fav &lt;应用名&gt; 收藏</string>
+    <string name="cli_favorites_header">收藏应用:</string>
+    <string name="cli_favorite_added">已收藏: %1$s</string>
+    <string name="cli_favorite_removed">已取消收藏: %1$s</string>
+
+    <!-- 天气 -->
+    <string name="cli_weather_no_city">尚未设置天气城市，用 /weather set &lt;城市&gt; 设置（如 /weather set 上海）</string>
+    <string name="cli_weather_updated_at">更新时间: %1$s</string>
+    <string name="cli_weather_failed">天气获取失败: %1$s</string>
+    <string name="cli_weather_off">已关闭天气显示</string>
+    <string name="cli_weather_city_set">已设置城市: %1$s</string>
+    <string name="cli_weather_current">当前天气: %1$s</string>
+    <string name="cli_set_failed">设置失败: %1$s</string>
+
+    <!-- 通知 -->
+    <string name="cli_notification_access_required">请在系统设置中允许 ClicKey 通知访问权限后返回</string>
+    <string name="cli_notifications_disabled">通知已在设置中关闭</string>
+    <string name="cli_no_notifications">当前没有活动通知</string>
+
+    <!-- /ext 列表 -->
+    <string name="cli_no_extensions">暂无扩展指令，用 /ext add &lt;别名&gt; &lt;http|cmd|cli&gt; &lt;目标&gt; 添加</string>
+    <string name="cli_ext_ai_available_suffix"> · AI可用 · %1$s</string>
+    <string name="cli_ext_current_ai_mark"> [当前AI]</string>
+    <string name="cli_ext_background_suffix"> · 可后台运行</string>
+
+    <!-- /ext 子命令 -->
+    <string name="cli_usage_ext_add">用法: /ext add &lt;别名&gt; &lt;http|cmd|cli|oc&gt; &lt;目标&gt;</string>
+    <string name="cli_ext_invalid_type">类型必须是 oc / http / cmd / cli</string>
+    <string name="cli_ext_add_cli_hint">\n可在设置 &gt; AI 集成模式 &gt; CLI 模式中选择为 AI 来源并配置登录验证</string>
+    <string name="cli_ext_added">已添加扩展 /%1$s (%2$s)%3$s</string>
+    <string name="cli_usage_ext_npm_install">用法: /ext npm install [-g] &lt;包名&gt;</string>
+    <string name="cli_ext_not_found">未找到 /%1$s</string>
+    <string name="cli_ext_not_ai_capable">/%1$s 不是支持 AI 的 CLI 扩展</string>
+    <string name="cli_ext_ai_source_switched">已将 AI 来源切换为 CLI: /%1$s</string>
+    <string name="cli_usage_ext_auth">用法: /ext auth &lt;别名&gt; &lt;API密钥&gt;</string>
+    <string name="cli_ext_api_key_saved">已保存 /%1$s 的 API 密钥%2$s</string>
+    <string name="cli_usage_ext_env">用法: /ext env &lt;别名&gt; &lt;环境变量名，如 MINIMAX_API_KEY&gt;</string>
+    <string name="cli_ext_env_saved">已设置 /%1$s 的凭证环境变量为 %2$s</string>
+    <string name="cli_usage_ext_login_cmd">用法: /ext login-cmd &lt;别名&gt; &lt;登录命令模板，如 mmx auth login --api-key {key} --region cn --non-interactive&gt;</string>
+    <string name="cli_ext_login_cmd_running">已设置 /%1$s 登录命令，正在执行原生登录...\n%2$s</string>
+    <string name="cli_ext_login_cmd_set">已设置 /%1$s 登录命令</string>
+    <string name="cli_usage_ext_prompt">用法: /ext prompt &lt;别名&gt; &lt;AI对话参数模板，如 text chat --message "{prompt}" --output json --non-interactive&gt;</string>
+    <string name="cli_ext_prompt_set">已设置 /%1$s 的 AI 对话参数模板</string>
+    <string name="cli_usage_ext_parser">用法: /ext parser &lt;别名&gt; &lt;auto|raw|json|JSON路径(如 content[0].text)|regex:正则&gt;</string>
+    <string name="cli_ext_parser_set">已设置 /%1$s 的输出解析规则: %2$s</string>
+    <string name="cli_oauth_login">OAuth 登录: %1$s</string>
+    <string name="cli_oauth_complete_in_settings">请在设置页完成授权</string>
+    <string name="cli_usage_ext_info">用法: /ext info &lt;别名&gt;</string>
+    <string name="cli_ext_non_package">/%1$s [%2$s] -&gt; %3$s（非扩展包，仅命令注册）</string>
+    <string name="cli_usage_ext_probe">用法: /ext probe &lt;别名&gt;</string>
+    <string name="cli_usage_ext_caps">用法: /ext caps &lt;别名&gt;</string>
+    <string name="cli_ext_not_probed">/%1$s 尚未探测能力，执行 /ext probe %2$s</string>
+    <string name="cli_ext_caps_header">/%1$s 已探测能力（%2$d 项）</string>
+    <string name="cli_ext_caps_required">  必填: %1$s</string>
+    <string name="cli_usage_ext_generate">用法: /ext %1$s &lt;别名&gt; &lt;提示词&gt;</string>
+    <string name="cli_ext_not_cli_generate">/%1$s 不是 CLI 扩展，无法执行生成</string>
+    <string name="cli_ext_generate_not_configured">/%1$s 未配置%2$s生成能力，先执行 /ext probe %3$s</string>
+    <string name="cli_ext_generate_done">%1$s生成完成</string>
+    <string name="cli_ext_generate_failed">%1$s生成失败</string>
+    <string name="cli_gen_kind_image">图片</string>
+    <string name="cli_gen_kind_video">视频</string>
+    <string name="cli_gen_kind_speech">语音</string>
+    <string name="cli_usage_ext_search">用法: /ext search &lt;别名&gt; &lt;搜索关键词&gt;</string>
+    <string name="cli_ext_not_cli_search">/%1$s 不是 CLI 扩展，无法执行搜索</string>
+    <string name="cli_ext_search_not_configured">/%1$s 未配置 web 搜索能力，先执行 /ext probe %2$s</string>
+    <string name="cli_ext_search_done">搜索完成: %1$s</string>
+    <string name="cli_ext_search_failed">搜索失败</string>
+    <string name="cli_usage_ext_update">用法: /ext update &lt;别名&gt;</string>
+    <string name="cli_usage_ext_catalog">用法: /ext catalog &lt;适配表URL&gt; · /ext catalog reset 恢复内置适配表</string>
+    <string name="cli_usage_ext_start">用法: /ext start &lt;别名&gt; [额外参数]</string>
+    <string name="cli_usage_ext_stop">用法: /ext stop &lt;别名|all&gt;</string>
+    <string name="cli_ext_status_background">后台运行允许: %1$s · 网络模式: %2$s（%3$s）</string>
+    <string name="cli_ext_status_nat">NAT 端口映射: 0.0.0.0:%1$s → 127.0.0.1:%2$s</string>
+    <string name="cli_ext_status_local_url">本机回环地址: %1$s</string>
+    <string name="cli_ext_status_lan_url">局域网访问地址: %1$s</string>
+    <string name="cli_ext_status_message">状态说明: %1$s</string>
+    <string name="cli_ext_none">暂无扩展</string>
+    <string name="cli_usage_ext_logs">用法: /ext logs &lt;别名&gt;</string>
+    <string name="cli_usage_ext_net">用法: /ext net &lt;别名&gt; &lt;loopback|nat|passthrough&gt; [NAT外部端口]</string>
+    <string name="cli_usage_ext_net_detail">用法: /ext net &lt;别名&gt; &lt;loopback|nat|passthrough&gt; [NAT外部端口]\n  loopback=内部回环(仅127.0.0.1) · nat=受控端口映射 · passthrough=全接口/协议透传</string>
+    <string name="cli_ext_net_port_invalid">NAT 外部端口需为 0-65535（0 表示自动分配）</string>
+    <string name="cli_ext_net_port_conflict">NAT 外部端口 (%1$d) 不能与固定内部端口相同，请指定其他外部端口</string>
+    <string name="cli_ext_net_restart_hint">\n实例正在运行，需 /ext stop %1$s 后重新 /ext start %2$s 生效</string>
+    <string name="cli_ext_net_nat_hint">，外部端口 %1$s</string>
+    <string name="cli_ext_net_set">已将 /%1$s 网络模式设为「%2$s」%3$s%4$s</string>
+    <string name="cli_usage_ext_bg">用法: /ext bg &lt;别名&gt; &lt;on|off&gt;</string>
+    <string name="cli_ext_bg_enabled">已允许 /%1$s 后台运行%2$s</string>
+    <string name="cli_ext_bg_disabled">已禁止 /%1$s 后台运行</string>
+    <string name="cli_ext_bg_start_hint">，可用 /ext start %1$s 启动</string>
+    <string name="cli_usage_ext_new">用法: /ext new &lt;别名&gt; [node|shell|js]</string>
+    <string name="cli_usage_ext_del">用法: /ext del &lt;别名&gt;</string>
+    <string name="cli_ext_stop_before_uninstall">卸载扩展前强制停止</string>
+    <string name="cli_ext_deleted">已删除 /%1$s 及其本地文件</string>
+    <string name="cli_ext_help">用法: /ext install &lt;npm:包|URL&gt; | /ext list | /ext info &lt;别名&gt; | /ext update &lt;别名&gt; | /ext use &lt;别名&gt;\n能力探测: /ext probe &lt;别名&gt; | /ext caps &lt;别名&gt;\n生成能力: /ext img &lt;别名&gt; &lt;提示词&gt; | /ext video &lt;别名&gt; &lt;提示词&gt; | /ext tts &lt;别名&gt; &lt;文本&gt; | /ext search &lt;别名&gt; &lt;关键词&gt;\n后台实例: /ext start &lt;别名&gt; | /ext stop &lt;别名|all&gt; | /ext status [别名] | /ext logs &lt;别名&gt;\n高级开关: /ext net &lt;别名&gt; &lt;loopback|nat|passthrough&gt; [外部端口] · /ext bg &lt;别名&gt; &lt;on|off&gt;\n其他: /ext auth &lt;别名&gt; &lt;密钥&gt; | /ext prompt &lt;别名&gt; &lt;模板&gt; | /ext catalog &lt;URL&gt; | /ext del &lt;别名&gt;</string>
+
+    <!-- 共享文件 -->
+    <string name="cli_oc_attachment_failed">OpenClaw 附件发送失败: %1$s</string>
+    <string name="cli_staged_file_invalid">暂存文件已失效，请重新分享</string>
+    <string name="cli_parsing_pdf">⚙ 正在解析 PDF: %1$s</string>
+    <string name="cli_parsing_office">⚙ 正在解析 Office 文档: %1$s</string>
+    <string name="cli_handing_file">⚙ 正在将原文件直接交给模型处理: %1$s</string>
+    <string name="cli_understanding_image">⚙ 正在理解图片: %1$s</string>
+    <string name="cli_transcribing_audio">⚙ 正在转写音频: %1$s</string>
+    <string name="cli_truncated">\n...（内容过长，已截断）</string>
+    <string name="cli_pdf_rendered">⚙ 该 PDF 无内嵌文本层，已渲染 %1$d/%2$d 页交由视觉模型理解</string>
+    <string name="cli_pdf_vision_prompt">这是扫描版 PDF（共 %1$d 页）的第 1 页渲染图。用户问题：%2$s</string>
+    <string name="cli_attach_scanned_pdf">[附带扫描 PDF: %1$s，共 %2$d 页]</string>
+    <string name="cli_attach_file">[附带文件: %1$s]</string>
+    <string name="cli_attach_image">[附带图片: %1$s]</string>
+    <string name="cli_pdf_vision_failed">PDF 视觉解析失败</string>
+    <string name="cli_pdf_parse_failed">PDF 无法解析：%1$s</string>
+    <string name="cli_pdf_no_text_no_vision">未能提取到文本层，且当前模型未配置视觉能力</string>
+    <string name="cli_office_parse_failed">Office 文档无法解析：%1$s</string>
+    <string name="cli_office_no_text">未提取到文字</string>
+    <string name="cli_no_direct_read_capability">（当前模型未配置该格式的直接读取能力，无法获取文件内容，请勿臆测；可建议用户转为文本、Word(.docx)、Excel(.xlsx)、PPT(.pptx)、PDF、图片或音频，或说明需要的工具）</string>
+    <string name="cli_vision_unavailable">%1$s\n（视觉模型暂不可用：%2$s，请仅根据以下元信息回答，不要臆测图片内容）</string>
+    <string name="cli_audio_transcribe_failed">音频转写失败</string>
+
+    <!-- 系统提示词 -->
+    <string name="cli_prompt_current_device_time">当前设备时间: %1$s</string>
+    <string name="cli_prompt_ext_scope_self_rw">（当前自身，可读写修复）</string>
+    <string name="cli_prompt_ext_scope_self_ro">（当前自身，只读）</string>
+    <string name="cli_prompt_ext_scope_rw">（可读写）</string>
+    <string name="cli_prompt_ext_colon">：</string>
+    <string name="cli_prompt_ext_model">模型 %1$s；</string>
+    <string name="cli_prompt_ext_service_entry">服务入口 %1$s；</string>
+    <string name="cli_prompt_ext_background">后台运行=%1$s</string>
+    <string name="cli_prompt_ext_network_mode">，网络模式=%1$s</string>
+    <string name="cli_prompt_ext_external_port">(外部端口:%1$s)</string>
+    <string name="cli_prompt_ext_instance">，实例状态 %1$s %2$s</string>
+    <string name="cli_prompt_ext_dir">；目录 %1$s</string>
+    <string name="cli_prompt_ext_create_allowed">已开启，可用 ext.install 拉取安装扩展，或用 ext.create 创建空白扩展（默认开启读写权限）后用 ext.write 自行编写；也可用 ext.delete 删除未运行且无依赖的扩展（需用户在弹出的审批条中确认，确认后自动继续后续轮次）</string>
+    <string name="cli_prompt_ext_create_denied">未开启；如需创建或安装新扩展，请先提示用户在 设置 › AI 集成 › 安装与管理 CLI 扩展 中开启「允许 AI 创建扩展」</string>
+    <string name="cli_prompt_plugins_body">[扩展插件与可访问区域]\n每个扩展运行在独立私有目录与 HOME 中。你可以用 ext.read / ext.write 访问自身目录进行自我修复或改动（覆盖前自动备份，失败可用 ext.rollback 回滚），以及 workspace 共享工作区；调用其他扩展（ext.invoke）或读取其文件需该扩展已开启「AI 可调用」。禁止读取或修改 .env、密钥与登录态文件。\n后台服务类扩展（需已开启「允许后台运行」）可用 ext.start 启动为常驻实例，用 ext.status / ext.logs 查看状态与日志、ext.request 调用其本机 HTTP 接口（http://127.0.0.1:&lt;port&gt;），用 ext.stop 强制停止整个进程树；ext.configure 可调整 networkMode（loopback 内部回环 / nat 受控端口映射 / passthrough 全接口透传）、natExternalPort 与 servicePort。\nAI 自主创建扩展权限：%1$s。\n%2$s\n调用其他扩展示例：&lt;tool_call&gt;{"name":"ext.invoke","arguments":{"alias":"扩展别名","args":"参数"}}&lt;/tool_call&gt;\n启动并调用后台实例：&lt;tool_call&gt;{"name":"ext.start","arguments":{"alias":"扩展别名"}}&lt;/tool_call&gt; → &lt;tool_call&gt;{"name":"ext.request","arguments":{"alias":"扩展别名","method":"GET","path":"/"}}&lt;/tool_call&gt;</string>
+    <string name="cli_prompt_skills_body">[可用技能 Skills]\n以下技能已启用。当用户任务与某技能的描述匹配时，必须先调用 skills.read 加载完整 SKILL.md 指令并严格遵循，再执行任务；不要仅凭技能名称臆测步骤。\n%1$s</string>
+
+    <!-- 工具调用状态提示 -->
+    <string name="cli_tool_status_invoke">⚙ 调用扩展插件: /%1$s %2$s</string>
+    <string name="cli_tool_status_write">⚙ 修改扩展文件: /%1$s/%2$s</string>
+    <string name="cli_tool_status_rollback">⚙ 回滚扩展文件: /%1$s/%2$s</string>
+    <string name="cli_tool_status_maintain">⚙ 维护扩展: %1$s</string>
+    <string name="cli_tool_status_create">⚙ 创建空白扩展: /%1$s</string>
+    <string name="cli_tool_status_delete">⚙ 请求删除扩展审批: /%1$s</string>
+    <string name="cli_tool_status_start">⚙ 启动扩展后台实例: /%1$s</string>
+    <string name="cli_tool_status_stop">⚙ 强制停止扩展实例: /%1$s</string>
+    <string name="cli_tool_status_query">⚙ 查询扩展实例状态: %1$s</string>
+    <string name="cli_tool_status_logs">⚙ 读取扩展运行日志: /%1$s</string>
+    <string name="cli_tool_status_request">⚙ 调用扩展 HTTP 接口: /%1$s %2$s %3$s</string>
+    <string name="cli_tool_status_skill_read">⚙ 加载技能: %1$s</string>
+    <string name="cli_tool_status_skill_save">⚙ 保存技能: %1$s</string>
+    <string name="cli_tool_status_apps">⚙ 搜索应用: %1$s</string>
+    <string name="cli_tool_status_open_app">⚙ 打开应用: %1$s</string>
+    <string name="cli_tool_status_other">⚙ 调用设备工具: %1$s %2$s</string>
+    <string name="cli_tool_status_all">全部</string>
+    <string name="cli_tool_query_app_list">应用列表</string>
+
+    <!-- 工具调用轮次限制 -->
+    <string name="cli_tool_limit_emit">⚠ %1$s，本轮不再接受工具调用</string>
+    <string name="cli_tool_limit_result">%1$s，本轮不再接受工具调用。请不要再输出 &lt;tool_call&gt;，直接基于已有结果给出最终回答。</string>
+    <string name="cli_tool_limit_notice">⚠ %1$s，本轮不再接受任何工具调用。请勿再输出 &lt;tool_call&gt;，直接给出最终文字回答。</string>
+    <string name="cli_tool_limit_closed">（工具调用已达上限，本轮工具调用已关闭）</string>
+
+    <!-- OpenClaw -->
+    <string name="cli_oc_connect_failed">OpenClaw 连接失败: %1$s</string>
+    <string name="cli_oc_session_reset">已重置 OpenClaw 会话: %1$s</string>
+    <string name="cli_oc_reset_failed">OpenClaw 重置失败: %1$s</string>
+    <string name="cli_oc_not_configured">尚未配置 OpenClaw</string>
+    <string name="cli_oc_not_configured_usage">尚未配置 OpenClaw，请先执行:\n  /set oc &lt;主机:18789&gt; &lt;token&gt;</string>
+    <string name="cli_oc_session_compacted">已压缩 OpenClaw 会话: %1$s</string>
+    <string name="cli_oc_compact_failed">OpenClaw 压缩失败: %1$s</string>
+    <string name="cli_oc_no_history">会话 %1$s 暂无历史消息</string>
+    <string name="cli_oc_summary_prompt">请基于以下最近对话记录，用不超过 5 条简短要点总结当前进展、结论与待办，直接输出要点：\n%1$s</string>
+    <string name="cli_oc_summary_header">OpenClaw 摘要 (%1$s):</string>
+    <string name="cli_oc_usage_header">OpenClaw 用量 (当前 %1$s):</string>
+    <string name="cli_oc_usage_line">  会话数: %1$d · 累计 Tokens: %2$d</string>
+    <string name="cli_oc_gateway_version">  Gateway 版本: %1$s</string>
+    <string name="cli_oc_no_sessions">无活跃会话</string>
+    <string name="cli_usage_oc_use">用法: /oc use &lt;sessionKey&gt;</string>
+    <string name="cli_oc_session_switched">已切换会话: %1$s</string>
+    <string name="cli_cli_context_reminder">【CLI 上下文提醒】自收到上一条消息后，CLI 窗口新增内容如下（仅作参考）：\n</string>
+    <string name="cli_oc_error">OpenClaw 错误: %1$s</string>
+    <string name="cli_oc_not_connected">OpenClaw 未连接</string>
+    <string name="cli_oc_reply_header">OC /%1$s:</string>
+    <string name="cli_oc_attachment_too_large">文件超过 OpenClaw 附件上限（%1$s）</string>
+
+    <!-- 扩展执行 -->
+    <string name="cli_unknown_extension_type">未知扩展类型: %1$s</string>
+    <string name="cli_ext_exec_failed">扩展 /%1$s 执行失败: %2$s</string>
+    <string name="cli_ext_exec_timeout">执行超时 (%1$ss): %2$s</string>
+    <string name="cli_ext_exit_code">退出码 %1$d%2$s</string>
+    <string name="cli_ext_no_output">(无输出)</string>
+    <string name="cli_ext_exec_error">执行失败: %1$s</string>
+
+    <!-- 扩展包管理 -->
+    <string name="cli_ext_alias_reserved">别名 %1$s 为保留字</string>
+    <string name="cli_ext_alias_exists">扩展 /%1$s 已存在</string>
+    <string name="cli_ext_created">已创建空白扩展 /%1$s (%2$s)，默认已开启「AI 可调用 / AI 可改文件 / 允许后台运行」。可用 ext.write 编写代码、ext.invoke 测试、ext.start 启动后台实例</string>
+    <string name="cli_ext_desc_shell_default">AI 创建的 Shell 扩展</string>
+    <string name="cli_ext_desc_js_default">AI 创建的 JS 扩展</string>
+    <string name="cli_ext_desc_node_default">AI 创建的 Node 扩展</string>
+    <string name="cli_ext_catalog_update_failed">更新适配表失败: %1$s</string>
+    <string name="cli_ext_catalog_reset">已恢复内置 AI CLI 适配表（%1$d 项）</string>
+    <string name="cli_ext_catalog_invalid_url">适配表地址需为 http(s) URL</string>
+    <string name="cli_ext_catalog_empty">适配表为空或格式不正确</string>
+    <string name="cli_ext_catalog_updated">已更新 AI CLI 适配表（%1$d 项）</string>
+    <string name="cli_usage_ext_install">用法: /ext install &lt;npm:包名 | zip/tgz/js/sh/json 的 URL | 本地路径&gt;</string>
+    <string name="cli_ext_install_failed">安装扩展失败: %1$s</string>
+    <string name="cli_ext_npm_name_empty">npm 包名不能为空</string>
+    <string name="cli_ext_no_latest">包 %1$s 无 latest 版本</string>
+    <string name="cli_ext_version_not_found">未找到版本 %1$s@%2$s</string>
+    <string name="cli_ext_missing_tarball">缺少 tarball 地址</string>
+    <string name="cli_ext_downloading">已下载 %1$s@%2$s，正在安装依赖 (npm install)...</string>
+    <string name="cli_ext_service_detected">\n已识别为服务类应用（%1$s）。开启「允许后台运行」后可用 /ext start %2$s 启动为后台实例</string>
+    <string name="cli_ext_archive_missing_manifest">压缩包内缺少 clickey-ext.json</string>
+    <string name="cli_ext_path_not_exist">路径不存在: %1$s</string>
+    <string name="cli_ext_dir_unreadable">无法读取目录（Android 分区存储限制），请改用扩展包 URL 或在设置页选择文件导入</string>
+    <string name="cli_ext_read_file_failed">无法读取所选文件</string>
+    <string name="cli_ext_apk_missing">扩展包内缺少 %1$s</string>
+    <string name="cli_ext_apk_package_unreadable">无法从 %1$s 读取包名，请在 clickey-ext.json 里填写 apkPackage</string>
+    <string name="cli_ext_apk_no_install_permission">扩展 /%1$s 已解包（%2$s），但主应用未被允许安装未知应用：请到系统设置允许后重新安装 %3$s</string>
+    <string name="cli_ext_apk_install_failed">安装 %1$s 失败: %2$s</string>
+    <string name="cli_ext_apk_install_submitted">已提交安装 %1$s（会话 %2$s）。若系统弹窗要求确认请点「允许」；装好后到 设置 → AI 能力 → 定位源插件 里选择它</string>
+    <string name="cli_ext_manifest_invalid">扩展缺少有效的 clickey-ext.json</string>
+    <string name="cli_ext_node_missing_note">\n注意：该包是原生 Node CLI，本机未检测到 node 可执行文件；可在 Termux/桥接主机运行，或改用免 Node 的 JS 扩展</string>
+    <string name="cli_ext_installed_suffix">%1$s (v%2$s, %3$s)\n来源: %4$s\n用法: /%1$s &lt;参数&gt; · /ext info %1$s · /ext auth %1$s &lt;密钥&gt; · /ext use %1$s%5$s</string>
+    <string name="cli_ext_info_runtime">运行时: %1$s · AI可用: %2$s</string>
+    <string name="cli_ext_info_model">默认模型: %1$s</string>
+    <string name="cli_ext_info_entry">入口: %1$s</string>
+    <string name="cli_ext_info_service_entry">服务入口: %1$s</string>
+    <string name="cli_ext_info_origin">来源: %1$s</string>
+    <string name="cli_ext_info_description">说明: %1$s</string>
+    <string name="cli_ext_info_dir">目录: %1$s (%2$d 个文件, %3$s KB)</string>
+    <string name="cli_ext_info_auth">鉴权: %1$s</string>
+    <string name="cli_ext_info_auto_login"> (支持 loginArgs 自动登录)</string>
+    <string name="cli_ext_info_probed">已探测能力 (%1$d 项):</string>
+    <string name="cli_ext_not_installed">扩展 /%1$s 未安装</string>
+    <string name="cli_ext_entry_empty">扩展 /%1$s 入口为空，无法探测</string>
+    <string name="cli_ext_node_missing_probe">未找到 node 运行时，无法探测</string>
+    <string name="cli_ext_entry_not_exist">扩展入口不存在: %1$s</string>
+    <string name="cli_ext_probe_no_resources">顶层帮助未解析出资源分组</string>
+    <string name="cli_ext_probe_source">能力来源: %1$s</string>
+    <string name="cli_ext_probe_source_help">能力来源: --help 文本</string>
+    <string name="cli_ext_probe_none">未能探测到 /%1$s 的能力清单%2$s</string>
+    <string name="cli_ext_probe_notes">（%1$s）</string>
+    <string name="cli_ext_probe_notes_source">来源: %1$s</string>
+    <string name="cli_ext_probed">已探测 /%1$s：%2$d 项能力</string>
+    <string name="cli_ext_probed_detail">已探测 /%1$s 的能力（%2$d 项）\n</string>
+    <string name="cli_ext_not_package">扩展 /%1$s 不是已安装的扩展包</string>
+    <string name="cli_ext_update_npm_only">仅 npm 来源的扩展支持 /ext update，其他来源请重新执行 /ext install &lt;来源&gt;</string>
+    <string name="cli_ext_no_node_runtime">未找到 node 运行时</string>
+    <string name="cli_ext_prompt_empty">生成提示词不能为空</string>
+    <string name="cli_ext_search_empty">搜索关键词不能为空</string>
+    <string name="cli_ext_not_logged_in">扩展 /%1$s 尚未完成登录验证：%2$s</string>
+    <string name="cli_ext_node_missing_exec">未找到 node 运行时，无法执行 %1$s</string>
+    <string name="cli_ext_node_not_installed">扩展 /%1$s 是原生 Node CLI，本机未安装 Node 运行时，无法直接执行；可在 Termux/桥接主机运行，或改用免 Node 的 JS 扩展</string>
+    <string name="cli_ext_ai_template_missing">该 CLI 尚未配置 AI 对话参数模板，请在 设置 › 安装与管理 CLI 扩展 › /%1$s 中填写（例如: text chat --message "{prompt}" --output json --non-interactive），或用 /ext prompt %1$s &lt;模板&gt; 设置，也可直接用 /%2$s &lt;子命令&gt; 调用</string>
+    <string name="cli_ext_js_entry_missing">扩展入口不存在: %1$s</string>
+    <string name="cli_ext_background_entry_missing">扩展 /%1$s 未配置启动入口 (entry / serviceEntry)</string>
+    <string name="cli_ext_npm_missing">\n未找到内置 npm，跳过依赖安装</string>
+    <string name="cli_ext_dep_install_hint">\n依赖安装提示: %1$s</string>
+    <string name="cli_ext_dep_ready">\n依赖已就绪 (npm install --omit=dev)</string>
+    <string name="cli_ext_too_many_files">压缩包文件过多</string>
+    <string name="cli_ext_illegal_path">非法压缩路径: %1$s</string>
+    <string name="cli_ext_empty_response_url">空响应: %1$s</string>
+    <string name="cli_ext_download_failed">下载失败 HTTP %1$d: %2$s</string>
+    <string name="cli_ext_login_written">已写入 CLI 登录配置</string>
+    <string name="cli_ext_login_failed">原生登录未成功: %1$s</string>
+    <string name="cli_ext_auto_login_running">检测到 CLI 尚未写入凭证，正在使用已保存的 API Key 自动登录…</string>
+</resources>

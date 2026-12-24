@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -55,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clickey.launcher.LauncherUiState
 import com.clickey.launcher.OcSessionNotice
+import com.clickey.launcher.R
 import com.clickey.launcher.data.CalEvent
 import com.clickey.launcher.data.TodoEntity
 import com.clickey.launcher.service.ActiveNotification
@@ -79,14 +81,14 @@ fun NotificationsScreen(
         when {
             !state.notificationAccessGranted -> {
                 Column(modifier = Modifier.fillMaxSize().padding(top = 24.dp)) {
-                    Text("尚未开启通知监听权限", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.ui_notif_permission_missing), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(12.dp))
-                    MinimalButton("去开启通知监听", onOpenSettings)
+                    MinimalButton(stringResource(R.string.ui_notif_permission_action), onOpenSettings)
                 }
             }
             notifications.isEmpty() -> {
                 Text(
-                    text = "当前没有活动通知",
+                    text = stringResource(R.string.ui_notif_empty),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 16.dp)
@@ -222,12 +224,13 @@ fun buildCollapsedDrawerSummary(secondary: List<DrawerItem>): Pair<List<DrawerIt
     return compactRows to footer
 }
 
+@Composable
 private fun formatEventDayTime(ts: Long): String {
     val now = java.util.Calendar.getInstance()
     val target = java.util.Calendar.getInstance().apply { timeInMillis = ts }
     val dayLabel = when (target.get(java.util.Calendar.DAY_OF_YEAR) - now.get(java.util.Calendar.DAY_OF_YEAR)) {
-        0 -> "今天"
-        1 -> "明天"
+        0 -> stringResource(R.string.ui_today)
+        1 -> stringResource(R.string.ui_tomorrow)
         else -> SimpleDateFormat("MM-dd", Locale.getDefault()).format(Date(ts))
     }
     val time = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(ts))
@@ -259,6 +262,8 @@ fun DrawerItemCard(
     tightPrev: Boolean = false,
     onExpandDrawer: (() -> Unit)? = null
 ) {
+    val timerRunningLabel = stringResource(R.string.ui_timer_running)
+    val untitledEventLabel = stringResource(R.string.ui_calendar_untitled)
     when (item) {
         is DrawerItem.Notif -> NotificationCard(
             notif = if (expanded) item.notif else item.notif.copy(count = item.groupTotalCount),
@@ -279,17 +284,21 @@ fun DrawerItemCard(
         )
         is DrawerItem.OcUpdate -> {
             // 系统提示类消息本地化：模型回退 / 技能自学习
+            val fallbackPrefix = stringResource(R.string.ui_oc_model_fallback_prefix)
+            val learnedPrefix = stringResource(R.string.ui_oc_learned_prefix)
+            val fallbackLabel = stringResource(R.string.ui_oc_model_fallback)
+            val restoredLabel = stringResource(R.string.ui_oc_model_restored)
             val localizedText = item.notice.text
-                .replace(Regex("↪️\\s*Model\\s*Fallback:"), "模型回退:")
-                .replace(Regex("💾\\s*Learned:"), "已学习:")
-                .replace(Regex("Model switched\\s+from.*", RegexOption.IGNORE_CASE), "模型回退")
-                .replace(Regex("Model Fallback\\s+cleared:.*", RegexOption.IGNORE_CASE), "模型已恢复")
+                .replace(Regex("↪️\\s*Model\\s*Fallback:"), fallbackPrefix)
+                .replace(Regex("💾\\s*Learned:"), learnedPrefix)
+                .replace(Regex("Model switched\\s+from.*", RegexOption.IGNORE_CASE), fallbackLabel)
+                .replace(Regex("Model Fallback\\s+cleared:.*", RegexOption.IGNORE_CASE), restoredLabel)
             val isReplying = replyingOcSessionKey == item.notice.sessionKey
             InfoDrawerCard(
             header = if (!expanded && item.groupSize > 1) {
-                "OpenClaw · ${item.groupSize} 条会话更新"
+                stringResource(R.string.ui_oc_session_updates_group, item.groupSize)
             } else {
-                "OpenClaw · 会话更新"
+                stringResource(R.string.ui_oc_session_update)
             },
             showHeader = !tightPrev,
             title = item.notice.title,
@@ -304,21 +313,21 @@ fun DrawerItemCard(
                 {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        "模型回退",
+                        stringResource(R.string.ui_oc_model_fallback),
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                     )
                 }
             } else null,
             actions = buildList {
-                if (!tightNext && !isReplying) add("打开会话" to { onOpenOcSession(item.notice.sessionKey) })
-                if (!isReplying) add("快捷回复" to { onReplyingOcChange(item.notice.sessionKey) })
+                if (!tightNext && !isReplying) add(stringResource(R.string.ui_open_session) to { onOpenOcSession(item.notice.sessionKey) })
+                if (!isReplying) add(stringResource(R.string.ui_quick_reply) to { onReplyingOcChange(item.notice.sessionKey) })
             },
             endActions = buildList {
                 if (!isReplying) {
                     val groupClear = !expanded && item.groupSize > 1
                     add(
-                        (if (groupClear) "全部清除" else "清除") to {
+                        (if (groupClear) stringResource(R.string.ui_clear_all) else stringResource(R.string.ui_clear)) to {
                             onDismissOcSession(if (groupClear) null else item.notice.sessionKey)
                         }
                     )
@@ -342,30 +351,30 @@ fun DrawerItemCard(
             )
         }
         is DrawerItem.Timer -> InfoDrawerCard(
-            header = "计时器",
+            header = stringResource(R.string.ui_timer_header),
             title = TimerState.format(item.seconds),
-            subtitle = item.label.ifBlank { "正在计时" },
-            actions = listOf("停止" to onStopTimer),
+            subtitle = item.label.ifBlank { timerRunningLabel },
+            actions = listOf(stringResource(R.string.ui_stop) to onStopTimer),
             onClick = onStopTimer,
             bottomSpacing = bottomSpacing,
             modifier = modifier
         )
         is DrawerItem.Event -> InfoDrawerCard(
-            header = "日历 · ${formatEventDayTime(item.event.start)}",
-            title = item.event.title.ifBlank { "(无标题日程)" },
+            header = stringResource(R.string.ui_calendar_header, formatEventDayTime(item.event.start)),
+            title = item.event.title.ifBlank { untitledEventLabel },
             subtitle = null,
-            actions = listOf("打开日历" to onOpenCalendar),
+            actions = listOf(stringResource(R.string.ui_open_calendar) to onOpenCalendar),
             onClick = onOpenCalendar,
             bottomSpacing = bottomSpacing,
             modifier = modifier
         )
         is DrawerItem.Todo -> InfoDrawerCard(
-            header = "待办 #${item.todo.id}",
+            header = stringResource(R.string.ui_todo_header, item.todo.id),
             title = item.todo.text,
             subtitle = null,
             actions = buildList {
-                add("完成" to { onToggleTodo(item.todo.id, true) })
-                if (!tightNext) add("全部待办" to onOpenTodos)
+                add(stringResource(R.string.ui_done) to { onToggleTodo(item.todo.id, true) })
+                if (!tightNext) add(stringResource(R.string.ui_all_todos) to onOpenTodos)
             },
             onClick = onOpenTodos,
             bottomSpacing = bottomSpacing,
@@ -487,7 +496,7 @@ private fun OcQuickReplyInput(
             modifier = Modifier
                 .weight(1f)
                 .focusRequester(focusRequester),
-            placeholder = { Text("回复…", fontSize = 11.sp) },
+            placeholder = { Text(stringResource(R.string.ui_reply_placeholder), fontSize = 11.sp) },
             textStyle = TextStyle(fontSize = 12.sp),
             singleLine = true,
             shape = RoundedCornerShape(0.dp),
@@ -497,7 +506,7 @@ private fun OcQuickReplyInput(
             )
         )
         Text(
-            text = "发送",
+            text = stringResource(R.string.ui_send),
             fontSize = 11.sp,
             color = if (text.isNotBlank()) MaterialTheme.colorScheme.onBackground
             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
@@ -522,23 +531,23 @@ fun CompactDrawerItemRow(
             modifier = modifier
         )
         is DrawerItem.Event -> CompactSummaryRow(
-            summary = "日历 · ${formatEventDayTime(item.event.start)} · ${item.event.title}",
+            summary = stringResource(R.string.ui_calendar_compact, formatEventDayTime(item.event.start), item.event.title),
             modifier = modifier.then(clickModifier)
         )
         is DrawerItem.Todo -> CompactSummaryRow(
-            summary = "待办 #${item.todo.id} · ${item.todo.text}",
+            summary = stringResource(R.string.ui_todo_compact, item.todo.id, item.todo.text),
             modifier = modifier.then(clickModifier)
         )
         is DrawerItem.OcUpdate -> CompactSummaryRow(
             summary = if (item.groupSize > 1) {
-                "OpenClaw · ${item.groupSize} 条会话更新 · ${item.notice.title}: ${item.notice.text}"
+                stringResource(R.string.ui_oc_compact_grouped, item.groupSize, item.notice.title, item.notice.text)
             } else {
-                "OpenClaw · ${item.notice.title}: ${item.notice.text}"
+                stringResource(R.string.ui_oc_compact, item.notice.title, item.notice.text)
             },
             modifier = modifier.then(clickModifier)
         )
         is DrawerItem.Timer -> CompactSummaryRow(
-            summary = "计时器 · ${TimerState.format(item.seconds)} ${item.label}",
+            summary = stringResource(R.string.ui_timer_compact, TimerState.format(item.seconds), item.label),
             modifier = modifier.then(clickModifier)
         )
     }
@@ -619,7 +628,7 @@ internal fun NotificationPermissionCard(
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
             Text(
-                text = "ClicKey · 系统通知",
+                text = stringResource(R.string.ui_notif_card_label),
                 fontSize = 11.sp,
                 lineHeight = 14.sp,
                 fontWeight = FontWeight.Medium,
@@ -627,7 +636,7 @@ internal fun NotificationPermissionCard(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "开启通知授权",
+                text = stringResource(R.string.ui_notif_enable_title),
                 fontSize = 14.sp,
                 lineHeight = 19.sp,
                 fontWeight = FontWeight.Medium,
@@ -635,7 +644,7 @@ internal fun NotificationPermissionCard(
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "允许 ClicKey 读取通知，用于在首页聚合短信、应用提醒与未读状态；也可直接在 CLI 输入 /notify。",
+                text = stringResource(R.string.ui_notif_enable_desc),
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -646,14 +655,14 @@ internal fun NotificationPermissionCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 MinimalButton(
-                    text = "忽略",
+                    text = stringResource(R.string.ui_ignore),
                     onClick = onIgnore,
                     outlined = true,
                     compact = true,
                     modifier = Modifier.weight(1f)
                 )
                 MinimalButton(
-                    text = "开启",
+                    text = stringResource(R.string.ui_allow),
                     onClick = onEnable,
                     compact = true,
                     modifier = Modifier.weight(1f)
@@ -746,7 +755,7 @@ fun NotificationCard(
                     if (notif.count > 1) {
                         Spacer(Modifier.width(6.dp))
                         Text(
-                            text = "${notif.count} 条",
+                            text = stringResource(R.string.ui_notif_count, notif.count),
                             fontSize = 10.5.sp,
                             lineHeight = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -840,7 +849,7 @@ fun NotificationCard(
                         )
                     )
                     Text(
-                        text = "发送",
+                        text = stringResource(R.string.ui_send),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier
@@ -857,14 +866,14 @@ fun NotificationCard(
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "打开",
+                        text = stringResource(R.string.ui_open),
                         fontSize = 11.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable(onClick = onOpen).padding(end = 16.dp, top = 2.dp, bottom = 2.dp)
                     )
                     if (notif.canReply) {
                         Text(
-                            text = "快捷回复",
+                            text = stringResource(R.string.ui_quick_reply),
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clickable(onClick = onReplyClick).padding(end = 16.dp, top = 2.dp, bottom = 2.dp)
@@ -872,14 +881,14 @@ fun NotificationCard(
                     }
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = "清除",
+                        text = stringResource(R.string.ui_clear),
                         fontSize = 11.5.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable(onClick = onDismiss).padding(start = 8.dp, top = 2.dp, bottom = 2.dp)
                     )
                     if (onDismissAll != null) {
                         Text(
-                            text = "全部清除",
+                            text = stringResource(R.string.ui_clear_all),
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clickable(onClick = onDismissAll).padding(start = 14.dp, top = 2.dp, bottom = 2.dp)

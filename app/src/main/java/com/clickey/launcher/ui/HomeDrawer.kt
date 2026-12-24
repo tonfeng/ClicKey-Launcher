@@ -80,6 +80,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -92,6 +93,7 @@ import com.clickey.launcher.cli.CliHistoryEntry
 import com.clickey.launcher.cli.cliCommandBadge
 import com.clickey.launcher.cli.nextHistoryPageSize
 import com.clickey.launcher.NotificationDrawerState
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AppInfo
 import com.clickey.launcher.data.TodoEntity
 import kotlinx.coroutines.flow.first
@@ -379,7 +381,7 @@ fun HomeDrawer(
                     if (state.contactsPermissionNeeded) {
                         item(key = "contacts_perm") {
                             Text(
-                                text = "授权读取通讯录以联想联系人（支持拼音） ›",
+                                text = stringResource(R.string.ui_contacts_permission_hint),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier
@@ -666,7 +668,7 @@ fun HomeDrawer(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "收起",
+                                        text = stringResource(R.string.ui_collapse),
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
@@ -675,7 +677,7 @@ fun HomeDrawer(
                                     )
                                     if (state.notifications.isNotEmpty()) {
                                         Text(
-                                            text = "查看全部通知 ›",
+                                            text = stringResource(R.string.ui_view_all_notifications),
                                             fontSize = 12.sp,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
@@ -756,12 +758,12 @@ private fun RunningCommandBlock(
                     lines.isNotEmpty() -> lines.takeLast(40).forEach { line ->
                         Text(text = line, style = thinkingStyle, modifier = Modifier.padding(vertical = 1.dp))
                     }
-                    else -> Text(text = "等待模型输出…", style = thinkingStyle)
+                    else -> Text(text = stringResource(R.string.ui_waiting_model_output), style = thinkingStyle)
                 }
             } else if (liveThinking != null) {
                 val preview = liveThinking.lines().lastOrNull { it.isNotBlank() }.orEmpty()
                 Text(
-                    text = "思考: $preview",
+                    text = stringResource(R.string.ui_thinking_preview, preview),
                     style = thinkingStyle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -771,7 +773,7 @@ private fun RunningCommandBlock(
                 val preview = lines.lastOrNull { it.isNotBlank() }.orEmpty()
                 if (preview.isNotBlank()) {
                     Text(
-                        text = "进展: $preview",
+                        text = stringResource(R.string.ui_progress_preview, preview),
                         style = thinkingStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -809,13 +811,13 @@ private fun RunningCommandBlock(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = cursorAlpha)
             )
             Spacer(Modifier.width(6.dp))
-            val timeText = "%.1f".format(elapsedMs / 1000.0)
+            val timeText = "%.1f".format(elapsedMs / 1000.0) + "s"
             val statusText = when {
-                isAi && expanded && liveThinking != null -> "思考中 · ${liveThinking.length} 字 · ${timeText}s ▾"
-                isAi && expanded -> "正在接收 · ${timeText}s ▾"
-                isAi && liveThinking != null -> "思考中 · ${timeText}s · 思考过程 ${liveThinking.length} 字 ▸"
-                isAi -> "正在思考 ${command.take(24)} · ${timeText}s · 点击展开"
-                else -> "正在执行 ${command.take(28)} · ${timeText}s · 返回键取消"
+                isAi && expanded && liveThinking != null -> stringResource(R.string.ui_status_thinking_expanded, liveThinking.length, timeText)
+                isAi && expanded -> stringResource(R.string.ui_status_receiving, timeText)
+                isAi && liveThinking != null -> stringResource(R.string.ui_status_thinking, timeText, liveThinking.length)
+                isAi -> stringResource(R.string.ui_status_pending_ai, command.take(24), timeText)
+                else -> stringResource(R.string.ui_status_running, command.take(28), timeText)
             }
             Text(
                 text = statusText,
@@ -884,7 +886,7 @@ private fun OcWaitingCommandBlock(
         val shownLines = lines.takeLast(24)
         if (lines.size > shownLines.size) {
             Text(
-                text = "… 前面还有 ${lines.size - shownLines.size} 行过程",
+                text = stringResource(R.string.ui_lines_omitted, lines.size - shownLines.size),
                 style = processStyle,
                 modifier = Modifier.padding(bottom = 1.dp)
             )
@@ -934,8 +936,8 @@ private fun OcWaitingCommandBlock(
             Spacer(Modifier.width(6.dp))
             val statusText = when {
                 handoffMode -> ""
-                waitingLong -> "仍在等待网关处理"
-                else -> "正在等待网关处理 · ${"%.1f".format(elapsedMs / 1000.0)}s"
+                waitingLong -> stringResource(R.string.ui_waiting_gateway_long)
+                else -> stringResource(R.string.ui_waiting_gateway, "%.1f".format(elapsedMs / 1000.0) + "s")
             }
             if (statusText.isNotBlank()) {
                 Text(
@@ -968,12 +970,16 @@ private fun CommandHistoryBlock(entry: CliHistoryEntry.Command) {
     var expanded by remember(entry.id) { mutableStateOf(defaultExpanded) }
     var showRaw by remember(entry.id) { mutableStateOf(false) }
     var showThinking by remember(entry.id) { mutableStateOf(false) }
+    val fallbackPrefix = stringResource(R.string.ui_oc_model_fallback_prefix)
+    val learnedPrefix = stringResource(R.string.ui_oc_learned_prefix)
+    val fallbackLabel = stringResource(R.string.ui_oc_model_fallback)
+    val restoredLabel = stringResource(R.string.ui_oc_model_restored)
 
     val thinkingBlock: @Composable () -> Unit = {
         val thinking = entry.thinking
         if (!thinking.isNullOrBlank()) {
             Text(
-                text = if (showThinking) "思考过程 ▾" else "思考过程 · ${thinking.length} 字 ▸",
+                text = if (showThinking) stringResource(R.string.ui_thinking_process_expanded) else stringResource(R.string.ui_thinking_process_collapsed, thinking.length),
                 fontFamily = JetBrainsMono,
                 fontSize = 10.sp,
                 lineHeight = 14.sp,
@@ -1036,10 +1042,10 @@ private fun CommandHistoryBlock(entry: CliHistoryEntry.Command) {
             val isSystemNotice = isFallbackNotice || isLearnedNotice
             // 文案本地化替换（兼容空格变体，去掉 emoji 图标只留中文）
             fun localizeSystemNotice(text: String): String = text
-                .replace(Regex("↪️\\s*Model\\s*Fallback:"), "模型回退:")
-                .replace(Regex("💾\\s*Learned:"), "已学习:")
-                .replace(Regex("Model switched\\s+from.*", RegexOption.IGNORE_CASE), "模型回退")
-                .replace(Regex("Model Fallback\\s+cleared:.*", RegexOption.IGNORE_CASE), "模型已恢复")
+                .replace(Regex("↪️\\s*Model\\s*Fallback:"), fallbackPrefix)
+                .replace(Regex("💾\\s*Learned:"), learnedPrefix)
+                .replace(Regex("Model switched\\s+from.*", RegexOption.IGNORE_CASE), fallbackLabel)
+                .replace(Regex("Model Fallback\\s+cleared:.*", RegexOption.IGNORE_CASE), restoredLabel)
             if (entry.isAiReply && !isError && !isSystemNotice) {
                 if (entry.lines.isNotEmpty()) {
                     CliMarkdownText(
@@ -1120,7 +1126,7 @@ private fun CommandHistoryBlock(entry: CliHistoryEntry.Command) {
                         if (pillCollapsible) {
                             Spacer(Modifier.width(5.dp))
                             Text(
-                                text = if (expanded) "▾" else "▸ ${entry.lines.size} 行",
+                                text = if (expanded) "▾" else "▸ " + stringResource(R.string.ui_lines_count, entry.lines.size),
                                 fontFamily = JetBrainsMono,
                                 fontSize = 9.5.sp,
                                 lineHeight = 13.sp,
@@ -1132,7 +1138,7 @@ private fun CommandHistoryBlock(entry: CliHistoryEntry.Command) {
                 if (hasRaw) {
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (showRaw) "原始输出 ▾" else "原始输出 ▸",
+                        text = if (showRaw) stringResource(R.string.ui_raw_output_expanded) else stringResource(R.string.ui_raw_output_collapsed),
                         fontFamily = JetBrainsMono,
                         fontSize = 9.5.sp,
                         lineHeight = 13.sp,
@@ -1201,7 +1207,7 @@ private fun CliHistoryPane(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "通知监听未开启 · 点击授权以在桌面显示最新通知与快捷回复",
+                text = stringResource(R.string.ui_notif_listener_off),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -1249,7 +1255,7 @@ private fun CliHistoryPane(
                             )
                             Spacer(Modifier.width(5.dp))
                             Text(
-                                text = "显示更早的消息（还有 $hiddenOlderCount 条）",
+                                text = stringResource(R.string.ui_load_earlier, hiddenOlderCount),
                                 fontSize = 12.sp,
                                 lineHeight = 16.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1259,7 +1265,7 @@ private fun CliHistoryPane(
                 } else if (state.history.size > 1) {
                     item(key = "history_limit") {
                         Text(
-                            text = "已到最早记录",
+                            text = stringResource(R.string.ui_history_start),
                             fontSize = 11.5.sp,
                             lineHeight = 16.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1379,7 +1385,7 @@ private fun CliHistoryPane(
                 )
                 Spacer(Modifier.width(5.dp))
                 Text(
-                    text = "查看信息 (${secondaryCount + 1})",
+                    text = stringResource(R.string.ui_view_info, secondaryCount + 1),
                     fontSize = 11.5.sp,
                     lineHeight = 15.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

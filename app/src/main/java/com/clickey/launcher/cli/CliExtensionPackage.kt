@@ -1,6 +1,7 @@
 package com.clickey.launcher.cli
 
 import android.content.Context
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AppDatabase
 import com.clickey.launcher.data.ExtensionEntity
 import com.clickey.launcher.data.SettingsRepository
@@ -138,8 +139,8 @@ class CliExtensionPackageManager(
         description: String = ""
     ): String = withContext(Dispatchers.IO) {
         val safe = ExtensionSandbox.sanitizeAlias(alias)
-        require(safe != ExtensionSandbox.WORKSPACE_ALIAS && safe != "self") { "别名 $safe 为保留字" }
-        require(db.extensionDao().get(safe) == null && !File(rootDir, safe).exists()) { "扩展 /$safe 已存在" }
+        require(safe != ExtensionSandbox.WORKSPACE_ALIAS && safe != "self") { context.getString(R.string.cli_ext_alias_reserved, safe) }
+        require(db.extensionDao().get(safe) == null && !File(rootDir, safe).exists()) { context.getString(R.string.cli_ext_alias_exists, safe) }
         val dir = prepareDir(safe)
         val manifest = when (runtime.lowercase()) {
             "shell", "sh" -> {
@@ -150,7 +151,7 @@ class CliExtensionPackageManager(
                 CliExtManifest(
                     id = safe, name = name.ifBlank { safe }, runtime = "shell",
                     entry = "sh run.sh {args}", aiCapable = true, aiEntry = "sh run.sh {args}",
-                    description = description.ifBlank { "AI 创建的 Shell 扩展" }
+                    description = description.ifBlank { context.getString(R.string.cli_ext_desc_shell_default) }
                 )
             }
             "js", "rhino" -> {
@@ -161,7 +162,7 @@ class CliExtensionPackageManager(
                 CliExtManifest(
                     id = safe, name = name.ifBlank { safe }, runtime = "js",
                     entry = "index.js", aiCapable = true,
-                    description = description.ifBlank { "AI 创建的 JS 扩展" }
+                    description = description.ifBlank { context.getString(R.string.cli_ext_desc_js_default) }
                 )
             }
             else -> {
@@ -192,7 +193,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                     id = safe, name = name.ifBlank { safe }, runtime = "node",
                     entry = "index.js {args}", serviceEntry = "node index.js",
                     aiCapable = true, aiEntry = "index.js {args}",
-                    description = description.ifBlank { "AI 创建的 Node 扩展" }
+                    description = description.ifBlank { context.getString(R.string.cli_ext_desc_node_default) }
                 )
             }
         }
@@ -204,15 +205,16 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                 networkMode = "loopback", backgroundAllowed = true
             )
         )
-        "已创建空白扩展 /$safe (${manifest.runtime})，默认已开启「AI 可调用 / AI 可改文件 / 允许后台运行」。可用 ext.write 编写代码、ext.invoke 测试、ext.start 启动后台实例"
+        context.getString(R.string.cli_ext_created, safe, manifest.runtime)
     }
 
     fun updateAdapterCatalog(url: String): String =
-        runCatching { CliAdapterCatalog.updateFromUrl(context, url) }.getOrElse { "更新适配表失败: ${it.message}" }
+        runCatching { CliAdapterCatalog.updateFromUrl(context, url) }
+            .getOrElse { context.getString(R.string.cli_ext_catalog_update_failed, it.message.orEmpty()) }
 
     fun resetAdapterCatalog(): String {
         CliAdapterCatalog.reset(context)
-        return "已恢复内置 AI CLI 适配表（${CliAdapterCatalog.load(context).size} 项）"
+        return context.getString(R.string.cli_ext_catalog_reset, CliAdapterCatalog.load(context).size)
     }
 
     fun extensionDir(alias: String): File = File(rootDir, alias.lowercase().removePrefix("/"))
@@ -229,7 +231,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         onOutput: ((String) -> Unit)? = null
     ): String = withContext(Dispatchers.IO) {
         val src = source.trim()
-        if (src.isEmpty()) return@withContext "用法: /ext install <npm:包名 | zip/tgz/js/sh/json 的 URL | 本地路径>"
+        if (src.isEmpty()) return@withContext context.getString(R.string.cli_usage_ext_install)
         runCatching {
             when {
                 src.startsWith("npm:", ignoreCase = true) -> installNpm(src.substringAfter(":").trim(), registry, onOutput)
@@ -239,12 +241,12 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             }
         }.getOrElse {
             android.util.Log.e("CliExtInstall", "install failed: $src", it)
-            "安装扩展失败: ${it.message}"
+            context.getString(R.string.cli_ext_install_failed, it.message.orEmpty())
         }
     }
 
     private suspend fun installNpm(spec: String, registry: String, onOutput: ((String) -> Unit)?): String {
-        require(spec.isNotBlank()) { "npm 包名不能为空" }
+        require(spec.isNotBlank()) { context.getString(R.string.cli_ext_npm_name_empty) }
         val (pkgName, version) = if (spec.startsWith("@")) {
             val at = spec.indexOf('@', 1)
             if (at > 0) spec.substring(0, at) to spec.substring(at + 1) else spec to "latest"
@@ -256,9 +258,11 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         val meta = httpGet(metaUrl)
         val root = json.parseToJsonElement(meta).jsonObject
         val resolved = if (version == "latest") root["dist-tags"]?.jsonObject?.get("latest")?.jsonPrimitive?.content
-            ?: error("包 $pkgName 无 latest 版本") else version
-        val verObj = root["versions"]?.jsonObject?.get(resolved)?.jsonObject ?: error("未找到版本 $pkgName@$resolved")
-        val tarball = verObj["dist"]?.jsonObject?.get("tarball")?.jsonPrimitive?.content ?: error("缺少 tarball 地址")
+            ?: error(context.getString(R.string.cli_ext_no_latest, pkgName)) else version
+        val verObj = root["versions"]?.jsonObject?.get(resolved)?.jsonObject
+            ?: error(context.getString(R.string.cli_ext_version_not_found, pkgName, resolved))
+        val tarball = verObj["dist"]?.jsonObject?.get("tarball")?.jsonPrimitive?.content
+            ?: error(context.getString(R.string.cli_ext_missing_tarball))
         val pkgJson = verObj
         val alias = pkgJson["name"]?.jsonPrimitive?.content?.substringAfterLast('/')?.sanitizeAlias()
             ?: pkgName.substringAfterLast('/').sanitizeAlias()
@@ -301,10 +305,14 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             origin = "npm:$pkgName@$resolved"
         )
         writeManifest(dest, CliAdapterCatalog.applyTo(context, baseManifest, pkgName))
-        onOutput?.invoke("已下载 $pkgName@$resolved，正在安装依赖 (npm install)...")
+        onOutput?.invoke(context.getString(R.string.cli_ext_downloading, pkgName, resolved))
         val depNote = installNpmDependencies(dest, registry, onOutput)
         val serviceNote = if (isServicePkg) {
-            "\n已识别为服务类应用（${if (startScript.isNotBlank()) "scripts.start" else "main"}）。开启「允许后台运行」后可用 /ext start $alias 启动为后台实例"
+            context.getString(
+                R.string.cli_ext_service_detected,
+                if (startScript.isNotBlank()) "scripts.start" else "main",
+                alias
+            )
         } else ""
         return registerInstalled(alias, "npm:$pkgName@$resolved") + serviceNote + depNote
     }
@@ -328,7 +336,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                         sub.delete()
                     }
                 }
-                if (!File(dest, "clickey-ext.json").isFile) error("压缩包内缺少 clickey-ext.json")
+                if (!File(dest, "clickey-ext.json").isFile) error(context.getString(R.string.cli_ext_archive_missing_manifest))
             }
             clean.endsWith(".json", true) -> {
                 val manifest = json.decodeFromString<CliExtManifest>(httpGet(url))
@@ -353,7 +361,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
     }
 
     private suspend fun installLocal(src: File): String {
-        require(src.exists()) { "路径不存在: ${src.path}" }
+        require(src.exists()) { context.getString(R.string.cli_ext_path_not_exist, src.path) }
         val lowerName = src.name.lowercase()
         val isArchive = src.isFile && (lowerName.endsWith(".zip") || lowerName.endsWith(".tgz") || lowerName.endsWith(".tar.gz"))
         val baseName = when {
@@ -365,7 +373,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         val dest = prepareDir(alias)
         when {
             src.isDirectory -> {
-                requireNotNull(src.listFiles()) { "无法读取目录（Android 分区存储限制），请改用扩展包 URL 或在设置页选择文件导入" }
+                requireNotNull(src.listFiles()) { context.getString(R.string.cli_ext_dir_unreadable) }
                 copyDir(src, dest)
             }
             isArchive -> {
@@ -404,26 +412,27 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             lower.endsWith(".zip") -> {
                 val archive = File(dest, "_pkg.zip")
                 resolver.openInputStream(uri)?.use { input -> archive.outputStream().use { input.copyTo(it) } }
-                    ?: error("无法读取所选文件")
+                    ?: error(context.getString(R.string.cli_ext_read_file_failed))
                 archive.inputStream().use { extractZip(it, dest) }
                 archive.delete()
-                if (!File(dest, "clickey-ext.json").isFile) error("压缩包内缺少 clickey-ext.json")
+                if (!File(dest, "clickey-ext.json").isFile) error(context.getString(R.string.cli_ext_archive_missing_manifest))
             }
             lower.endsWith(".tgz") || lower.endsWith(".tar.gz") -> {
                 val archive = File(dest, "_pkg.tgz")
                 resolver.openInputStream(uri)?.use { input -> archive.outputStream().use { input.copyTo(it) } }
-                    ?: error("无法读取所选文件")
+                    ?: error(context.getString(R.string.cli_ext_read_file_failed))
                 archive.inputStream().buffered().use { extractTarGz(it, dest, stripPrefix = "") }
                 archive.delete()
             }
             lower.endsWith(".json") -> {
-                val text = resolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: error("无法读取所选文件")
+                val text = resolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    ?: error(context.getString(R.string.cli_ext_read_file_failed))
                 val manifest = json.decodeFromString<CliExtManifest>(text)
                 writeManifest(dest, manifest)
             }
             else -> {
                 resolver.openInputStream(uri)?.use { input -> File(dest, displayName).outputStream().use { input.copyTo(it) } }
-                    ?: error("无法读取所选文件")
+                    ?: error(context.getString(R.string.cli_ext_read_file_failed))
                 val runtime = if (lower.endsWith(".js") || lower.endsWith(".mjs")) "js" else "shell"
                 writeManifest(dest, CliExtManifest(id = alias, runtime = runtime, entry = "$displayName {args}"))
             }
@@ -442,22 +451,21 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
     ): String = withContext(Dispatchers.IO) {
         val apkName = manifest.entry.substringBefore(" ").ifBlank { "plugin.apk" }
         val apk = File(extensionDir(alias), apkName)
-        require(apk.isFile) { "扩展包内缺少 $apkName" }
+        require(apk.isFile) { context.getString(R.string.cli_ext_apk_missing, apkName) }
         val pkg = manifest.apkPackage.ifBlank { ApkInstaller.packageNameOf(context, apk).orEmpty() }
-        require(pkg.isNotBlank()) { "无法从 $apkName 读取包名，请在 clickey-ext.json 里填写 apkPackage" }
+        require(pkg.isNotBlank()) { context.getString(R.string.cli_ext_apk_package_unreadable, apkName) }
         db.extensionDao().upsert(ExtensionEntity(alias, "apk", pkg))
         if (!ApkInstaller.canRequestInstall(context)) {
-            return@withContext "扩展 /$alias 已解包（$pkg），但主应用未被允许安装未知应用：请到系统设置允许后重新安装 $origin"
+            return@withContext context.getString(R.string.cli_ext_apk_no_install_permission, alias, pkg, origin)
         }
         val sessionId = runCatching { ApkInstaller.install(context, apk) }.getOrElse {
-            return@withContext "安装 $pkg 失败: ${it.message}"
+            return@withContext context.getString(R.string.cli_ext_apk_install_failed, pkg, it.message.orEmpty())
         }
-        "已提交安装 $pkg（会话 $sessionId）。若系统弹窗要求确认请点「允许」；" +
-            "装好后到 设置 → AI 能力 → 定位源插件 里选择它"
+        context.getString(R.string.cli_ext_apk_install_submitted, pkg, sessionId.toString())
     }
 
     private suspend fun registerInstalled(alias: String, origin: String): String {
-        val loaded = readManifest(alias) ?: error("扩展缺少有效的 clickey-ext.json")
+        val loaded = readManifest(alias) ?: error(context.getString(R.string.cli_ext_manifest_invalid))
         val manifest = loaded.copy(origin = origin)
         writeManifest(extensionDir(alias), manifest)
         if (manifest.runtime == "apk") return installApkExtension(alias, manifest, origin)
@@ -485,9 +493,17 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             if (resolved != currentAlias) settingsRepo.setActiveCliAlias(resolved)
         }
         val runtimeNote = if (needsNode(manifest) && findNode() == null) {
-            "\n注意：该包是原生 Node CLI，本机未检测到 node 可执行文件；可在 Termux/桥接主机运行，或改用免 Node 的 JS 扩展"
+            context.getString(R.string.cli_ext_node_missing_note)
         } else ""
-        return "已安装扩展 /$alias (v${manifest.version}, ${manifest.runtime})\n来源: $origin\n用法: /$alias <参数> · /ext info $alias · /ext auth $alias <密钥> · /ext use $alias$runtimeNote"
+        // 前缀「已安装扩展 /」被 ExtensionDeviceTools 的正则与 SettingsAiSections 的 startsWith 匹配，保持原文
+        return "已安装扩展 /" + context.getString(
+            R.string.cli_ext_installed_suffix,
+            alias,
+            manifest.version,
+            manifest.runtime,
+            origin,
+            runtimeNote
+        )
     }
 
     fun describe(alias: String): String? {
@@ -497,18 +513,42 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         val sizeKb = files.sumOf { it.length() } / 1024.0
         return buildString {
             appendLine("/$alias · ${manifest.name.ifBlank { manifest.id }} (v${manifest.version})")
-            appendLine("运行时: ${manifest.runtime} · AI可用: ${if (manifest.aiCapable) "是" else "否"}")
-            if (manifest.model.isNotBlank()) appendLine("默认模型: ${manifest.model}")
-            appendLine("入口: ${manifest.entry}")
-            if (manifest.serviceEntry.isNotBlank()) appendLine("服务入口: ${manifest.serviceEntry}")
-            if (manifest.origin.isNotBlank()) appendLine("来源: ${manifest.origin}")
-            if (manifest.description.isNotBlank()) appendLine("说明: ${manifest.description}")
-            appendLine("目录: ${dir.path} (${files.size} 个文件, ${"%.1f".format(sizeKb)} KB)")
-            append("鉴权: ${manifest.auth.mode}${if (manifest.auth.loginArgs.isNotBlank()) " (支持 loginArgs 自动登录)" else ""}")
+            appendLine(
+                context.getString(
+                    R.string.cli_ext_info_runtime,
+                    manifest.runtime,
+                    context.getString(if (manifest.aiCapable) R.string.cli_common_yes else R.string.cli_common_no)
+                )
+            )
+            if (manifest.model.isNotBlank()) appendLine(context.getString(R.string.cli_ext_info_model, manifest.model))
+            appendLine(context.getString(R.string.cli_ext_info_entry, manifest.entry))
+            if (manifest.serviceEntry.isNotBlank()) {
+                appendLine(context.getString(R.string.cli_ext_info_service_entry, manifest.serviceEntry))
+            }
+            if (manifest.origin.isNotBlank()) appendLine(context.getString(R.string.cli_ext_info_origin, manifest.origin))
+            if (manifest.description.isNotBlank()) {
+                appendLine(context.getString(R.string.cli_ext_info_description, manifest.description))
+            }
+            appendLine(
+                context.getString(
+                    R.string.cli_ext_info_dir,
+                    dir.path,
+                    files.size,
+                    "%.1f".format(sizeKb)
+                )
+            )
+            append(
+                context.getString(
+                    R.string.cli_ext_info_auth,
+                    manifest.auth.mode + if (manifest.auth.loginArgs.isNotBlank()) {
+                        context.getString(R.string.cli_ext_info_auto_login)
+                    } else ""
+                )
+            )
             val probed = readCapabilities(alias)
             if (probed != null) {
                 appendLine()
-                appendLine("已探测能力 (${probed.capabilities.size} 项):")
+                appendLine(context.getString(R.string.cli_ext_info_probed, probed.capabilities.size))
                 probed.capabilities.forEach { cap ->
                     val flags = cap.params.filter { it.required }.joinToString(" ") { it.flag }
                     appendLine("  · ${cap.command}${if (flags.isNotEmpty()) "  [$flags]" else ""}")
@@ -532,17 +572,17 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
      */
     suspend fun probeCapabilities(alias: String, onOutput: ((String) -> Unit)? = null): String =
         withContext<String>(Dispatchers.IO) {
-            val manifest = readManifest(alias) ?: return@withContext "扩展 /$alias 未安装"
+            val manifest = readManifest(alias) ?: return@withContext context.getString(R.string.cli_ext_not_installed, alias)
             val dir = extensionDir(alias)
             val entryTokens = NodeRuntime.splitCommandLine(manifest.entry)
             val entryRel = entryTokens.firstOrNull().orEmpty()
-            if (entryRel.isBlank()) return@withContext "扩展 /$alias 入口为空，无法探测"
+            if (entryRel.isBlank()) return@withContext context.getString(R.string.cli_ext_entry_empty, alias)
 
             // Node 扩展直接执行入口脚本；shell 扩展沿用与运行期一致的 sh -c 方式
             val nodeCmd: List<String>? = if (manifest.runtime == "node") {
-                val node = findNode() ?: return@withContext "未找到 node 运行时，无法探测"
+                val node = findNode() ?: return@withContext context.getString(R.string.cli_ext_node_missing_probe)
                 val entryFile = File(dir, entryRel)
-                if (!entryFile.isFile) return@withContext "扩展入口不存在: $entryRel"
+                if (!entryFile.isFile) return@withContext context.getString(R.string.cli_ext_entry_not_exist, entryRel)
                 listOf(node, entryFile.path)
             } else {
                 null
@@ -568,7 +608,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             val topHelp = runCli("--help")
             val resources = CliCapabilityProbe.parseResources(topHelp)
             globalFlags = CliCapabilityProbe.parseGlobalFlags(topHelp)
-            if (resources.isEmpty()) notes += "顶层帮助未解析出资源分组"
+            if (resources.isEmpty()) notes += context.getString(R.string.cli_ext_probe_no_resources)
 
             // L1：优先尝试 CLI 自带的机器可读能力清单
             for (candidate in CliCapabilityProbe.planSchemaCandidates(resources)) {
@@ -576,7 +616,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                 val parsed = CliCapabilityProbe.parseToolSchema(raw, resources.map { it.name })
                 if (parsed.isNotEmpty()) {
                     capabilities = parsed
-                    notes += "能力来源: ${candidate.joinToString(" ")}"
+                    notes += context.getString(R.string.cli_ext_probe_source, candidate.joinToString(" "))
                     break
                 }
             }
@@ -597,11 +637,18 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                     }
                 }
                 capabilities = commands
-                if (capabilities.isNotEmpty()) notes += "能力来源: --help 文本"
+                if (capabilities.isNotEmpty()) notes += context.getString(R.string.cli_ext_probe_source_help)
             }
 
             if (capabilities.isEmpty()) {
-                return@withContext "未能探测到 /$alias 的能力清单${if (notes.isEmpty()) "" else "（${notes.joinToString("；")}）"}"
+                return@withContext context.getString(
+                    R.string.cli_ext_probe_none,
+                    alias,
+                    if (notes.isEmpty()) "" else context.getString(
+                        R.string.cli_ext_probe_notes,
+                        notes.joinToString(context.getString(R.string.cli_common_list_separator))
+                    )
+                )
             }
 
             val result = CliCapabilityProbeResult(
@@ -612,20 +659,23 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                 notes = notes
             )
             runCatching { File(dir, CAPABILITIES_FILE).writeText(json.encodeToString(result)) }
-            onOutput?.invoke("已探测 /$alias：${capabilities.size} 项能力")
-            "已探测 /$alias 的能力（${capabilities.size} 项）\n" +
+            onOutput?.invoke(context.getString(R.string.cli_ext_probed, alias, capabilities.size))
+            context.getString(R.string.cli_ext_probed_detail, alias, capabilities.size) +
                 capabilities.joinToString("\n") { cap ->
                     val flags = cap.params.filter { it.required }.joinToString(" ") { it.flag }
-                    "  · ${cap.command}${if (flags.isNotEmpty()) "  必填: $flags" else ""}"
+                    "  · ${cap.command}${if (flags.isNotEmpty()) context.getString(R.string.cli_ext_caps_required, flags) else ""}"
                 } +
-                if (notes.isEmpty()) "" else "\n来源: ${notes.joinToString("；")}"
+                if (notes.isEmpty()) "" else "\n" + context.getString(
+                    R.string.cli_ext_probe_notes_source,
+                    notes.joinToString(context.getString(R.string.cli_common_list_separator))
+                )
         }
 
     suspend fun update(alias: String): String {
         val manifest = readManifest(alias)
-            ?: return "扩展 /$alias 不是已安装的扩展包"
+            ?: return context.getString(R.string.cli_ext_not_package, alias)
         if (!manifest.origin.startsWith("npm:", ignoreCase = true)) {
-            return "仅 npm 来源的扩展支持 /ext update，其他来源请重新执行 /ext install <来源>"
+            return context.getString(R.string.cli_ext_update_npm_only)
         }
         return install(manifest.origin.substringAfter(":").substringBefore("@"))
     }
@@ -723,12 +773,15 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             CliGenKind.SPEECH -> manifest.speechEntry
         }
         if (template.isBlank()) return@withContext null
-        if (prompt.isBlank()) return@withContext plainGenerate(kind, "生成提示词不能为空")
+        if (prompt.isBlank()) return@withContext plainGenerate(kind, context.getString(R.string.cli_ext_prompt_empty))
         if (!auth.isReady) {
-            return@withContext plainGenerate(kind, "扩展 /${ext.alias} 尚未完成登录验证：${auth.statusLabel}")
+            return@withContext plainGenerate(
+                kind,
+                context.getString(R.string.cli_ext_not_logged_in, ext.alias, auth.statusLabel)
+            )
         }
         if (!needsNode(manifest)) return@withContext null
-        val node = findNode() ?: return@withContext plainGenerate(kind, "未找到 node 运行时")
+        val node = findNode() ?: return@withContext plainGenerate(kind, context.getString(R.string.cli_ext_no_node_runtime))
         val dir = extensionDir(ext.alias)
         val outDir = File(context.cacheDir, "cli_out/${ext.alias}").apply { mkdirs() }
         val outFile = File(outDir, "gen_${System.currentTimeMillis()}.${kind.defaultExt}")
@@ -785,16 +838,22 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         }
         if (manifest.searchEntry.isBlank()) return@withContext null
         if (query.isBlank()) {
-            return@withContext ProcessOutput(text = "搜索关键词不能为空", result = CliCommandResult(failed = true))
+            return@withContext ProcessOutput(
+                text = context.getString(R.string.cli_ext_search_empty),
+                result = CliCommandResult(failed = true)
+            )
         }
         if (!auth.isReady) {
             return@withContext ProcessOutput(
-                text = "扩展 /${ext.alias} 尚未完成登录验证：${auth.statusLabel}",
+                text = context.getString(R.string.cli_ext_not_logged_in, ext.alias, auth.statusLabel),
                 result = CliCommandResult(failed = true)
             )
         }
         if (!needsNode(manifest)) return@withContext null
-        val node = findNode() ?: return@withContext ProcessOutput(text = "未找到 node 运行时", result = CliCommandResult(failed = true))
+        val node = findNode() ?: return@withContext ProcessOutput(
+            text = context.getString(R.string.cli_ext_no_node_runtime),
+            result = CliCommandResult(failed = true)
+        )
         val dir = extensionDir(ext.alias)
         val entryTokens = NodeRuntime.splitCommandLine(manifest.entry)
         val entryScript = entryTokens.firstOrNull().orEmpty()
@@ -890,7 +949,9 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         if (needsEnrich) {
             manifest = applyAdapterRules(manifest, ext.alias, manifest.origin)
         }
-        if (!auth.isReady) return@withContext plainOutput("扩展 /${ext.alias} 尚未完成登录验证：${auth.statusLabel}")
+        if (!auth.isReady) {
+            return@withContext plainOutput(context.getString(R.string.cli_ext_not_logged_in, ext.alias, auth.statusLabel))
+        }
         val tpl = when (kind) {
             MediaKind.VISION -> manifest.visionEntry
             MediaKind.AUDIO -> manifest.transcribeEntry
@@ -898,7 +959,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         }
         if (tpl.isBlank()) return@withContext null
         if (manifest.runtime != "node") return@withContext null
-        val node = findNode() ?: return@withContext plainOutput("未找到 node 运行时")
+        val node = findNode() ?: return@withContext plainOutput(context.getString(R.string.cli_ext_no_node_runtime))
         val dir = extensionDir(ext.alias)
         val entryTokens = NodeRuntime.splitCommandLine(manifest.entry)
         val entryScript = entryTokens.firstOrNull().orEmpty()
@@ -993,20 +1054,20 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             }
         }
         val manifest = effectiveManifest
-        if (!auth.isReady) return plainOutput("扩展 /${ext.alias} 尚未完成登录验证：${auth.statusLabel}")
+        if (!auth.isReady) return plainOutput(context.getString(R.string.cli_ext_not_logged_in, ext.alias, auth.statusLabel))
         val dir = extensionDir(ext.alias)
         return when (manifest.runtime) {
             "js" -> {
                 val script = File(dir, manifest.entry.substringBefore(" "))
-                if (!script.isFile) return plainOutput("扩展入口不存在: ${script.name}")
+                if (!script.isFile) return plainOutput(context.getString(R.string.cli_ext_js_entry_missing, script.name))
                 plainOutput(CliJsSandbox.execute(context, script, args, auth, dir, allowedCapabilities, onOutput))
             }
             "node" -> {
-                val node = findNode() ?: return plainOutput("未找到 node 运行时，无法执行 ${manifest.name}")
+                val node = findNode() ?: return plainOutput(context.getString(R.string.cli_ext_node_missing_exec, manifest.name))
                 clearLegacyShims(ext.alias, manifest)
                 val aiTpl = auth.aiTemplate.ifBlank { manifest.aiEntry }
                 if (isAiPrompt && aiTpl.isBlank()) {
-                    return plainOutput("该 CLI 尚未配置 AI 对话参数模板，请在 设置 › 安装与管理 CLI 扩展 › /${ext.alias} 中填写（例如: text chat --message \"{prompt}\" --output json --non-interactive），或用 /ext prompt ${ext.alias} <模板> 设置，也可直接用 /${ext.alias} <子命令> 调用")
+                    return plainOutput(context.getString(R.string.cli_ext_ai_template_missing, ext.alias, ext.alias))
                 }
                 val entryTokens = NodeRuntime.splitCommandLine(manifest.entry)
                 val entryScript = entryTokens.firstOrNull().orEmpty()
@@ -1050,7 +1111,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             "http" -> plainOutput(CliExtensionRuntime.execute(ext, args, auth, aiAllowed = true))
             else -> {
                 if (needsNode(manifest) && findNode() == null) {
-                    return plainOutput("扩展 /${ext.alias} 是原生 Node CLI，本机未安装 Node 运行时，无法直接执行；可在 Termux/桥接主机运行，或改用免 Node 的 JS 扩展")
+                    return plainOutput(context.getString(R.string.cli_ext_node_not_installed, ext.alias))
                 }
                 val cmd = manifest.entry.replace("{args}", shellQuote(args)).replace("{key}", auth.apiKey)
                 val out = runWithCredentialRetry(ext, manifest, auth, isAiPrompt, onOutput) {
@@ -1108,9 +1169,9 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             settingsRepo.setCliExtensionAuth(ext.alias, auth.copy(credentialSynced = true))
         }
         return@withContext if (ok) {
-            "已写入 CLI 登录配置"
+            context.getString(R.string.cli_ext_login_written)
         } else {
-            "原生登录未成功: ${out.text.replace(auth.apiKey, "***").take(200)}"
+            context.getString(R.string.cli_ext_login_failed, out.text.replace(auth.apiKey, "***").take(200))
         }
     }
 
@@ -1127,7 +1188,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         if (isAiPrompt && auth.apiKey.isNotBlank() && loginTpl.isNotBlank() &&
             first.result?.isError == true && looksLikeMissingCredentials(first.text)
         ) {
-            onOutput?.invoke("检测到 CLI 尚未写入凭证，正在使用已保存的 API Key 自动登录…")
+            onOutput?.invoke(context.getString(R.string.cli_ext_auto_login_running))
             runManifestLogin(ext, auth, onOutput = onOutput)
             return block()
         }
@@ -1208,7 +1269,11 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                 if (!proc.waitFor(timeoutSec, TimeUnit.SECONDS)) {
                     proc.destroyForcibly()
                     return ProcessOutput(
-                        "执行超时 (${timeoutSec}s): ${synchronized(buf) { buf.toString() }.takeLast(1500)}",
+                        context.getString(
+                            R.string.cli_ext_exec_timeout,
+                            timeoutSec.toString(),
+                            synchronized(buf) { buf.toString() }.takeLast(1500)
+                        ),
                         CliCommandResult(timedOut = true, durationMs = System.currentTimeMillis() - startMs)
                     )
                 }
@@ -1220,18 +1285,18 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             val clean = com.clickey.launcher.data.SecretCipher.redact(synchronized(buf) { buf.toString() }.trim(), auth.apiKey)
             if (exit != 0) {
                 ProcessOutput(
-                    "退出码 $exit" + if (clean.isBlank()) "" else ": ${clean.takeLast(2000)}",
+                    context.getString(R.string.cli_ext_exit_code, exit, if (clean.isBlank()) "" else ": ${clean.takeLast(2000)}"),
                     CliCommandResult(exitCode = exit, durationMs = elapsed)
                 )
             } else {
                 ProcessOutput(
-                    clean.take(maxResultChars).ifBlank { "(无输出)" },
+                    clean.take(maxResultChars).ifBlank { context.getString(R.string.cli_ext_no_output) },
                     CliCommandResult(exitCode = 0, durationMs = elapsed)
                 )
             }
         }.getOrElse {
             ProcessOutput(
-                "执行失败: ${it.message}",
+                context.getString(R.string.cli_ext_exec_error, it.message.orEmpty()),
                 CliCommandResult(failed = true, durationMs = System.currentTimeMillis() - startMs)
             )
         }
@@ -1239,7 +1304,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
 
     private fun installNpmDependencies(dir: File, registry: String, onOutput: ((String) -> Unit)?): String {
         val node = findNode() ?: return ""
-        val npmCli = NodeRuntime.npmCliJs(context) ?: return "\n未找到内置 npm，跳过依赖安装"
+        val npmCli = NodeRuntime.npmCliJs(context) ?: return context.getString(R.string.cli_ext_npm_missing)
         val pkgFile = File(dir, "package.json")
         if (!pkgFile.isFile) return ""
         val manifest = readManifest(dir.name) ?: CliExtManifest(id = dir.name)
@@ -1252,9 +1317,9 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
             dir, "", CliExtensionAuth(), manifest, timeoutSec = 120, onOutput = onOutput
         )
         return if (out.result?.isError == true) {
-            "\n依赖安装提示: ${out.text}"
+            context.getString(R.string.cli_ext_dep_install_hint, out.text)
         } else {
-            "\n依赖已就绪 (npm install --omit=dev)"
+            context.getString(R.string.cli_ext_dep_ready)
         }
     }
 
@@ -1270,7 +1335,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
     ): List<String> {
         val dir = extensionDir(alias)
         val tpl = manifest.serviceEntry.ifBlank { manifest.entry }
-        require(tpl.isNotBlank()) { "扩展 /$alias 未配置启动入口 (entry / serviceEntry)" }
+        require(tpl.isNotBlank()) { context.getString(R.string.cli_ext_background_entry_missing, alias) }
         val tokens = NodeRuntime.splitCommandLine(tpl)
         val argTokens = NodeRuntime.splitCommandLine(extraArgs)
         val expanded = mutableListOf<String>()
@@ -1295,15 +1360,15 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         } else null
         return when {
             first == "node" || first.endsWith("/node") -> {
-                requireNotNull(node) { "未找到 node 运行时" }
+                requireNotNull(node) { context.getString(R.string.cli_ext_no_node_runtime) }
                 listOf(node) + expanded.drop(1)
             }
             first.endsWith(".js") || first.endsWith(".mjs") || first.endsWith(".cjs") -> {
-                requireNotNull(node) { "未找到 node 运行时" }
+                requireNotNull(node) { context.getString(R.string.cli_ext_no_node_runtime) }
                 listOf(node) + expanded
             }
             nodeEntry != null -> {
-                requireNotNull(node) { "未找到 node 运行时" }
+                requireNotNull(node) { context.getString(R.string.cli_ext_no_node_runtime) }
                 listOf(node, nodeEntry.path) + expanded.drop(1)
             }
             else -> listOf("/system/bin/sh", "-c", expanded.joinToString(" ") { shellQuote(it) })
@@ -1326,14 +1391,14 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
     private fun httpGet(url: String): String =
         http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}: $url")
-            resp.body?.string() ?: error("空响应: $url")
+            resp.body?.string() ?: error(context.getString(R.string.cli_ext_empty_response_url, url))
         }
 
     private fun downloadTo(url: String, dest: File) {
         dest.parentFile?.mkdirs()
         http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
-            if (!resp.isSuccessful) error("下载失败 HTTP ${resp.code}: $url")
-            val body = resp.body ?: error("空响应: $url")
+            if (!resp.isSuccessful) error(context.getString(R.string.cli_ext_download_failed, resp.code, url))
+            val body = resp.body ?: error(context.getString(R.string.cli_ext_empty_response_url, url))
             body.byteStream().use { input -> FileOutputStream(dest).use { input.copyTo(it) } }
         }
     }
@@ -1343,7 +1408,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
         ZipInputStream(input).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
-                if (++count > 2000) error("压缩包文件过多")
+                if (++count > 2000) error(context.getString(R.string.cli_ext_too_many_files))
                 val out = safeChild(dest, entry.name)
                 if (entry.isDirectory) out.mkdirs()
                 else {
@@ -1373,7 +1438,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
                 val size = sizeOct.toLongOrNull(8) ?: 0L
                 val type = buf[156]
                 val entryName = if (stripPrefix.isNotEmpty() && name.startsWith(stripPrefix)) name.removePrefix(stripPrefix) else name
-                if (++count > 2000) error("压缩包文件过多")
+                if (++count > 2000) error(context.getString(R.string.cli_ext_too_many_files))
                 if (entryName.isNotBlank() && type != '5'.code.toByte()) {
                     val out = safeChild(dest, entryName)
                     out.parentFile?.mkdirs()
@@ -1404,7 +1469,7 @@ if (process.env.CLICKEY_BACKGROUND === '1' || process.env.PORT) {
 
     private fun safeChild(dest: File, name: String): File {
         val out = File(dest, name).canonicalFile
-        require(out.path.startsWith(dest.canonicalPath + File.separator)) { "非法压缩路径: $name" }
+        require(out.path.startsWith(dest.canonicalPath + File.separator)) { context.getString(R.string.cli_ext_illegal_path, name) }
         return out
     }
 

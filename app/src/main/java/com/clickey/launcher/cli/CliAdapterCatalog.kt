@@ -1,6 +1,7 @@
 package com.clickey.launcher.cli
 
 import android.content.Context
+import com.clickey.launcher.R
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.serialization.Serializable
@@ -113,16 +114,16 @@ object CliAdapterCatalog {
         applyTo(manifest, packageName, load(context))
 
     fun updateFromUrl(context: Context, url: String): String {
-        require(url.startsWith("http://") || url.startsWith("https://")) { "适配表地址需为 http(s) URL" }
+        require(url.startsWith("http://") || url.startsWith("https://")) { context.getString(R.string.cli_ext_catalog_invalid_url) }
         val body = http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
             if (!resp.isSuccessful) error("HTTP ${resp.code}")
             resp.body?.string().orEmpty()
         }
         val specs = parseSpecs(body)
-        require(specs.isNotEmpty()) { "适配表为空或格式不正确" }
+        require(specs.isNotEmpty()) { context.getString(R.string.cli_ext_catalog_empty) }
         File(context.filesDir, "cli_adapters.json").writeText(body)
         cachedSpecs = specs
-        return "已更新 AI CLI 适配表（${specs.size} 项）"
+        return context.getString(R.string.cli_ext_catalog_updated, specs.size)
     }
 
     fun reset(context: Context) {

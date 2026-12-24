@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common actions / labels -->
+    <string name="ui_delete_short">Del</string>
+    <string name="ui_delete">Delete</string>
+    <string name="ui_save">Save</string>
+    <string name="ui_add">Add</string>
+    <string name="ui_enable">On</string>
+    <string name="ui_disable">Off</string>
+    <string name="ui_open">Open</string>
+    <string name="ui_send">Send</string>
+    <string name="ui_clear">Clear</string>
+    <string name="ui_clear_all">Clear all</string>
+    <string name="ui_close">Close</string>
+    <string name="ui_done">Done</string>
+    <string name="ui_ignore">Ignore</string>
+    <string name="ui_grant">Allow</string>
+    <string name="ui_allow">Allow</string>
+    <string name="ui_start">Start</string>
+    <string name="ui_stop">Stop</string>
+    <string name="ui_settings">Settings</string>
+    <string name="ui_collapse">Collapse</string>
+    <string name="ui_today">Today</string>
+    <string name="ui_tomorrow">Tomorrow</string>
+
+    <!-- Notes / todos -->
+    <string name="ui_notes_empty">No notes yet. You can also type /note add &lt;content&gt; on the Home screen</string>
+    <string name="ui_note_new_hint">New note…</string>
+    <string name="ui_todo_new_hint">New todo…</string>
+
+    <!-- Timer screen -->
+    <string name="ui_timer_custom_minutes">Custom minutes</string>
+    <string name="ui_timer_stop">Stop timer</string>
+
+    <!-- Settings: default launcher -->
+    <string name="ui_default_launcher_done">Set as the default Home screen</string>
+    <string name="ui_default_launcher_settings_failed">Cannot open system settings. Choose ClicKey manually in Settings &gt; Apps &gt; Default apps &gt; Home</string>
+    <string name="ui_default_launcher_retry_later">Not set as the default Home screen yet. You can try again later</string>
+    <string name="ui_default_launcher_is_default">Default Home screen ✓</string>
+    <string name="ui_default_launcher_set">Set as default Home screen (Launcher)</string>
+    <string name="ui_launcher_dialog_title">Not set as the default Home screen yet</string>
+    <string name="ui_launcher_dialog_settings_text">The previous popup request did not take effect (it may have been blocked or cancelled). Open system settings instead and choose ClicKey under Default apps &gt; Home?</string>
+    <string name="ui_launcher_dialog_popup_text">ClicKey does not seem to be selected in system settings yet. Try the popup request again?</string>
+    <string name="ui_go_to_settings">Open settings</string>
+    <string name="ui_request_popup">Popup request</string>
+    <string name="ui_not_now">Not now</string>
+
+    <!-- Settings: assistant / appearance -->
+    <string name="ui_open_system_settings">System settings ›</string>
+    <string name="ui_section_assistant">Personal assistant</string>
+    <string name="ui_assistant_hint_unavailable">Available only in AI integration mode; when enabled, voice and the current screen can be handed to the AI</string>
+    <string name="ui_assistant_hint_held">Already the default digital assistant; long-pressing Home captures the current screen</string>
+    <string name="ui_assistant_hint_set">Set as the default assistant to capture the current screen and voice on long-press Home</string>
+    <string name="ui_assistant_held">Default assistant</string>
+    <string name="ui_assistant_set_default">Set as default assistant</string>
+    <string name="ui_section_appearance">Appearance</string>
+    <string name="ui_theme">Theme</string>
+    <string name="ui_theme_dark">Dark theme</string>
+    <string name="ui_theme_light">Light theme</string>
+    <string name="ui_font_size_global">Font size (global)</string>
+    <string name="ui_keyboard_embedded">Built-in English keyboard</string>
+    <string name="ui_keyboard_space_insufficient">Not enough screen space to show the keyboard</string>
+    <string name="ui_keyboard_enable_hint">When on, the built-in QWERTY keyboard is used: swipe up or long-press a letter to type the corner symbol, and tap the keyboard icon key to use the system IME for Chinese input</string>
+    <string name="ui_keyboard_layout">Keyboard layout</string>
+    <string name="ui_key_row_height">Key height</string>
+    <string name="ui_key_bottom_padding">Bottom padding</string>
+
+    <!-- Settings: date style / weather -->
+    <string name="ui_section_date_style">Date style</string>
+    <string name="ui_date_style_default">Default</string>
+    <string name="ui_date_style_short_weekday">Short weekday</string>
+    <string name="ui_date_style_date_first">Date first</string>
+    <string name="ui_date_style_month_first">Month first</string>
+    <string name="ui_date_style_compact">Compact</string>
+    <string name="ui_date_style_date_only">Date only</string>
+    <string name="ui_section_weather">Weather (Open-Meteo)</string>
+    <string name="ui_weather_city_hint">City name, e.g. Shanghai / Beijing</string>
+    <string name="ui_weather_fetching">Fetching…</string>
+    <string name="ui_weather_save_refresh">Save and refresh</string>
+    <string name="ui_weather_disable">Turn off weather</string>
+    <string name="ui_weather_loading">Weather…</string>
+    <string name="ui_weather_set_city">Set weather city ›</string>
+
+    <!-- Settings: system, permissions, extensions -->
+    <string name="ui_section_system_permissions">System and permissions</string>
+    <string name="ui_open_source_licenses">Open source licenses</string>
+    <string name="ui_extensions_title">Extension commands (%1$d)</string>
+
+    <!-- Notifications screen -->
+    <string name="ui_notif_permission_missing">Notification access is not enabled</string>
+    <string name="ui_notif_permission_action">Enable notification access</string>
+    <string name="ui_notif_empty">No active notifications</string>
+    <string name="ui_notif_listener_off">Notification access is off · tap to allow showing the latest notifications and quick replies on the Home screen</string>
+    <string name="ui_notif_card_label">ClicKey · System notifications</string>
+    <string name="ui_notif_enable_title">Allow notification access</string>
+    <string name="ui_notif_enable_desc">Allow ClicKey to read notifications so SMS, app alerts and unread states can be aggregated on the Home screen; you can also type /notify in the CLI.</string>
+    <string name="ui_notif_count">%1$d notifications</string>
+
+    <!-- Drawer cards -->
+    <string name="ui_oc_session_updates_group">OpenClaw · %1$d session updates</string>
+    <string name="ui_oc_session_update">OpenClaw · session update</string>
+    <string name="ui_oc_model_fallback">Model fallback</string>
+    <string name="ui_oc_model_fallback_prefix">Model fallback:</string>
+    <string name="ui_oc_learned_prefix">Learned:</string>
+    <string name="ui_oc_model_restored">Model restored</string>
+    <string name="ui_open_session">Open session</string>
+    <string name="ui_quick_reply">Quick reply</string>
+    <string name="ui_timer_header">Timer</string>
+    <string name="ui_timer_running">Running</string>
+    <string name="ui_open_calendar">Open calendar</string>
+    <string name="ui_calendar_header">Calendar · %1$s</string>
+    <string name="ui_calendar_compact">Calendar · %1$s · %2$s</string>
+    <string name="ui_calendar_untitled">(Untitled event)</string>
+    <string name="ui_todo_header">Todo #%1$d</string>
+    <string name="ui_todo_compact">Todo #%1$d · %2$s</string>
+    <string name="ui_all_todos">All todos</string>
+    <string name="ui_oc_compact_grouped">OpenClaw · %1$d session updates · %2$s: %3$s</string>
+    <string name="ui_oc_compact">OpenClaw · %1$s: %2$s</string>
+    <string name="ui_timer_compact">Timer · %1$s %2$s</string>
+    <string name="ui_reply_placeholder">Reply…</string>
+
+    <!-- Home drawer / CLI history -->
+    <string name="ui_contacts_permission_hint">Allow contacts access to suggest contacts (pinyin supported) ›</string>
+    <string name="ui_view_all_notifications">View all notifications ›</string>
+    <string name="ui_waiting_model_output">Waiting for model output…</string>
+    <string name="ui_thinking_preview">Thinking: %1$s</string>
+    <string name="ui_progress_preview">Progress: %1$s</string>
+    <string name="ui_status_thinking_expanded">Thinking · %1$d chars · %2$s ▾</string>
+    <string name="ui_status_receiving">Receiving · %1$s ▾</string>
+    <string name="ui_status_thinking">Thinking · %1$s · reasoning %2$d chars ▸</string>
+    <string name="ui_status_pending_ai">Thinking about %1$s · %2$s · tap to expand</string>
+    <string name="ui_status_running">Running %1$s · %2$s · back to cancel</string>
+    <string name="ui_lines_omitted">… %1$d process lines above</string>
+    <string name="ui_waiting_gateway_long">Still waiting for the gateway</string>
+    <string name="ui_waiting_gateway">Waiting for the gateway · %1$s</string>
+    <string name="ui_thinking_process_expanded">Reasoning ▾</string>
+    <string name="ui_thinking_process_collapsed">Reasoning · %1$d chars ▸</string>
+    <string name="ui_lines_count">%1$d lines</string>
+    <string name="ui_raw_output_expanded">Raw output ▾</string>
+    <string name="ui_raw_output_collapsed">Raw output ▸</string>
+    <string name="ui_load_earlier">Show earlier messages (%1$d more)</string>
+    <string name="ui_history_start">Beginning of history</string>
+    <string name="ui_view_info">Show info (%1$d)</string>
+
+    <!-- Calendar screen -->
+    <string name="ui_calendar_title">Calendar · Quick add</string>
+    <string name="ui_system_calendar">System calendar ›</string>
+    <string name="ui_calendar_need_read_perm">Calendar read permission is required to show today and tomorrow</string>
+    <string name="ui_calendar_need_write_perm">Calendar write permission is required; allow it and then tap Add</string>
+    <string name="ui_calendar_quick_placeholder">Quick add, e.g. Dentist tomorrow 09:30</string>
+    <string name="ui_calendar_format_hint">Supports HH:mm · today/tomorrow/day after tomorrow HH:mm · MM-dd HH:mm · +30m/+1h</string>
+    <string name="ui_calendar_empty">No events in the next 7 days\nType a title and time above to add one quickly</string>
+    <string name="ui_calendar_deleted">Deleted event #%1$d</string>
+    <string name="ui_calendar_delete_failed">Failed to delete the event</string>
+    <string name="ui_calendar_parse_failed">Could not recognize the time. Examples: Standup 14:00 · Dentist tomorrow 09:30 · +1h sync</string>
+    <string name="ui_calendar_added">Added: %1$s · %2$s</string>
+    <string name="ui_calendar_added_prefix">Added</string>
+    <string name="ui_calendar_write_failed">Failed to write to the calendar; check the system calendar account</string>
+    <string name="ui_calendar_to">to %1$s</string>
+
+    <!-- Phone screen -->
+    <string name="ui_phone_hint_save_name">Enter a name to save (%1$s) · backspace to undo</string>
+    <string name="ui_phone_hint_idle">Number to dial directly (+ allowed) · name/pinyin suggestions · log for history</string>
+    <string name="ui_phone_hint_contact">Enter to call the selected/first · tap to dial</string>
+    <string name="ui_phone_hint_dial">Enter to dial this number</string>
+    <string name="ui_phone_hint_no_match">No matching contacts</string>
+    <string name="ui_phone_append_to">→ Add to %1$s</string>
+    <string name="ui_phone_add_contact">+ Add to contacts</string>
+    <string name="ui_phone_call_log_permission">Allow call log access ›</string>
+    <string name="ui_phone_no_calls">No calls yet</string>
+    <string name="ui_phone_back_to_embedded_kb">‹ Built-in English keyboard</string>
+    <string name="ui_phone_done">Done ✓</string>
+
+    <!-- Embedded keyboard -->
+    <string name="ui_kb_switch_to_system_ime">Switch to system keyboard</string>
+    <string name="ui_kb_open_dialer">Open system dialer</string>
+
+    <!-- Voice notes -->
+    <string name="ui_voice_no_mic_permission">Microphone permission is missing</string>
+    <string name="ui_voice_init_failed">Failed to start recording: %1$s</string>
+    <string name="ui_voice_record_failed">Recording failed: %1$s</string>
+    <string name="ui_voice_no_audio">No audio was captured</string>
+    <string name="ui_voice_too_short">Recording too short</string>
+    <string name="ui_voice_no_sound">No sound detected</string>
+    <string name="ui_voice_app_not_ready">The app is not ready yet</string>
+    <string name="ui_voice_ai_mode_disabled">AI integration mode is off</string>
+    <string name="ui_voice_sent">Voice message sent</string>
+    <string name="ui_voice_screen_sent">Screen content sent</string>
+    <string name="ui_voice_send_failed">Failed to send</string>
+    <string name="ui_voice_send_failed_reason">Failed to send: %1$s</string>
+
+    <!-- Assistant overlay -->
+    <string name="ui_assistant_listening">Listening · %1$s</string>
+    <string name="ui_assistant_sending">Sending to AI…</string>
+    <string name="ui_assistant_listening_short">Listening</string>
+</resources>

@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="cli_common_yes">Yes</string>
+    <string name="cli_common_no">No</string>
+    <string name="cli_common_on">On</string>
+    <string name="cli_common_off">Off</string>
+    <string name="cli_common_allowed">Allowed</string>
+    <string name="cli_common_denied">Disallowed</string>
+    <string name="cli_common_auto">Auto</string>
+    <string name="cli_common_auto_assign">Auto-assign</string>
+    <string name="cli_common_unknown_error">Unknown error</string>
+    <string name="cli_common_no_reply">(no reply)</string>
+    <string name="cli_common_aborted">· aborted</string>
+    <string name="cli_common_empty_response">(empty response)</string>
+    <string name="cli_common_not_required">No verification required</string>
+    <string name="cli_common_list_separator">; </string>
+    <string name="cli_common_deleted_id">Deleted #%1$d</string>
+    <string name="cli_common_not_found_id">Not found #%1$d</string>
+
+    <!-- Mode guards -->
+    <string name="cli_local_mode_ai_disabled">AI is disabled in local mode. Switch to AI integration mode in Settings</string>
+    <string name="cli_local_mode_ext_hidden">AI extension features are hidden in local mode</string>
+    <string name="cli_local_mode_oc_hidden">OpenClaw features are hidden in local mode</string>
+    <string name="cli_cli_source_oc_disabled">Current AI source is CLI, so OpenClaw extensions are disabled</string>
+    <string name="cli_ai_source_cli_use_ai">Current AI source is CLI (/%1$s), use /ai &lt;text&gt; to chat</string>
+    <string name="cli_unknown_command">Not recognized: %1$s · type /help to see all commands</string>
+
+    <!-- AI session -->
+    <string name="cli_ai_context_cleared">AI session context cleared</string>
+    <string name="cli_no_ai_cli_extension">No AI CLI extension available, first add one with /ext add &lt;alias&gt; cli &lt;target&gt;</string>
+    <string name="cli_no_ai_cli_extension_short">No AI CLI extension available</string>
+    <string name="cli_ai_source_cli">Current AI source: CLI /%1$s (%2$s)</string>
+    <string name="cli_ai_context_status">Context: %1$d turns · about %2$s tok</string>
+    <string name="cli_usage_ai">Usage: /ai &lt;text&gt; · /ai reset clears the context</string>
+    <string name="cli_no_context_to_compact">The current AI session has no context to compact</string>
+    <string name="cli_compact_failed">Failed to compact the context, please try again later</string>
+    <string name="cli_compact_prompt">Summarize the following AI conversation history into a concise summary. Keep key facts, user preferences, decisions made and todos, within 300 characters, and output only the summary body:\n\n%1$s</string>
+    <string name="cli_summary_unavailable_local">(model summary unavailable, recent key points kept locally)\n%1$s</string>
+    <string name="cli_summary_unavailable">The model summary is unavailable, context trimmed locally</string>
+    <string name="cli_context_compacted">Context compacted</string>
+    <string name="cli_context_auto_compacted">Context auto-compacted</string>
+    <string name="cli_context_compact_result">%1$s: %2$s → %3$s tok</string>
+
+    <!-- Help -->
+    <string name="cli_help_header">Commands (leading / is optional):</string>
+    <string name="cli_help_symbols">  Symbols: @ SMS · # Phone · ! Note · * Calendar · + Timer · - Todo</string>
+    <string name="cli_help_direct_input">  Plain text        launches a matching app; in AI mode with no match it chats directly</string>
+    <string name="cli_help_msg">  @ &lt;number&gt; &lt;text&gt;  send SMS | @ list inbox (@ same as /msg)</string>
+    <string name="cli_help_dail">  # &lt;number&gt;         place call | # log call history (# same as /dail)</string>
+    <string name="cli_help_note">  ! &lt;text&gt;           quick note | ! list note list (! same as /note)</string>
+    <string name="cli_help_cal">  * [title time]    open calendar quick action | * &lt;title&gt; &lt;time&gt; quick add (* same as /cal)</string>
+    <string name="cli_help_timer">  + &lt;duration&gt; [note] start a timer such as +10m | + stop cancels (+ same as /timer)</string>
+    <string name="cli_help_todo">  - &lt;text&gt;           add todo | - list todo list | - done &lt;id&gt; (- same as /todo)</string>
+    <string name="cli_help_cal_quick">  /cal [title time] calendar quick action | /cal today | /cal del &lt;id&gt;</string>
+    <string name="cli_help_weather">  /weather [city]   check weather | /weather set &lt;city&gt; sets it | /weather off turns it off</string>
+    <string name="cli_help_notify">  /notify           open notification center | /notify list lists notifications as text</string>
+    <string name="cli_help_ai">  /ai &lt;text&gt;        ask the current AI source (multi-turn) | /ai reset clears the context</string>
+    <string name="cli_help_compact">  /compact          summarize and compact the current AI session context (auto above the threshold)</string>
+    <string name="cli_help_oc">  /oc &lt;text&gt;        chat with the OpenClaw session | /oc summary | /oc usage</string>
+    <string name="cli_help_oc_use">  /oc use &lt;key&gt;     switch session | /oc open opens the chat screen</string>
+    <string name="cli_help_ext_install">  /ext install &lt;npm:pkg|URL|path&gt; install an extension package (no APK update needed)</string>
+    <string name="cli_help_ext_add">  /ext add &lt;alias&gt; &lt;http|cmd|cli&gt; &lt;target&gt; | /ext use &lt;alias&gt; | /ext auth &lt;alias&gt; &lt;API key&gt;</string>
+    <string name="cli_help_ext_image">  /ext img &lt;alias&gt; &lt;prompt&gt; generate an image | /ext video &lt;alias&gt; &lt;prompt&gt; generate a video</string>
+    <string name="cli_help_ext_audio">  /ext tts &lt;alias&gt; &lt;text&gt; synthesize speech | /ext search &lt;alias&gt; &lt;query&gt; web search</string>
+    <string name="cli_help_ext_probe">  /ext probe &lt;alias&gt; probe extension capabilities</string>
+    <string name="cli_help_set_oc">  /set oc &lt;url&gt; &lt;token&gt; configure OpenClaw | /set theme switch light or dark theme</string>
+    <string name="cli_help_reset_oc">  /reset reset the OpenClaw session | /compact compact OpenClaw context</string>
+    <string name="cli_help_home">  /home go home | /clear clear output and AI context | /setting system settings</string>
+
+    <!-- Apps -->
+    <string name="cli_matches_header">Matched apps:</string>
+    <string name="cli_matches_multiple">Multiple apps matched:</string>
+    <string name="cli_dial_hint">To dial a number directly use: /dail %1$s</string>
+    <string name="cli_usage_open">Usage: /open &lt;app name&gt;</string>
+    <string name="cli_app_not_found">App not found: %1$s</string>
+
+    <!-- Permission -->
+    <string name="cli_permission_required">%1$s permission required, allow it in the dialog and retry</string>
+    <string name="cli_perm_sms_read">SMS read</string>
+    <string name="cli_perm_sms_send">SMS send</string>
+    <string name="cli_perm_call_log">Call log</string>
+    <string name="cli_perm_calendar_read">Calendar read</string>
+    <string name="cli_perm_calendar_write">Calendar write</string>
+
+    <!-- /set -->
+    <string name="cli_usage_set_oc">Usage: /set oc &lt;ws://host:18789&gt; &lt;token&gt;</string>
+    <string name="cli_oc_connected">OpenClaw connected: %1$s</string>
+    <string name="cli_oc_saved_connect_failed">Saved, but connection failed: %1$s</string>
+    <string name="cli_theme_light">Switched to light theme</string>
+    <string name="cli_theme_dark">Switched to dark theme</string>
+    <string name="cli_set_context_current_manual">Current context window: %1$d tokens (manual)</string>
+    <string name="cli_set_context_current_auto">Current context window: %1$d tokens (automatic by model)</string>
+    <string name="cli_usage_set_context">Usage: /set context &lt;tokens, e.g. 64000 / 128000 / 200000; 0 restores automatic&gt;</string>
+    <string name="cli_set_context_invalid">Invalid window size, it must be 0 (auto) or ≥ %1$d</string>
+    <string name="cli_set_context_auto_restored">Context window restored to automatic per model</string>
+    <string name="cli_set_context_done">Context window set to %1$d tokens</string>
+    <string name="cli_usage_set">Usage: /set oc &lt;url&gt; &lt;token&gt; | /set theme | /set context &lt;tokens&gt;</string>
+
+    <!-- SMS -->
+    <string name="cli_sms_disabled">SMS is disabled in Settings</string>
+    <string name="cli_no_sms">No messages</string>
+    <string name="cli_usage_msg">Usage: /msg &lt;number&gt; &lt;text&gt; | /msg list</string>
+    <string name="cli_sms_sent">Sent to %1$s</string>
+    <string name="cli_sms_send_failed">Failed to send: %1$s</string>
+
+    <!-- Calls -->
+    <string name="cli_calls_disabled">Call log is disabled in Settings</string>
+    <string name="cli_no_call_logs">No call records</string>
+    <string name="cli_call_failed">Unable to place the call: %1$s</string>
+    <string name="cli_call_incoming">Incoming</string>
+    <string name="cli_call_outgoing">Outgoing</string>
+    <string name="cli_call_missed">Missed</string>
+    <string name="cli_call_other">Other</string>
+
+    <!-- Notes -->
+    <string name="cli_no_notes">No notes yet, create one with /note add &lt;text&gt;</string>
+    <string name="cli_usage_note_add">Usage: /note add &lt;text&gt;</string>
+    <string name="cli_note_saved">Note saved #%1$d</string>
+    <string name="cli_usage_note_del">Usage: /note del &lt;id&gt;</string>
+
+    <!-- Todos -->
+    <string name="cli_no_todos">No todos</string>
+    <string name="cli_usage_todo_add">Usage: /todo add &lt;text&gt;</string>
+    <string name="cli_todo_added">Todo added #%1$d</string>
+    <string name="cli_usage_todo_done">Usage: /todo done &lt;id&gt;</string>
+    <string name="cli_todo_done">Completed #%1$d</string>
+    <string name="cli_usage_todo_del">Usage: /todo del &lt;id&gt;</string>
+
+    <!-- Timer -->
+    <string name="cli_timer_running">Timer running: %1$s</string>
+    <string name="cli_timer_stopped">Timer stopped</string>
+    <string name="cli_timer_invalid_duration">Unrecognized duration \'%1$s\', examples: /timer 10m, /timer 1h30m or /timer 1 hour 30 min</string>
+    <string name="cli_timer_started">Timer started: %1$s</string>
+    <string name="cli_timer_started_with_label">Timer started: %1$s (%2$s)</string>
+
+    <!-- Calendar -->
+    <string name="cli_calendar_disabled">Calendar is disabled in Settings</string>
+    <string name="cli_no_events">No upcoming events</string>
+    <string name="cli_usage_cal_del">Usage: /cal del &lt;event id&gt;</string>
+    <string name="cli_event_deleted">Event deleted #%1$d</string>
+    <string name="cli_event_delete_failed">Failed to delete the event</string>
+    <string name="cli_cal_invalid_event">Unrecognized event, examples: * Weekly sync 14:00 | * tomorrow 09:30 dentist | * +1h standup</string>
+    <string name="cli_event_added">Event added: %1$s @ %2$s</string>
+    <string name="cli_event_add_failed">Failed to write to the calendar</string>
+
+    <!-- Favorites -->
+    <string name="cli_no_favorites">No favorite apps yet, use /fav &lt;app name&gt; to add one</string>
+    <string name="cli_favorites_header">Favorite apps:</string>
+    <string name="cli_favorite_added">Added to favorites: %1$s</string>
+    <string name="cli_favorite_removed">Removed from favorites: %1$s</string>
+
+    <!-- Weather -->
+    <string name="cli_weather_no_city">No weather city set, use /weather set &lt;city&gt; (e.g. /weather set Shanghai)</string>
+    <string name="cli_weather_updated_at">Updated at: %1$s</string>
+    <string name="cli_weather_failed">Failed to get the weather: %1$s</string>
+    <string name="cli_weather_off">Weather display turned off</string>
+    <string name="cli_weather_city_set">City set: %1$s</string>
+    <string name="cli_weather_current">Current weather: %1$s</string>
+    <string name="cli_set_failed">Failed to set: %1$s</string>
+
+    <!-- Notifications -->
+    <string name="cli_notification_access_required">Allow ClicKey notification access in system settings, then come back</string>
+    <string name="cli_notifications_disabled">Notifications are disabled in Settings</string>
+    <string name="cli_no_notifications">No active notifications</string>
+
+    <!-- /ext list -->
+    <string name="cli_no_extensions">No extension commands yet, add one with /ext add &lt;alias&gt; &lt;http|cmd|cli&gt; &lt;target&gt;</string>
+    <string name="cli_ext_ai_available_suffix"> · AI available · %1$s</string>
+    <string name="cli_ext_current_ai_mark"> [active AI]</string>
+    <string name="cli_ext_background_suffix"> · background allowed</string>
+
+    <!-- /ext arguments -->
+    <string name="cli_usage_ext_add">Usage: /ext add &lt;alias&gt; &lt;http|cmd|cli|oc&gt; &lt;target&gt;</string>
+    <string name="cli_ext_invalid_type">Type must be oc / http / cmd / cli</string>
+    <string name="cli_ext_add_cli_hint">\nYou can pick it as the AI source and configure login verification in Settings &gt; AI integration mode &gt; CLI mode</string>
+    <string name="cli_ext_added">Extension added /%1$s (%2$s)%3$s</string>
+    <string name="cli_usage_ext_npm_install">Usage: /ext npm install [-g] &lt;package name&gt;</string>
+    <string name="cli_ext_not_found">/%1$s not found</string>
+    <string name="cli_ext_not_ai_capable">/%1$s is not an AI-capable CLI extension</string>
+    <string name="cli_ext_ai_source_switched">AI source switched to CLI: /%1$s</string>
+    <string name="cli_usage_ext_auth">Usage: /ext auth &lt;alias&gt; &lt;API key&gt;</string>
+    <string name="cli_ext_api_key_saved">API key saved for /%1$s%2$s</string>
+    <string name="cli_usage_ext_env">Usage: /ext env &lt;alias&gt; &lt;env var name, e.g. MINIMAX_API_KEY&gt;</string>
+    <string name="cli_ext_env_saved">Credential environment variable of /%1$s set to %2$s</string>
+    <string name="cli_usage_ext_login_cmd">Usage: /ext login-cmd &lt;alias&gt; &lt;login command template, e.g. mmx auth login --api-key {key} --region cn --non-interactive&gt;</string>
+    <string name="cli_ext_login_cmd_running">Login command set for /%1$s, running native login now...\n%2$s</string>
+    <string name="cli_ext_login_cmd_set">Login command set for /%1$s</string>
+    <string name="cli_usage_ext_prompt">Usage: /ext prompt &lt;alias&gt; &lt;AI chat argument template, e.g. text chat --message "{prompt}" --output json --non-interactive&gt;</string>
+    <string name="cli_ext_prompt_set">AI chat argument template set for /%1$s</string>
+    <string name="cli_usage_ext_parser">Usage: /ext parser &lt;alias&gt; &lt;auto|raw|json|JSON path (e.g. content[0].text)|regex:pattern&gt;</string>
+    <string name="cli_ext_parser_set">Output parsing rule of /%1$s set to: %2$s</string>
+    <string name="cli_oauth_login">OAuth login: %1$s</string>
+    <string name="cli_oauth_complete_in_settings">Complete the authorization on the settings page</string>
+    <string name="cli_usage_ext_info">Usage: /ext info &lt;alias&gt;</string>
+    <string name="cli_ext_non_package">/%1$s [%2$s] -&gt; %3$s (not an extension package, command registration only)</string>
+    <string name="cli_usage_ext_probe">Usage: /ext probe &lt;alias&gt;</string>
+    <string name="cli_usage_ext_caps">Usage: /ext caps &lt;alias&gt;</string>
+    <string name="cli_ext_not_probed">/%1$s capabilities not probed yet, run /ext probe %2$s</string>
+    <string name="cli_ext_caps_header">/%1$s probed capabilities (%2$d items)</string>
+    <string name="cli_ext_caps_required">  required: %1$s</string>
+    <string name="cli_usage_ext_generate">Usage: /ext %1$s &lt;alias&gt; &lt;prompt&gt;</string>
+    <string name="cli_ext_not_cli_generate">/%1$s is not a CLI extension, cannot run generation</string>
+    <string name="cli_ext_generate_not_configured">/%1$s has no %2$s generation capability configured, run /ext probe %3$s first</string>
+    <string name="cli_ext_generate_done">%1$s generation completed</string>
+    <string name="cli_ext_generate_failed">%1$s generation failed</string>
+    <string name="cli_gen_kind_image">image</string>
+    <string name="cli_gen_kind_video">video</string>
+    <string name="cli_gen_kind_speech">speech</string>
+    <string name="cli_usage_ext_search">Usage: /ext search &lt;alias&gt; &lt;search keywords&gt;</string>
+    <string name="cli_ext_not_cli_search">/%1$s is not a CLI extension, cannot run search</string>
+    <string name="cli_ext_search_not_configured">/%1$s has no web search capability configured, run /ext probe %2$s first</string>
+    <string name="cli_ext_search_done">Search completed: %1$s</string>
+    <string name="cli_ext_search_failed">Search failed</string>
+    <string name="cli_usage_ext_update">Usage: /ext update &lt;alias&gt;</string>
+    <string name="cli_usage_ext_catalog">Usage: /ext catalog &lt;catalog URL&gt; · /ext catalog reset restores the built-in catalog</string>
+    <string name="cli_usage_ext_start">Usage: /ext start &lt;alias&gt; [extra args]</string>
+    <string name="cli_usage_ext_stop">Usage: /ext stop &lt;alias|all&gt;</string>
+    <string name="cli_ext_status_background">Background allowed: %1$s · Network mode: %2$s (%3$s)</string>
+    <string name="cli_ext_status_nat">NAT port mapping: 0.0.0.0:%1$s → 127.0.0.1:%2$s</string>
+    <string name="cli_ext_status_local_url">Loopback address: %1$s</string>
+    <string name="cli_ext_status_lan_url">LAN address: %1$s</string>
+    <string name="cli_ext_status_message">Status detail: %1$s</string>
+    <string name="cli_ext_none">No extensions</string>
+    <string name="cli_usage_ext_logs">Usage: /ext logs &lt;alias&gt;</string>
+    <string name="cli_usage_ext_net">Usage: /ext net &lt;alias&gt; &lt;loopback|nat|passthrough&gt; [NAT external port]</string>
+    <string name="cli_usage_ext_net_detail">Usage: /ext net &lt;alias&gt; &lt;loopback|nat|passthrough&gt; [NAT external port]\n  loopback=internal loopback (127.0.0.1 only) · nat=controlled port mapping · passthrough=all interfaces and protocols</string>
+    <string name="cli_ext_net_port_invalid">NAT external port must be 0-65535 (0 means auto-assign)</string>
+    <string name="cli_ext_net_port_conflict">NAT external port (%1$d) cannot equal the fixed internal port, choose another external port</string>
+    <string name="cli_ext_net_restart_hint">\nThe instance is running, use /ext stop %1$s then /ext start %2$s to apply</string>
+    <string name="cli_ext_net_nat_hint">, external port %1$s</string>
+    <string name="cli_ext_net_set">Network mode of /%1$s set to \"%2$s\"%3$s%4$s</string>
+    <string name="cli_usage_ext_bg">Usage: /ext bg &lt;alias&gt; &lt;on|off&gt;</string>
+    <string name="cli_ext_bg_enabled">Background running allowed for /%1$s%2$s</string>
+    <string name="cli_ext_bg_disabled">Background running disallowed for /%1$s</string>
+    <string name="cli_ext_bg_start_hint">, start it with /ext start %1$s</string>
+    <string name="cli_usage_ext_new">Usage: /ext new &lt;alias&gt; [node|shell|js]</string>
+    <string name="cli_usage_ext_del">Usage: /ext del &lt;alias&gt;</string>
+    <string name="cli_ext_stop_before_uninstall">Force stop before uninstalling the extension</string>
+    <string name="cli_ext_deleted">Deleted /%1$s and its local files</string>
+    <string name="cli_ext_help">Usage: /ext install &lt;npm:pkg|URL&gt; | /ext list | /ext info &lt;alias&gt; | /ext update &lt;alias&gt; | /ext use &lt;alias&gt;\nCapability probing: /ext probe &lt;alias&gt; | /ext caps &lt;alias&gt;\nGeneration: /ext img &lt;alias&gt; &lt;prompt&gt; | /ext video &lt;alias&gt; &lt;prompt&gt; | /ext tts &lt;alias&gt; &lt;text&gt; | /ext search &lt;alias&gt; &lt;query&gt;\nBackground instances: /ext start &lt;alias&gt; | /ext stop &lt;alias|all&gt; | /ext status [alias] | /ext logs &lt;alias&gt;\nAdvanced switches: /ext net &lt;alias&gt; &lt;loopback|nat|passthrough&gt; [external port] · /ext bg &lt;alias&gt; &lt;on|off&gt;\nOthers: /ext auth &lt;alias&gt; &lt;API key&gt; | /ext prompt &lt;alias&gt; &lt;template&gt; | /ext catalog &lt;URL&gt; | /ext del &lt;alias&gt;</string>
+
+    <!-- Shared file input -->
+    <string name="cli_oc_attachment_failed">Failed to send the OpenClaw attachment: %1$s</string>
+    <string name="cli_staged_file_invalid">The staged file has expired, please share it again</string>
+    <string name="cli_parsing_pdf">⚙ Parsing PDF: %1$s</string>
+    <string name="cli_parsing_office">⚙ Parsing Office document: %1$s</string>
+    <string name="cli_handing_file">⚙ Sending the original file to the model: %1$s</string>
+    <string name="cli_understanding_image">⚙ Understanding image: %1$s</string>
+    <string name="cli_transcribing_audio">⚙ Transcribing audio: %1$s</string>
+    <string name="cli_truncated">\n... (content too long, truncated)</string>
+    <string name="cli_pdf_rendered">⚙ This PDF has no embedded text layer, rendered %1$d/%2$d pages for the vision model</string>
+    <string name="cli_pdf_vision_prompt">This is the rendered first page of a scanned PDF (%1$d pages in total). User question: %2$s</string>
+    <string name="cli_attach_scanned_pdf">[attached scanned PDF: %1$s, %2$d pages]</string>
+    <string name="cli_attach_file">[attached file: %1$s]</string>
+    <string name="cli_attach_image">[attached image: %1$s]</string>
+    <string name="cli_pdf_vision_failed">PDF vision parsing failed</string>
+    <string name="cli_pdf_parse_failed">Unable to parse the PDF: %1$s</string>
+    <string name="cli_pdf_no_text_no_vision">no text layer could be extracted and the current model has no vision capability configured</string>
+    <string name="cli_office_parse_failed">Unable to parse the Office document: %1$s</string>
+    <string name="cli_office_no_text">no text could be extracted</string>
+    <string name="cli_no_direct_read_capability">(the current model cannot read this format directly, so the file content is unavailable. Do not guess. You may suggest converting it to text, Word(.docx), Excel(.xlsx), PPT(.pptx), PDF, an image or audio, or explain which tool is needed)</string>
+    <string name="cli_vision_unavailable">%1$s\n(vision model temporarily unavailable: %2$s. Answer only from the metadata below and do not guess the image content)</string>
+    <string name="cli_audio_transcribe_failed">Audio transcription failed</string>
+
+    <!-- System prompt -->
+    <string name="cli_prompt_current_device_time">Current device time: %1$s</string>
+    <string name="cli_prompt_ext_scope_self_rw"> (self, read/write for repair)</string>
+    <string name="cli_prompt_ext_scope_self_ro"> (self, read-only)</string>
+    <string name="cli_prompt_ext_scope_rw"> (read/write)</string>
+    <string name="cli_prompt_ext_colon">: </string>
+    <string name="cli_prompt_ext_model">model %1$s; </string>
+    <string name="cli_prompt_ext_service_entry">service entry %1$s; </string>
+    <string name="cli_prompt_ext_background">background=%1$s</string>
+    <string name="cli_prompt_ext_network_mode">, network=%1$s</string>
+    <string name="cli_prompt_ext_external_port"> (external port:%1$s)</string>
+    <string name="cli_prompt_ext_instance">, instance %1$s %2$s</string>
+    <string name="cli_prompt_ext_dir">; dir %1$s</string>
+    <string name="cli_prompt_ext_create_allowed">Enabled. You can pull and install extensions with ext.install, or create a blank extension with ext.create (read/write enabled by default) and write your own code with ext.write; ext.delete removes extensions that are not running and have no dependents (the user confirms in the approval bar, after which later rounds continue automatically)</string>
+    <string name="cli_prompt_ext_create_denied">Disabled; if you need to create or install a new extension, ask the user to enable "Allow AI to create extensions" in Settings › AI integration › Install and manage CLI extensions</string>
+    <string name="cli_prompt_plugins_body">[Extensions and accessible areas]\nEach extension runs in its own private directory and HOME. You can use ext.read / ext.write on your own directory for self-repair or changes (automatic backup before overwrite, roll back with ext.rollback if it fails), plus the shared workspace directory. Invoking another extension (ext.invoke) or reading its files requires that extension to have "AI callable" enabled. Reading or modifying .env, API key and login state files is forbidden.\nBackground service extensions (with "Allow background run" enabled) can be started as long-lived instances with ext.start, inspected with ext.status / ext.logs, called over their local HTTP endpoint with ext.request (http://127.0.0.1:&lt;port&gt;), and force-stopped with ext.stop, which kills the whole process tree; ext.configure adjusts networkMode (loopback internal / nat controlled port mapping / passthrough), natExternalPort and servicePort.\nExtension creation permission: %1$s.\n%2$s\nExample of invoking another extension: &lt;tool_call&gt;{"name":"ext.invoke","arguments":{"alias":"extension alias","args":"args"}}&lt;/tool_call&gt;\nStart and call a background instance: &lt;tool_call&gt;{"name":"ext.start","arguments":{"alias":"extension alias"}}&lt;/tool_call&gt; → &lt;tool_call&gt;{"name":"ext.request","arguments":{"alias":"extension alias","method":"GET","path":"/"}}&lt;/tool_call&gt;</string>
+    <string name="cli_prompt_skills_body">[Available skills]\nThe following skills are enabled. When the user task matches a skill description, you must first call skills.read to load the full SKILL.md instructions and follow them strictly before doing the task; do not guess the steps from the skill name alone.\n%1$s</string>
+
+    <!-- Tool status hints -->
+    <string name="cli_tool_status_invoke">⚙ Calling extension: /%1$s %2$s</string>
+    <string name="cli_tool_status_write">⚙ Editing extension file: /%1$s/%2$s</string>
+    <string name="cli_tool_status_rollback">⚙ Rolling back extension file: /%1$s/%2$s</string>
+    <string name="cli_tool_status_maintain">⚙ Maintaining extension: %1$s</string>
+    <string name="cli_tool_status_create">⚙ Creating blank extension: /%1$s</string>
+    <string name="cli_tool_status_delete">⚙ Requesting extension deletion approval: /%1$s</string>
+    <string name="cli_tool_status_start">⚙ Starting extension background instance: /%1$s</string>
+    <string name="cli_tool_status_stop">⚙ Force stopping extension instance: /%1$s</string>
+    <string name="cli_tool_status_query">⚙ Querying extension instance status: %1$s</string>
+    <string name="cli_tool_status_logs">⚙ Reading extension runtime logs: /%1$s</string>
+    <string name="cli_tool_status_request">⚙ Calling extension HTTP endpoint: /%1$s %2$s %3$s</string>
+    <string name="cli_tool_status_skill_read">⚙ Loading skill: %1$s</string>
+    <string name="cli_tool_status_skill_save">⚙ Saving skill: %1$s</string>
+    <string name="cli_tool_status_apps">⚙ Searching apps: %1$s</string>
+    <string name="cli_tool_status_open_app">⚙ Opening app: %1$s</string>
+    <string name="cli_tool_status_other">⚙ Calling device tool: %1$s %2$s</string>
+    <string name="cli_tool_status_all">all</string>
+    <string name="cli_tool_query_app_list">app list</string>
+
+    <!-- Tool round limit -->
+    <string name="cli_tool_limit_emit">⚠ %1$s, no more tool calls accepted in this turn</string>
+    <string name="cli_tool_limit_result">%1$s, no more tool calls accepted in this turn. Do not output &lt;tool_call&gt; again; give the final answer from the results you already have.</string>
+    <string name="cli_tool_limit_notice">⚠ %1$s, no more tool calls accepted in this turn. Do not output &lt;tool_call&gt; again; give the final text answer directly.</string>
+    <string name="cli_tool_limit_closed">(tool call limit reached, tool calls are closed for this turn)</string>
+
+    <!-- OpenClaw -->
+    <string name="cli_oc_connect_failed">OpenClaw connection failed: %1$s</string>
+    <string name="cli_oc_session_reset">OpenClaw session reset: %1$s</string>
+    <string name="cli_oc_reset_failed">OpenClaw reset failed: %1$s</string>
+    <string name="cli_oc_not_configured">OpenClaw is not configured yet</string>
+    <string name="cli_oc_not_configured_usage">OpenClaw is not configured yet, first run:\n  /set oc &lt;host:18789&gt; &lt;token&gt;</string>
+    <string name="cli_oc_session_compacted">OpenClaw session compacted: %1$s</string>
+    <string name="cli_oc_compact_failed">OpenClaw compaction failed: %1$s</string>
+    <string name="cli_oc_no_history">Session %1$s has no history messages</string>
+    <string name="cli_oc_summary_prompt">Summarize the current progress, conclusions and todos from the recent conversation below in at most 5 short bullet points, and output only the bullets:\n%1$s</string>
+    <string name="cli_oc_summary_header">OpenClaw summary (%1$s):</string>
+    <string name="cli_oc_usage_header">OpenClaw usage (current %1$s):</string>
+    <string name="cli_oc_usage_line">  sessions: %1$d · total tokens: %2$d</string>
+    <string name="cli_oc_gateway_version">  Gateway version: %1$s</string>
+    <string name="cli_oc_no_sessions">No active sessions</string>
+    <string name="cli_usage_oc_use">Usage: /oc use &lt;sessionKey&gt;</string>
+    <string name="cli_oc_session_switched">Session switched: %1$s</string>
+    <string name="cli_cli_context_reminder">[CLI context reminder] Since the last message, the CLI window gained the following content (for reference only):\n</string>
+    <string name="cli_oc_error">OpenClaw error: %1$s</string>
+    <string name="cli_oc_not_connected">OpenClaw is not connected</string>
+    <string name="cli_oc_reply_header">OC /%1$s:</string>
+    <string name="cli_oc_attachment_too_large">The file exceeds the OpenClaw attachment limit (%1$s)</string>
+
+    <!-- Extension execution -->
+    <string name="cli_unknown_extension_type">Unknown extension type: %1$s</string>
+    <string name="cli_ext_exec_failed">Extension /%1$s failed: %2$s</string>
+    <string name="cli_ext_exec_timeout">Timed out (%1$ss): %2$s</string>
+    <string name="cli_ext_exit_code">Exit code %1$d%2$s</string>
+    <string name="cli_ext_no_output">(no output)</string>
+    <string name="cli_ext_exec_error">Execution failed: %1$s</string>
+
+    <!-- Extension package manager -->
+    <string name="cli_ext_alias_reserved">Alias %1$s is a reserved word</string>
+    <string name="cli_ext_alias_exists">Extension /%1$s already exists</string>
+    <string name="cli_ext_created">Blank extension /%1$s (%2$s) created with "AI callable / AI writable / background run" enabled by default. Use ext.write to write code, ext.invoke to test and ext.start to launch a background instance</string>
+    <string name="cli_ext_desc_shell_default">Shell extension created by AI</string>
+    <string name="cli_ext_desc_js_default">JS extension created by AI</string>
+    <string name="cli_ext_desc_node_default">Node extension created by AI</string>
+    <string name="cli_ext_catalog_update_failed">Failed to update the catalog: %1$s</string>
+    <string name="cli_ext_catalog_reset">Built-in AI CLI catalog restored (%1$d entries)</string>
+    <string name="cli_ext_catalog_invalid_url">Catalog URL must be an http(s) URL</string>
+    <string name="cli_ext_catalog_empty">The catalog is empty or malformed</string>
+    <string name="cli_ext_catalog_updated">AI CLI catalog updated (%1$d entries)</string>
+    <string name="cli_usage_ext_install">Usage: /ext install &lt;npm:package | URL of zip/tgz/js/sh/json | local path&gt;</string>
+    <string name="cli_ext_install_failed">Extension install failed: %1$s</string>
+    <string name="cli_ext_npm_name_empty">npm package name cannot be empty</string>
+    <string name="cli_ext_no_latest">Package %1$s has no latest version</string>
+    <string name="cli_ext_version_not_found">Version %1$s@%2$s not found</string>
+    <string name="cli_ext_missing_tarball">tarball address is missing</string>
+    <string name="cli_ext_downloading">Downloaded %1$s@%2$s, installing dependencies (npm install)...</string>
+    <string name="cli_ext_service_detected">\nDetected as a service application (%1$s). After enabling "Allow background run", start it as a background instance with /ext start %2$s</string>
+    <string name="cli_ext_archive_missing_manifest">clickey-ext.json is missing from the archive</string>
+    <string name="cli_ext_path_not_exist">Path does not exist: %1$s</string>
+    <string name="cli_ext_dir_unreadable">Unable to read the directory (Android scoped storage restriction). Use an extension package URL or pick a file to import in Settings instead</string>
+    <string name="cli_ext_read_file_failed">Unable to read the selected file</string>
+    <string name="cli_ext_apk_missing">%1$s is missing from the extension package</string>
+    <string name="cli_ext_apk_package_unreadable">Unable to read the package name from %1$s, set apkPackage in clickey-ext.json</string>
+    <string name="cli_ext_apk_no_install_permission">Extension /%1$s unpacked (%2$s), but the main app is not allowed to install unknown apps: allow it in system settings and install %3$s again</string>
+    <string name="cli_ext_apk_install_failed">Failed to install %1$s: %2$s</string>
+    <string name="cli_ext_apk_install_submitted">Installation of %1$s submitted (session %2$s). Tap "Allow" if the system dialog asks for confirmation; afterwards pick it in Settings → AI capabilities → Location source plugin</string>
+    <string name="cli_ext_manifest_invalid">The extension is missing a valid clickey-ext.json</string>
+    <string name="cli_ext_node_missing_note">\nNote: this package is a native Node CLI and no node executable was found on this device; run it in Termux or on a bridge host, or use a Node-free JS extension instead</string>
+    <string name="cli_ext_installed_suffix">%1$s (v%2$s, %3$s)\nSource: %4$s\nUsage: /%1$s &lt;args&gt; · /ext info %1$s · /ext auth %1$s &lt;API key&gt; · /ext use %1$s%5$s</string>
+    <string name="cli_ext_info_runtime">Runtime: %1$s · AI usable: %2$s</string>
+    <string name="cli_ext_info_model">Default model: %1$s</string>
+    <string name="cli_ext_info_entry">Entry: %1$s</string>
+    <string name="cli_ext_info_service_entry">Service entry: %1$s</string>
+    <string name="cli_ext_info_origin">Source: %1$s</string>
+    <string name="cli_ext_info_description">Description: %1$s</string>
+    <string name="cli_ext_info_dir">Directory: %1$s (%2$d files, %3$s KB)</string>
+    <string name="cli_ext_info_auth">Auth: %1$s</string>
+    <string name="cli_ext_info_auto_login"> (supports loginArgs auto login)</string>
+    <string name="cli_ext_info_probed">Probed capabilities (%1$d items):</string>
+    <string name="cli_ext_not_installed">Extension /%1$s is not installed</string>
+    <string name="cli_ext_entry_empty">Extension /%1$s has an empty entry, cannot probe</string>
+    <string name="cli_ext_node_missing_probe">Node runtime not found, cannot probe</string>
+    <string name="cli_ext_entry_not_exist">Extension entry does not exist: %1$s</string>
+    <string name="cli_ext_probe_no_resources">No resource groups parsed from the top-level help</string>
+    <string name="cli_ext_probe_source">Capability source: %1$s</string>
+    <string name="cli_ext_probe_source_help">Capability source: --help text</string>
+    <string name="cli_ext_probe_none">No capability list could be probed for /%1$s%2$s</string>
+    <string name="cli_ext_probe_notes"> (%1$s)</string>
+    <string name="cli_ext_probe_notes_source">Source: %1$s</string>
+    <string name="cli_ext_probed">Probed /%1$s: %2$d capabilities</string>
+    <string name="cli_ext_probed_detail">Probed capabilities of /%1$s (%2$d items)\n</string>
+    <string name="cli_ext_not_package">Extension /%1$s is not an installed extension package</string>
+    <string name="cli_ext_update_npm_only">Only npm-sourced extensions support /ext update; for other sources run /ext install &lt;source&gt; again</string>
+    <string name="cli_ext_no_node_runtime">Node runtime not found</string>
+    <string name="cli_ext_prompt_empty">Generation prompt cannot be empty</string>
+    <string name="cli_ext_search_empty">Search keywords cannot be empty</string>
+    <string name="cli_ext_not_logged_in">Extension /%1$s has not completed login verification: %2$s</string>
+    <string name="cli_ext_node_missing_exec">Node runtime not found, cannot run %1$s</string>
+    <string name="cli_ext_node_not_installed">Extension /%1$s is a native Node CLI and this device has no Node runtime, so it cannot run directly; run it in Termux or on a bridge host, or use a Node-free JS extension</string>
+    <string name="cli_ext_ai_template_missing">This CLI has no AI chat argument template yet, fill it in at Settings › Install and manage CLI extensions › /%1$s (e.g. text chat --message "{prompt}" --output json --non-interactive), or set it with /ext prompt %1$s &lt;template&gt;, or call /%2$s &lt;subcommand&gt; directly</string>
+    <string name="cli_ext_js_entry_missing">Extension entry does not exist: %1$s</string>
+    <string name="cli_ext_background_entry_missing">Extension /%1$s has no startup entry configured (entry / serviceEntry)</string>
+    <string name="cli_ext_npm_missing">\nBuilt-in npm not found, skipped dependency install</string>
+    <string name="cli_ext_dep_install_hint">\nDependency install notice: %1$s</string>
+    <string name="cli_ext_dep_ready">\nDependencies ready (npm install --omit=dev)</string>
+    <string name="cli_ext_too_many_files">Too many files in the archive</string>
+    <string name="cli_ext_illegal_path">Illegal archive path: %1$s</string>
+    <string name="cli_ext_empty_response_url">Empty response: %1$s</string>
+    <string name="cli_ext_download_failed">Download failed HTTP %1$d: %2$s</string>
+    <string name="cli_ext_login_written">CLI login configuration written</string>
+    <string name="cli_ext_login_failed">Native login did not succeed: %1$s</string>
+    <string name="cli_ext_auto_login_running">Detected that the CLI has no credentials yet, logging in automatically with the saved API key…</string>
+</resources>

@@ -37,11 +37,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.clickey.launcher.R
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -233,7 +235,7 @@ fun EmbeddedKeyboard(
                 rowHeight = rowHeight,
                 icon = IconKeyboard,
                 iconSize = 20.dp,
-                contentDescription = "切换到系统输入法",
+                contentDescription = stringResource(R.string.ui_kb_switch_to_system_ime),
                 weight = 1.25f,
                 keyColor = keyColor,
                 pressedColor = keyPressedColor,
@@ -320,7 +322,7 @@ fun EmbeddedKeyboard(
                     borderColor = borderColor,
                     contentColor = contentColor,
                     haptic = haptic,
-                    contentDescription = "打开系统拨号盘",
+                    contentDescription = stringResource(R.string.ui_kb_open_dialer),
                     onAction = onDialPad,
                     modifier = Modifier.weight(3.6f)
                 )

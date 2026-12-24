@@ -20,6 +20,7 @@ import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import com.clickey.launcher.Func1State
+import com.clickey.launcher.R
 import kotlinx.coroutines.launch
 
 /**
@@ -57,8 +58,8 @@ class ClickeyAssistantSession(context: Context) : VoiceInteractionSession(contex
                 dotView?.visibility =
                     if (st is VoiceNoteController.Status.Recording) View.VISIBLE else View.GONE
                 when (st) {
-                    is VoiceNoteController.Status.Recording -> setLabel("正在听取语音 · ${remain}s")
-                    is VoiceNoteController.Status.Sending -> setLabel("正在发送给 AI…")
+                    is VoiceNoteController.Status.Recording -> setLabel(context.getString(R.string.ui_assistant_listening, "${remain}s"))
+                    is VoiceNoteController.Status.Sending -> setLabel(context.getString(R.string.ui_assistant_sending))
                     is VoiceNoteController.Status.Done -> {
                         setLabel(st.message)
                         handler.removeCallbacks(autoDismiss)
@@ -92,7 +93,7 @@ class ClickeyAssistantSession(context: Context) : VoiceInteractionSession(contex
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f)
             setShadowLayer(4f, 0f, 0f, Color.BLACK)
-            text = "正在听取语音"
+            text = context.getString(R.string.ui_assistant_listening_short)
         }
         labelView = label
         val row = LinearLayout(context).apply {

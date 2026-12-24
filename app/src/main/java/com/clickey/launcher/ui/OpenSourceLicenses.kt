@@ -9,8 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.clickey.launcher.R
 
 /**
  * 应用内「开源许可」说明：本应用自身代码以 MIT 发布，第三方 SDK 与二进制遵循各自许可。
@@ -20,7 +22,7 @@ import androidx.compose.ui.unit.sp
 fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("开源许可") },
+        title = { Text(stringResource(R.string.ui_open_source_licenses)) },
         text = {
             Column(
                 modifier = Modifier
@@ -31,7 +33,7 @@ fun OpenSourceLicensesDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("关闭") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.ui_close)) }
         }
     )
 }

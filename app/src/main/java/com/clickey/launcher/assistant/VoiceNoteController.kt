@@ -9,6 +9,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.clickey.launcher.ClicKeyApp
+import com.clickey.launcher.R
 import com.clickey.launcher.data.PendingSharedFile
 import com.clickey.launcher.data.SharedFileReader
 import kotlinx.coroutines.CoroutineScope
@@ -79,7 +80,7 @@ object VoiceNoteController {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
             PackageManager.PERMISSION_GRANTED
         ) {
-            _status.value = Status.Done(false, "没有麦克风权限")
+            _status.value = Status.Done(false, context.getString(R.string.ui_voice_no_mic_permission))
             return false
         }
         this.autoStopOnSilence = autoStopOnSilence
@@ -121,7 +122,7 @@ object VoiceNoteController {
                 maxOf(minBuffer, 4096)
             )
         } catch (e: Exception) {
-            _status.value = Status.Done(false, "录音初始化失败：${e.message}")
+            _status.value = Status.Done(false, context.getString(R.string.ui_voice_init_failed, e.message))
             return
         }
         recorder = audio
@@ -161,7 +162,7 @@ object VoiceNoteController {
                 }
             }
         } catch (e: Exception) {
-            failure = "录音失败：${e.message}"
+            failure = context.getString(R.string.ui_voice_record_failed, e.message)
         } finally {
             runCatching { audio.stop() }
             runCatching { audio.release() }
@@ -175,7 +176,7 @@ object VoiceNoteController {
             return
         }
         if (bytes.isEmpty()) {
-            _status.value = Status.Done(false, "没有录到声音")
+            _status.value = Status.Done(false, context.getString(R.string.ui_voice_no_audio))
             scope = null
             return
         }
@@ -185,7 +186,7 @@ object VoiceNoteController {
             if (autoStopOnSilence && !screenContext.isNullOrBlank()) {
                 send(context, null)
             } else {
-                _status.value = Status.Done(false, "说话时间太短")
+                _status.value = Status.Done(false, context.getString(R.string.ui_voice_too_short))
                 scope = null
             }
             return
@@ -195,7 +196,7 @@ object VoiceNoteController {
             if (autoStopOnSilence && !screenContext.isNullOrBlank()) {
                 send(context, null)
             } else {
-                _status.value = Status.Done(false, "没有听到声音")
+                _status.value = Status.Done(false, context.getString(R.string.ui_voice_no_sound))
                 scope = null
             }
             return
@@ -232,13 +233,13 @@ object VoiceNoteController {
         _status.value = Status.Sending
         val app = ClicKeyApp.instance
         if (app == null) {
-            _status.value = Status.Done(false, "应用尚未就绪")
+            _status.value = Status.Done(false, context.getString(R.string.ui_voice_app_not_ready))
             scope = null
             return
         }
         val settings = app.settingsRepo.settings.first()
         if (settings.localMode || settings.aiRuntimeMode != com.clickey.launcher.data.AiRuntimeMode.OPENCLAW) {
-            _status.value = Status.Done(false, "未启用 AI 集成模式")
+            _status.value = Status.Done(false, context.getString(R.string.ui_voice_ai_mode_disabled))
             scope = null
             return
         }
@@ -280,12 +281,16 @@ object VoiceNoteController {
             val sessionKey = settings.openClawDefaultSession.ifBlank { "main" }
             val ok = app.openClawRepo.sendMessage(sessionKey, prompt, attachments?.toString())
             _status.value = if (ok) {
-                Status.Done(true, if (wav != null) "语音已发送" else "已发送屏幕内容")
+                Status.Done(
+                    true,
+                    if (wav != null) context.getString(R.string.ui_voice_sent)
+                    else context.getString(R.string.ui_voice_screen_sent)
+                )
             } else {
-                Status.Done(false, app.openClawRepo.lastError.value ?: "发送失败")
+                Status.Done(false, app.openClawRepo.lastError.value ?: context.getString(R.string.ui_voice_send_failed))
             }
         } catch (e: Exception) {
-            _status.value = Status.Done(false, "发送失败：${e.message}")
+            _status.value = Status.Done(false, context.getString(R.string.ui_voice_send_failed_reason, e.message))
         } finally {
             pending?.let { SharedFileReader.deleteStaged(it) }
             screenContext = null

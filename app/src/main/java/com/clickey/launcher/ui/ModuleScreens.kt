@@ -71,6 +71,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -90,6 +91,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.clickey.launcher.LauncherUiState
+import com.clickey.launcher.R
 import com.clickey.launcher.assistant.AssistantRole
 import com.clickey.launcher.cli.CliExtensionAuth
 import com.clickey.launcher.data.AiCapability
@@ -347,20 +349,20 @@ fun NotesScreen(notes: List<NoteEntity>, onBack: () -> Unit, onAdd: (String) -> 
                         Text("#${note.id}", fontFamily = JetBrainsMono, fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(34.dp))
                         Text(note.content, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Text("删", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(stringResource(R.string.ui_delete_short), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clickable { onDelete(note.id) }.padding(start = 8.dp))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
                 }
-                if (notes.isEmpty()) item { Text("暂无笔记，也可以在桌面输入 /note add <内容>", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(vertical = 16.dp)) }
+                if (notes.isEmpty()) item { Text(stringResource(R.string.ui_notes_empty), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(vertical = 16.dp)) }
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MinimalInput(input, { input = it }, "新笔记…", modifier = Modifier.weight(1f), onSubmit = {
+                MinimalInput(input, { input = it }, stringResource(R.string.ui_note_new_hint), modifier = Modifier.weight(1f), onSubmit = {
                     if (input.isNotBlank()) { onAdd(input); input = "" }
                 })
                 Spacer(Modifier.width(8.dp))
-                MinimalButton("保存", { if (input.isNotBlank()) { onAdd(input); input = "" } })
+                MinimalButton(stringResource(R.string.ui_save), { if (input.isNotBlank()) { onAdd(input); input = "" } })
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -388,7 +390,7 @@ fun TodosScreen(todos: List<TodoEntity>, onBack: () -> Unit, onAdd: (String) -> 
                             ),
                             modifier = Modifier.weight(1f)
                         )
-                        Text("删", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(stringResource(R.string.ui_delete_short), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clickable { onDelete(todo.id) }.padding(start = 8.dp))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
@@ -396,11 +398,11 @@ fun TodosScreen(todos: List<TodoEntity>, onBack: () -> Unit, onAdd: (String) -> 
             }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MinimalInput(input, { input = it }, "新待办…", modifier = Modifier.weight(1f), onSubmit = {
+                MinimalInput(input, { input = it }, stringResource(R.string.ui_todo_new_hint), modifier = Modifier.weight(1f), onSubmit = {
                     if (input.isNotBlank()) { onAdd(input); input = "" }
                 })
                 Spacer(Modifier.width(8.dp))
-                MinimalButton("添加", { if (input.isNotBlank()) { onAdd(input); input = "" } })
+                MinimalButton(stringResource(R.string.ui_add), { if (input.isNotBlank()) { onAdd(input); input = "" } })
             }
             Spacer(Modifier.height(12.dp))
         }
@@ -435,15 +437,15 @@ fun TimerScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                MinimalInput(customMin, { customMin = it.filter { c -> c.isDigit() } }, "自定义分钟", modifier = Modifier.weight(1f), onSubmit = {
+                MinimalInput(customMin, { customMin = it.filter { c -> c.isDigit() } }, stringResource(R.string.ui_timer_custom_minutes), modifier = Modifier.weight(1f), onSubmit = {
                     customMin.toLongOrNull()?.let { TimerService.start(context, it * 60L) }
                 })
                 Spacer(Modifier.width(8.dp))
-                MinimalButton("开始", { customMin.toLongOrNull()?.let { TimerService.start(context, it * 60L) } })
+                MinimalButton(stringResource(R.string.ui_start), { customMin.toLongOrNull()?.let { TimerService.start(context, it * 60L) } })
             }
             Spacer(Modifier.height(16.dp))
             if (running) {
-                MinimalButton("停止计时", { TimerService.stop(context) }, outlined = true, modifier = Modifier.fillMaxWidth())
+                MinimalButton(stringResource(R.string.ui_timer_stop), { TimerService.stop(context) }, outlined = true, modifier = Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(16.dp))
             Text("提示：桌面可直接输入 /timer 10m 启动计时", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -483,6 +485,9 @@ private fun rememberDefaultLauncherRequester(): DefaultLauncherRequester {
     var nextMethod by rememberSaveable { mutableStateOf(LauncherRequestMethod.POPUP) }
     var showRetryDialog by remember { mutableStateOf(false) }
     var statusText by remember { mutableStateOf<String?>(null) }
+    val defaultDoneText = stringResource(R.string.ui_default_launcher_done)
+    val defaultSettingsFailedText = stringResource(R.string.ui_default_launcher_settings_failed)
+    val defaultRetryLaterText = stringResource(R.string.ui_default_launcher_retry_later)
 
     fun checkResult() {
         val nowDefault = isDefaultLauncher(context)
@@ -490,7 +495,7 @@ private fun rememberDefaultLauncherRequester(): DefaultLauncherRequester {
         if (nowDefault) {
             awaitingResult = false
             showRetryDialog = false
-            statusText = "已设为默认桌面"
+            statusText = defaultDoneText
         } else if (awaitingResult) {
             awaitingResult = false
             showRetryDialog = true
@@ -542,7 +547,7 @@ private fun rememberDefaultLauncherRequester(): DefaultLauncherRequester {
             nextMethod = LauncherRequestMethod.POPUP
         } else {
             awaitingResult = false
-            statusText = "无法打开系统设置，请从系统设置 > 应用 > 默认应用 > 桌面 手动选择 ClicKey"
+            statusText = defaultSettingsFailedText
         }
     }
 
@@ -558,7 +563,7 @@ private fun rememberDefaultLauncherRequester(): DefaultLauncherRequester {
         onRequest = {
             if (isDefaultLauncher(context)) {
                 isDefault = true
-                statusText = "已设为默认桌面"
+                statusText = defaultDoneText
             } else {
                 launchRequest(LauncherRequestMethod.POPUP)
             }
@@ -567,7 +572,7 @@ private fun rememberDefaultLauncherRequester(): DefaultLauncherRequester {
         onDismissRetry = {
             showRetryDialog = false
             awaitingResult = false
-            statusText = "未设为默认桌面，可稍后重试"
+            statusText = defaultRetryLaterText
         }
     )
 }
@@ -615,7 +620,7 @@ fun SettingsScreen(
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             item {
                 MinimalButton(
-                    text = "系统设置 ›",
+                    text = stringResource(R.string.ui_open_system_settings),
                     onClick = {
                         runCatching {
                             context.startActivity(
@@ -636,17 +641,17 @@ fun SettingsScreen(
                 ) { assistantHeld = AssistantRole.isHeld(context) }
                 val aiEnabled = !state.settings.localMode &&
                     state.settings.aiRuntimeMode == com.clickey.launcher.data.AiRuntimeMode.OPENCLAW
-                SectionLabel("个人助理")
+                SectionLabel(stringResource(R.string.ui_section_assistant))
                 SubLabel(
                     when {
-                        !aiEnabled -> "仅在 AI 集成模式下可用，开启后可将语音与当前屏幕交给 AI 处理"
-                        assistantHeld -> "已是默认数字助理，长按 Home 唤起时可读取当前屏幕"
-                        else -> "设为默认助理后，长按 Home 唤起时可读取当前屏幕与语音"
+                        !aiEnabled -> stringResource(R.string.ui_assistant_hint_unavailable)
+                        assistantHeld -> stringResource(R.string.ui_assistant_hint_held)
+                        else -> stringResource(R.string.ui_assistant_hint_set)
                     }
                 )
                 Spacer(Modifier.height(6.dp))
                 MinimalButton(
-                    text = if (assistantHeld) "已设为默认助理" else "设为默认助理",
+                    text = if (assistantHeld) stringResource(R.string.ui_assistant_held) else stringResource(R.string.ui_assistant_set_default),
                     onClick = {
                         AssistantRole.requestIntent(context)?.let { intent ->
                             runCatching { assistantLauncher.launch(intent) }
@@ -679,15 +684,15 @@ fun SettingsScreen(
             }
             item {
                 SettingsSectionDivider()
-                SectionLabel("外观")
-                SubLabel("主题")
+                SectionLabel(stringResource(R.string.ui_section_appearance))
+                SubLabel(stringResource(R.string.ui_theme))
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MinimalButton("黑色主题", { onThemeChange(false) }, outlined = state.settings.lightTheme, modifier = Modifier.weight(1f))
-                    MinimalButton("浅色主题", { onThemeChange(true) }, outlined = !state.settings.lightTheme, modifier = Modifier.weight(1f))
+                    MinimalButton(stringResource(R.string.ui_theme_dark), { onThemeChange(false) }, outlined = state.settings.lightTheme, modifier = Modifier.weight(1f))
+                    MinimalButton(stringResource(R.string.ui_theme_light), { onThemeChange(true) }, outlined = !state.settings.lightTheme, modifier = Modifier.weight(1f))
                 }
                 Spacer(Modifier.height(14.dp))
-                SubLabel("字体大小（全局）")
+                SubLabel(stringResource(R.string.ui_font_size_global))
                 Spacer(Modifier.height(6.dp))
                 val fontScales = listOf(0.85f to "Small", 1.0f to "Default", 1.15f to "Large", 1.3f to "Extra")
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -702,7 +707,7 @@ fun SettingsScreen(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                SubLabel("内置英文键盘")
+                SubLabel(stringResource(R.string.ui_keyboard_embedded))
                 Spacer(Modifier.height(6.dp))
                 val screenHeightDp = LocalConfiguration.current.screenHeightDp
                 val kbSpaceInsufficient = isKeyboardSpaceInsufficient(
@@ -713,24 +718,24 @@ fun SettingsScreen(
                 val keyboardActive = state.settings.embeddedKeyboard && !kbSpaceInsufficient
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MinimalButton(
-                        "开启",
+                        stringResource(R.string.ui_enable),
                         { if (!kbSpaceInsufficient) onEmbeddedKeyboardChange(true) },
                         outlined = !keyboardActive,
                         enabled = !kbSpaceInsufficient,
                         modifier = Modifier.weight(1f)
                     )
-                    MinimalButton("关闭", { onEmbeddedKeyboardChange(false) }, outlined = keyboardActive, modifier = Modifier.weight(1f))
+                    MinimalButton(stringResource(R.string.ui_disable), { onEmbeddedKeyboardChange(false) }, outlined = keyboardActive, modifier = Modifier.weight(1f))
                 }
                 Text(
-                    if (kbSpaceInsufficient) "当前屏幕空间不足无法展开键盘"
-                    else "开启后使用内置 QWERTY 键盘，上滑或长按字母输入角标飞键符号；点击键盘图标键可随时调用系统输入法输入中文",
+                    if (kbSpaceInsufficient) stringResource(R.string.ui_keyboard_space_insufficient)
+                    else stringResource(R.string.ui_keyboard_enable_hint),
                     fontSize = 11.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp)
                 )
                 if (state.settings.embeddedKeyboard) {
                     Spacer(Modifier.height(14.dp))
-                    SubLabel("键盘布局")
+                    SubLabel(stringResource(R.string.ui_keyboard_layout))
                     val kbHeight = state.settings.keyboardRowHeightDp
                     val kbChin = state.settings.keyboardChinDp
                     var heightDrag by remember(kbHeight, kbChin) {
@@ -743,7 +748,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("按键高度", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.width(68.dp))
+                        Text(stringResource(R.string.ui_key_row_height), fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.width(68.dp))
                         ProgressBarSlider(
                             value = ((heightDrag - minTotalDp) / (maxTotalDp - minTotalDp)).coerceIn(0f, 1f),
                             onValueChange = {
@@ -769,7 +774,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("底部留白", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.width(68.dp))
+                        Text(stringResource(R.string.ui_key_bottom_padding), fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.width(68.dp))
                         ProgressBarSlider(
                             value = chinDrag / 140f,
                             onValueChange = {
@@ -786,7 +791,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = if (chinDrag < 2.5f) "关闭" else "${chinDrag.roundToInt()} dp",
+                            text = if (chinDrag < 2.5f) stringResource(R.string.ui_disable) else "${chinDrag.roundToInt()} dp",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.End,
@@ -797,7 +802,7 @@ fun SettingsScreen(
             }
             item {
                 SettingsSectionDivider()
-                SectionLabel("日期样式")
+                SectionLabel(stringResource(R.string.ui_section_date_style))
                 val previewSize = 36
                 Column(modifier = Modifier.padding(bottom = 10.dp)) {
                     formatDateLines(state.dateText, state.settings.dateStyle).forEachIndexed { index, line ->
@@ -814,12 +819,12 @@ fun SettingsScreen(
                     }
                 }
                 val dateStyles = listOf(
-                    "default" to "默认",
-                    "short_weekday" to "短星期",
-                    "date_first" to "日期在前",
-                    "month_first" to "月份在前",
-                    "compact" to "紧凑",
-                    "date_only" to "仅日期"
+                    "default" to stringResource(R.string.ui_date_style_default),
+                    "short_weekday" to stringResource(R.string.ui_date_style_short_weekday),
+                    "date_first" to stringResource(R.string.ui_date_style_date_first),
+                    "month_first" to stringResource(R.string.ui_date_style_month_first),
+                    "compact" to stringResource(R.string.ui_date_style_compact),
+                    "date_only" to stringResource(R.string.ui_date_style_date_only)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     dateStyles.chunked(2).forEach { row ->
@@ -838,12 +843,12 @@ fun SettingsScreen(
             }
             item {
                 SettingsSectionDivider()
-                SectionLabel("天气 (Open-Meteo)")
-                MinimalInput(weatherCity, { weatherCity = it }, "城市名称，如 上海 / Beijing")
+                SectionLabel(stringResource(R.string.ui_section_weather))
+                MinimalInput(weatherCity, { weatherCity = it }, stringResource(R.string.ui_weather_city_hint))
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MinimalButton(
-                        if (state.weatherLoading) "获取中…" else "保存并刷新",
+                        if (state.weatherLoading) stringResource(R.string.ui_weather_fetching) else stringResource(R.string.ui_weather_save_refresh),
                         {
                             if (!state.weatherLoading) {
                                 onSaveWeatherCity(weatherCity) { _, msg -> weatherMsg = msg }
@@ -851,7 +856,7 @@ fun SettingsScreen(
                         },
                         modifier = Modifier.weight(1f)
                     )
-                    MinimalButton("关闭天气", {
+                    MinimalButton(stringResource(R.string.ui_weather_disable), {
                         weatherCity = ""
                         weatherMsg = ""
                         onClearWeather()
@@ -864,9 +869,9 @@ fun SettingsScreen(
             }
             item {
                 SettingsSectionDivider()
-                SectionLabel("系统与权限")
+                SectionLabel(stringResource(R.string.ui_section_system_permissions))
                 MinimalButton(
-                    if (launcherRequester.isDefault) "已是默认桌面 ✓" else "设为默认桌面 (Launcher)",
+                    if (launcherRequester.isDefault) stringResource(R.string.ui_default_launcher_is_default) else stringResource(R.string.ui_default_launcher_set),
                     launcherRequester.onRequest,
                     outlined = !launcherRequester.isDefault,
                     modifier = Modifier.fillMaxWidth()
@@ -886,7 +891,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(16.dp))
                 var showLicenses by remember { mutableStateOf(false) }
                 Text(
-                    "开源许可",
+                    stringResource(R.string.ui_open_source_licenses),
                     fontSize = 13.sp,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -905,7 +910,7 @@ fun SettingsScreen(
             }
             item {
                 SettingsSectionDivider()
-                SectionLabel("扩展指令 (${visibleExtensions.size})")
+                SectionLabel(stringResource(R.string.ui_extensions_title, visibleExtensions.size))
                 if (visibleExtensions.isEmpty()) {
                     Text(
                         "桌面输入 /ext add <别名> <http|cmd|cli> <目标> 添加",
@@ -919,7 +924,7 @@ fun SettingsScreen(
                         Text("/${ext.alias} [${ext.type}]", fontFamily = JetBrainsMono, fontSize = 13.sp)
                         Text(ext.target, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text("删", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(stringResource(R.string.ui_delete_short), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable { onDeleteExt(ext.alias) }.padding(6.dp))
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 0.5.dp)
@@ -929,22 +934,22 @@ fun SettingsScreen(
         if (launcherRequester.showRetryDialog) {
             AlertDialog(
                 onDismissRequest = launcherRequester.onDismissRetry,
-                title = { Text("尚未设为默认桌面") },
+                title = { Text(stringResource(R.string.ui_launcher_dialog_title)) },
                 text = {
                     Text(
                         if (launcherRequester.nextMethod == LauncherRequestMethod.SETTINGS)
-                            "刚才的弹窗请求未生效（可能被系统拦截或已取消）。是否改为跳转系统设置，在默认应用 > 桌面中选择 ClicKey？"
+                            stringResource(R.string.ui_launcher_dialog_settings_text)
                         else
-                            "系统设置中似乎尚未选择 ClicKey。是否再次尝试弹窗请求？"
+                            stringResource(R.string.ui_launcher_dialog_popup_text)
                     )
                 },
                 confirmButton = {
                     TextButton(onClick = launcherRequester.onRetry) {
-                        Text(if (launcherRequester.nextMethod == LauncherRequestMethod.SETTINGS) "前往设置" else "弹窗请求")
+                        Text(if (launcherRequester.nextMethod == LauncherRequestMethod.SETTINGS) stringResource(R.string.ui_go_to_settings) else stringResource(R.string.ui_request_popup))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = launcherRequester.onDismissRetry) { Text("暂不设置") }
+                    TextButton(onClick = launcherRequester.onDismissRetry) { Text(stringResource(R.string.ui_not_now)) }
                 }
             )
         }

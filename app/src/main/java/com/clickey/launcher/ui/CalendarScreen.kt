@@ -36,10 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.clickey.launcher.R
 import com.clickey.launcher.cli.QuickEventParser
 import com.clickey.launcher.data.CalEvent
 import com.clickey.launcher.data.SystemDataSource
@@ -57,6 +59,7 @@ fun CalendarScreen(onBack: () -> Unit) {
     var quickInput by rememberSaveable { mutableStateOf("") }
     var statusText by remember { mutableStateOf("") }
     var pendingDeleteId by remember { mutableStateOf<Long?>(null) }
+    val addedPrefix = stringResource(R.string.ui_calendar_added_prefix)
 
     val readPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         hasReadPerm = it
@@ -67,7 +70,11 @@ fun CalendarScreen(onBack: () -> Unit) {
         val deleteId = pendingDeleteId
         pendingDeleteId = null
         if (it && deleteId != null) {
-            statusText = if (system.deleteCalendarEvent(deleteId)) "已删除日程 #$deleteId" else "删除日程失败"
+            statusText = if (system.deleteCalendarEvent(deleteId)) {
+                context.getString(R.string.ui_calendar_deleted, deleteId)
+            } else {
+                context.getString(R.string.ui_calendar_delete_failed)
+            }
             refreshTick++
         }
     }
@@ -80,22 +87,26 @@ fun CalendarScreen(onBack: () -> Unit) {
         val raw = quickInput.trim()
         if (raw.isEmpty()) return
         if (!hasWritePerm) {
-            statusText = "需要日历写入权限，授权后再点击添加"
+            statusText = context.getString(R.string.ui_calendar_need_write_perm)
             writePermLauncher.launch(Manifest.permission.WRITE_CALENDAR)
             return
         }
         val parsed = QuickEventParser.parse(raw)
         if (parsed == null) {
-            statusText = "无法识别时间，示例：周会 14:00 · 明天 09:30 牙医 · +1h 站会"
+            statusText = context.getString(R.string.ui_calendar_parse_failed)
             return
         }
         if (system.addCalendarEvent(parsed.title, parsed.start, parsed.durationMinutes) != null) {
-            statusText = "已添加：${parsed.title} · ${QuickEventParser.formatClock(parsed.start)}"
+            statusText = context.getString(
+                R.string.ui_calendar_added,
+                parsed.title,
+                QuickEventParser.formatClock(parsed.start)
+            )
             quickInput = ""
             refreshTick++
             keyboard?.hide()
         } else {
-            statusText = "写入日历失败，请检查系统日历账户"
+            statusText = context.getString(R.string.ui_calendar_write_failed)
         }
     }
 
@@ -112,11 +123,11 @@ fun CalendarScreen(onBack: () -> Unit) {
     }
 
     ModuleScaffold(
-        title = "Calendar · 快速处理",
+        title = stringResource(R.string.ui_calendar_title),
         onBack = onBack,
         trailing = {
             Text(
-                text = "系统日历 ›",
+                text = stringResource(R.string.ui_system_calendar),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
@@ -134,7 +145,10 @@ fun CalendarScreen(onBack: () -> Unit) {
         }
     ) {
         if (!hasReadPerm) {
-            PermissionPrompt("需要日历读取权限以显示今明日程", "授权") {
+            PermissionPrompt(
+                stringResource(R.string.ui_calendar_need_read_perm),
+                stringResource(R.string.ui_grant)
+            ) {
                 readPermLauncher.launch(Manifest.permission.READ_CALENDAR)
             }
             return@ModuleScaffold
@@ -151,20 +165,20 @@ fun CalendarScreen(onBack: () -> Unit) {
                         MinimalInput(
                             value = quickInput,
                             onChange = { quickInput = it; statusText = "" },
-                            placeholder = "快速添加，如：明天 09:30 牙医",
+                            placeholder = stringResource(R.string.ui_calendar_quick_placeholder),
                             modifier = Modifier.weight(1f),
                             onSubmit = { submitQuickAdd() }
                         )
                         Spacer(Modifier.width(8.dp))
-                        MinimalButton("添加", onClick = { submitQuickAdd() })
+                        MinimalButton(stringResource(R.string.ui_add), onClick = { submitQuickAdd() })
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = if (statusText.isNotBlank()) statusText
-                        else "支持 HH:mm · 今天/明天/后天 HH:mm · MM-dd HH:mm · +30m/+1h",
+                        else stringResource(R.string.ui_calendar_format_hint),
                         fontSize = 11.sp,
                         lineHeight = 14.sp,
-                        color = if (statusText.startsWith("已添加")) MaterialTheme.colorScheme.onBackground
+                        color = if (statusText.startsWith(addedPrefix)) MaterialTheme.colorScheme.onBackground
                         else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -173,7 +187,7 @@ fun CalendarScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(10.dp))
 
             if (events.isEmpty()) {
-                EmptyHint("近 7 天暂无日程\n在上方输入「标题 + 时间」即可快速添加")
+                EmptyHint(stringResource(R.string.ui_calendar_empty))
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     grouped.forEach { (_, dayEvents) ->
@@ -195,7 +209,11 @@ fun CalendarScreen(onBack: () -> Unit) {
                                         pendingDeleteId = ev.id
                                         writePermLauncher.launch(Manifest.permission.WRITE_CALENDAR)
                                     } else {
-                                        statusText = if (system.deleteCalendarEvent(ev.id)) "已删除日程 #${ev.id}" else "删除日程失败"
+                                        statusText = if (system.deleteCalendarEvent(ev.id)) {
+                                            context.getString(R.string.ui_calendar_deleted, ev.id)
+                                        } else {
+                                            context.getString(R.string.ui_calendar_delete_failed)
+                                        }
                                         refreshTick++
                                     }
                                 }
@@ -216,6 +234,7 @@ private fun AgendaRow(
     onOpen: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val untitledEventLabel = stringResource(R.string.ui_calendar_untitled)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -232,7 +251,7 @@ private fun AgendaRow(
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                text = "至 ${QuickEventParser.formatClock(event.end)}",
+                text = stringResource(R.string.ui_calendar_to, QuickEventParser.formatClock(event.end)),
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.5.sp,
                 lineHeight = 13.sp,
@@ -241,7 +260,7 @@ private fun AgendaRow(
         }
         Column(modifier = Modifier.weight(1f).clickable(onClick = onOpen)) {
             Text(
-                text = event.title.ifBlank { "(无标题日程)" },
+                text = event.title.ifBlank { untitledEventLabel },
                 fontSize = 13.5.sp,
                 lineHeight = 17.sp,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -257,13 +276,13 @@ private fun AgendaRow(
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            text = "打开",
+            text = stringResource(R.string.ui_open),
             fontSize = 11.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.clickable(onClick = onOpen).padding(horizontal = 6.dp, vertical = 4.dp)
         )
         Text(
-            text = "删除",
+            text = stringResource(R.string.ui_delete),
             fontSize = 11.5.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.clickable(onClick = onDelete).padding(start = 4.dp, end = 2.dp, top = 4.dp, bottom = 4.dp)

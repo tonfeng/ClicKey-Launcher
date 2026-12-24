@@ -440,7 +440,7 @@ private fun HomeHeader(
                             )
                         }
                         weatherLoading -> Text(
-                            text = "天气…",
+                            text = stringResource(R.string.ui_weather_loading),
                             style = weatherTextStyle,
                             color = weatherColor,
                             maxLines = 1,
@@ -463,7 +463,7 @@ private fun HomeHeader(
                             )
                             Spacer(Modifier.width(5.dp))
                             Text(
-                                text = "设置天气城市 ›",
+                                text = stringResource(R.string.ui_weather_set_city),
                                 style = weatherTextStyle,
                                 color = weatherColor,
                                 maxLines = 1,
@@ -476,7 +476,7 @@ private fun HomeHeader(
             )
             if (localMode) {
                 Text(
-                    text = "设置",
+                    text = stringResource(R.string.ui_settings),
                     style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 16.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier

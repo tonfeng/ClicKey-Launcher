@@ -185,11 +185,11 @@ fun PhoneScreen(
         val q = state.phoneQuery.trim()
         val pendingNumber = state.addContactPendingNumber
         val hint = when {
-            pendingNumber != null -> "输入姓名保存 ($pendingNumber) · 退格键撤销"
-            q.isEmpty() -> "号码(可含+)直拨 · 姓名/拼音联想 · log 记录"
-            state.filteredContacts.isNotEmpty() -> "回车呼叫选中/首位 · 点按直接拨打"
-            PhoneInput.isDialableNumber(q) -> "回车直接拨打该号码"
-            else -> "无匹配联系人"
+            pendingNumber != null -> stringResource(R.string.ui_phone_hint_save_name, pendingNumber)
+            q.isEmpty() -> stringResource(R.string.ui_phone_hint_idle)
+            state.filteredContacts.isNotEmpty() -> stringResource(R.string.ui_phone_hint_contact)
+            PhoneInput.isDialableNumber(q) -> stringResource(R.string.ui_phone_hint_dial)
+            else -> stringResource(R.string.ui_phone_hint_no_match)
         }
         if (showEmbeddedKeyboard) {
             Row(
@@ -241,7 +241,7 @@ fun PhoneScreen(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (state.contactsPermissionNeeded && !showCallLog) {
                 Text(
-                    text = "授权读取通讯录以联想联系人（支持拼音） ›",
+                    text = stringResource(R.string.ui_contacts_permission_hint),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth().clickable(onClick = onRequestContactsPermission).padding(horizontal = 8.dp, vertical = 10.dp)
@@ -265,7 +265,7 @@ fun PhoneScreen(
                         ) {
                             Text(if (selected) "▸ " else "  ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                             Text(
-                                text = if (inAddContactMode) "→ 追加到 ${contact.name}" else contact.name,
+                                text = if (inAddContactMode) stringResource(R.string.ui_phone_append_to, contact.name) else contact.name,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 fontSize = 14.sp,
                                 maxLines = 1,
@@ -294,7 +294,7 @@ fun PhoneScreen(
                             ) {
                                 Text(if (selected) "▸ " else "  ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                                 Text(
-                                    text = "+ 添加到联系人",
+                                    text = stringResource(R.string.ui_phone_add_contact),
                                     color = MaterialTheme.colorScheme.onBackground,
                                     fontSize = 14.sp,
                                     modifier = Modifier.weight(1f)
@@ -323,7 +323,7 @@ fun PhoneScreen(
                 ) {
                     Text(if (isSelected) "▸ " else "  ", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     Text(
-                        text = "+ 添加到联系人",
+                        text = stringResource(R.string.ui_phone_add_contact),
                         color = MaterialTheme.colorScheme.onBackground,
                         fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
@@ -339,7 +339,7 @@ fun PhoneScreen(
             } else if (showCallLog) {
                 when {
                     !hasLogPerm -> Text(
-                        text = "授权读取通话记录 ›",
+                        text = stringResource(R.string.ui_phone_call_log_permission),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth()
@@ -347,7 +347,7 @@ fun PhoneScreen(
                             .padding(horizontal = 8.dp, vertical = 10.dp)
                     )
                     calls.isEmpty() -> Text(
-                        text = "暂无通话记录",
+                        text = stringResource(R.string.ui_phone_no_calls),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp)
@@ -430,7 +430,7 @@ fun PhoneScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "‹ 内置英文键盘",
+                        text = stringResource(R.string.ui_phone_back_to_embedded_kb),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable {
@@ -440,7 +440,7 @@ fun PhoneScreen(
                     )
                     Spacer(Modifier.weight(1f))
                     Text(
-                        text = "完成 ✓",
+                        text = stringResource(R.string.ui_phone_done),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.clickable {

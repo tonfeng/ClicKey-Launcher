@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用操作/标签 -->
+    <string name="ui_delete_short">删</string>
+    <string name="ui_delete">删除</string>
+    <string name="ui_save">保存</string>
+    <string name="ui_add">添加</string>
+    <string name="ui_enable">开启</string>
+    <string name="ui_disable">关闭</string>
+    <string name="ui_open">打开</string>
+    <string name="ui_send">发送</string>
+    <string name="ui_clear">清除</string>
+    <string name="ui_clear_all">全部清除</string>
+    <string name="ui_close">关闭</string>
+    <string name="ui_done">完成</string>
+    <string name="ui_ignore">忽略</string>
+    <string name="ui_grant">授权</string>
+    <string name="ui_allow">开启</string>
+    <string name="ui_start">开始</string>
+    <string name="ui_stop">停止</string>
+    <string name="ui_settings">设置</string>
+    <string name="ui_collapse">收起</string>
+    <string name="ui_today">今天</string>
+    <string name="ui_tomorrow">明天</string>
+
+    <!-- 笔记 / 待办 -->
+    <string name="ui_notes_empty">暂无笔记，也可以在桌面输入 /note add &lt;内容&gt;</string>
+    <string name="ui_note_new_hint">新笔记…</string>
+    <string name="ui_todo_new_hint">新待办…</string>
+
+    <!-- 计时器页面 -->
+    <string name="ui_timer_custom_minutes">自定义分钟</string>
+    <string name="ui_timer_stop">停止计时</string>
+
+    <!-- 设置：默认桌面 -->
+    <string name="ui_default_launcher_done">已设为默认桌面</string>
+    <string name="ui_default_launcher_settings_failed">无法打开系统设置，请从系统设置 &gt; 应用 &gt; 默认应用 &gt; 桌面 手动选择 ClicKey</string>
+    <string name="ui_default_launcher_retry_later">未设为默认桌面，可稍后重试</string>
+    <string name="ui_default_launcher_is_default">已是默认桌面 ✓</string>
+    <string name="ui_default_launcher_set">设为默认桌面 (Launcher)</string>
+    <string name="ui_launcher_dialog_title">尚未设为默认桌面</string>
+    <string name="ui_launcher_dialog_settings_text">刚才的弹窗请求未生效（可能被系统拦截或已取消）。是否改为跳转系统设置，在默认应用 &gt; 桌面中选择 ClicKey？</string>
+    <string name="ui_launcher_dialog_popup_text">系统设置中似乎尚未选择 ClicKey。是否再次尝试弹窗请求？</string>
+    <string name="ui_go_to_settings">前往设置</string>
+    <string name="ui_request_popup">弹窗请求</string>
+    <string name="ui_not_now">暂不设置</string>
+
+    <!-- 设置：助理 / 外观 -->
+    <string name="ui_open_system_settings">系统设置 ›</string>
+    <string name="ui_section_assistant">个人助理</string>
+    <string name="ui_assistant_hint_unavailable">仅在 AI 集成模式下可用，开启后可将语音与当前屏幕交给 AI 处理</string>
+    <string name="ui_assistant_hint_held">已是默认数字助理，长按 Home 唤起时可读取当前屏幕</string>
+    <string name="ui_assistant_hint_set">设为默认助理后，长按 Home 唤起时可读取当前屏幕与语音</string>
+    <string name="ui_assistant_held">已设为默认助理</string>
+    <string name="ui_assistant_set_default">设为默认助理</string>
+    <string name="ui_section_appearance">外观</string>
+    <string name="ui_theme">主题</string>
+    <string name="ui_theme_dark">黑色主题</string>
+    <string name="ui_theme_light">浅色主题</string>
+    <string name="ui_font_size_global">字体大小（全局）</string>
+    <string name="ui_keyboard_embedded">内置英文键盘</string>
+    <string name="ui_keyboard_space_insufficient">当前屏幕空间不足无法展开键盘</string>
+    <string name="ui_keyboard_enable_hint">开启后使用内置 QWERTY 键盘，上滑或长按字母输入角标飞键符号；点击键盘图标键可随时调用系统输入法输入中文</string>
+    <string name="ui_keyboard_layout">键盘布局</string>
+    <string name="ui_key_row_height">按键高度</string>
+    <string name="ui_key_bottom_padding">底部留白</string>
+
+    <!-- 设置：日期样式 / 天气 -->
+    <string name="ui_section_date_style">日期样式</string>
+    <string name="ui_date_style_default">默认</string>
+    <string name="ui_date_style_short_weekday">短星期</string>
+    <string name="ui_date_style_date_first">日期在前</string>
+    <string name="ui_date_style_month_first">月份在前</string>
+    <string name="ui_date_style_compact">紧凑</string>
+    <string name="ui_date_style_date_only">仅日期</string>
+    <string name="ui_section_weather">天气 (Open-Meteo)</string>
+    <string name="ui_weather_city_hint">城市名称，如 上海 / Beijing</string>
+    <string name="ui_weather_fetching">获取中…</string>
+    <string name="ui_weather_save_refresh">保存并刷新</string>
+    <string name="ui_weather_disable">关闭天气</string>
+    <string name="ui_weather_loading">天气…</string>
+    <string name="ui_weather_set_city">设置天气城市 ›</string>
+
+    <!-- 设置：系统、权限、扩展 -->
+    <string name="ui_section_system_permissions">系统与权限</string>
+    <string name="ui_open_source_licenses">开源许可</string>
+    <string name="ui_extensions_title">扩展指令 (%1$d)</string>
+
+    <!-- 通知页面 -->
+    <string name="ui_notif_permission_missing">尚未开启通知监听权限</string>
+    <string name="ui_notif_permission_action">去开启通知监听</string>
+    <string name="ui_notif_empty">当前没有活动通知</string>
+    <string name="ui_notif_listener_off">通知监听未开启 · 点击授权以在桌面显示最新通知与快捷回复</string>
+    <string name="ui_notif_card_label">ClicKey · 系统通知</string>
+    <string name="ui_notif_enable_title">开启通知授权</string>
+    <string name="ui_notif_enable_desc">允许 ClicKey 读取通知，用于在首页聚合短信、应用提醒与未读状态；也可直接在 CLI 输入 /notify。</string>
+    <string name="ui_notif_count">%1$d 条</string>
+
+    <!-- 抽屉卡片 -->
+    <string name="ui_oc_session_updates_group">OpenClaw · %1$d 条会话更新</string>
+    <string name="ui_oc_session_update">OpenClaw · 会话更新</string>
+    <string name="ui_oc_model_fallback">模型回退</string>
+    <string name="ui_oc_model_fallback_prefix">模型回退:</string>
+    <string name="ui_oc_learned_prefix">已学习:</string>
+    <string name="ui_oc_model_restored">模型已恢复</string>
+    <string name="ui_open_session">打开会话</string>
+    <string name="ui_quick_reply">快捷回复</string>
+    <string name="ui_timer_header">计时器</string>
+    <string name="ui_timer_running">正在计时</string>
+    <string name="ui_open_calendar">打开日历</string>
+    <string name="ui_calendar_header">日历 · %1$s</string>
+    <string name="ui_calendar_compact">日历 · %1$s · %2$s</string>
+    <string name="ui_calendar_untitled">(无标题日程)</string>
+    <string name="ui_todo_header">待办 #%1$d</string>
+    <string name="ui_todo_compact">待办 #%1$d · %2$s</string>
+    <string name="ui_all_todos">全部待办</string>
+    <string name="ui_oc_compact_grouped">OpenClaw · %1$d 条会话更新 · %2$s: %3$s</string>
+    <string name="ui_oc_compact">OpenClaw · %1$s: %2$s</string>
+    <string name="ui_timer_compact">计时器 · %1$s %2$s</string>
+    <string name="ui_reply_placeholder">回复…</string>
+
+    <!-- 桌面抽屉 / CLI 历史 -->
+    <string name="ui_contacts_permission_hint">授权读取通讯录以联想联系人（支持拼音） ›</string>
+    <string name="ui_view_all_notifications">查看全部通知 ›</string>
+    <string name="ui_waiting_model_output">等待模型输出…</string>
+    <string name="ui_thinking_preview">思考: %1$s</string>
+    <string name="ui_progress_preview">进展: %1$s</string>
+    <string name="ui_status_thinking_expanded">思考中 · %1$d 字 · %2$s ▾</string>
+    <string name="ui_status_receiving">正在接收 · %1$s ▾</string>
+    <string name="ui_status_thinking">思考中 · %1$s · 思考过程 %2$d 字 ▸</string>
+    <string name="ui_status_pending_ai">正在思考 %1$s · %2$s · 点击展开</string>
+    <string name="ui_status_running">正在执行 %1$s · %2$s · 返回键取消</string>
+    <string name="ui_lines_omitted">… 前面还有 %1$d 行过程</string>
+    <string name="ui_waiting_gateway_long">仍在等待网关处理</string>
+    <string name="ui_waiting_gateway">正在等待网关处理 · %1$s</string>
+    <string name="ui_thinking_process_expanded">思考过程 ▾</string>
+    <string name="ui_thinking_process_collapsed">思考过程 · %1$d 字 ▸</string>
+    <string name="ui_lines_count">%1$d 行</string>
+    <string name="ui_raw_output_expanded">原始输出 ▾</string>
+    <string name="ui_raw_output_collapsed">原始输出 ▸</string>
+    <string name="ui_load_earlier">显示更早的消息（还有 %1$d 条）</string>
+    <string name="ui_history_start">已到最早记录</string>
+    <string name="ui_view_info">查看信息 (%1$d)</string>
+
+    <!-- 日历页面 -->
+    <string name="ui_calendar_title">Calendar · 快速处理</string>
+    <string name="ui_system_calendar">系统日历 ›</string>
+    <string name="ui_calendar_need_read_perm">需要日历读取权限以显示今明日程</string>
+    <string name="ui_calendar_need_write_perm">需要日历写入权限，授权后再点击添加</string>
+    <string name="ui_calendar_quick_placeholder">快速添加，如：明天 09:30 牙医</string>
+    <string name="ui_calendar_format_hint">支持 HH:mm · 今天/明天/后天 HH:mm · MM-dd HH:mm · +30m/+1h</string>
+    <string name="ui_calendar_empty">近 7 天暂无日程\n在上方输入「标题 + 时间」即可快速添加</string>
+    <string name="ui_calendar_deleted">已删除日程 #%1$d</string>
+    <string name="ui_calendar_delete_failed">删除日程失败</string>
+    <string name="ui_calendar_parse_failed">无法识别时间，示例：周会 14:00 · 明天 09:30 牙医 · +1h 站会</string>
+    <string name="ui_calendar_added">已添加：%1$s · %2$s</string>
+    <string name="ui_calendar_added_prefix">已添加</string>
+    <string name="ui_calendar_write_failed">写入日历失败，请检查系统日历账户</string>
+    <string name="ui_calendar_to">至 %1$s</string>
+
+    <!-- 电话页面 -->
+    <string name="ui_phone_hint_save_name">输入姓名保存 (%1$s) · 退格键撤销</string>
+    <string name="ui_phone_hint_idle">号码(可含+)直拨 · 姓名/拼音联想 · log 记录</string>
+    <string name="ui_phone_hint_contact">回车呼叫选中/首位 · 点按直接拨打</string>
+    <string name="ui_phone_hint_dial">回车直接拨打该号码</string>
+    <string name="ui_phone_hint_no_match">无匹配联系人</string>
+    <string name="ui_phone_append_to">→ 追加到 %1$s</string>
+    <string name="ui_phone_add_contact">+ 添加到联系人</string>
+    <string name="ui_phone_call_log_permission">授权读取通话记录 ›</string>
+    <string name="ui_phone_no_calls">暂无通话记录</string>
+    <string name="ui_phone_back_to_embedded_kb">‹ 内置英文键盘</string>
+    <string name="ui_phone_done">完成 ✓</string>
+
+    <!-- 内置键盘 -->
+    <string name="ui_kb_switch_to_system_ime">切换到系统输入法</string>
+    <string name="ui_kb_open_dialer">打开系统拨号盘</string>
+
+    <!-- 语音便签 -->
+    <string name="ui_voice_no_mic_permission">没有麦克风权限</string>
+    <string name="ui_voice_init_failed">录音初始化失败：%1$s</string>
+    <string name="ui_voice_record_failed">录音失败：%1$s</string>
+    <string name="ui_voice_no_audio">没有录到声音</string>
+    <string name="ui_voice_too_short">说话时间太短</string>
+    <string name="ui_voice_no_sound">没有听到声音</string>
+    <string name="ui_voice_app_not_ready">应用尚未就绪</string>
+    <string name="ui_voice_ai_mode_disabled">未启用 AI 集成模式</string>
+    <string name="ui_voice_sent">语音已发送</string>
+    <string name="ui_voice_screen_sent">已发送屏幕内容</string>
+    <string name="ui_voice_send_failed">发送失败</string>
+    <string name="ui_voice_send_failed_reason">发送失败：%1$s</string>
+
+    <!-- 助理浮层 -->
+    <string name="ui_assistant_listening">正在听取语音 · %1$s</string>
+    <string name="ui_assistant_sending">正在发送给 AI…</string>
+    <string name="ui_assistant_listening_short">正在听取语音</string>
+</resources>
