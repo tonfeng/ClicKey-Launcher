@@ -2,9 +2,22 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-A home-screen replacement for small-screen Android phones with a physical keyboard (such as Unihertz Titan 2).
-Written in Kotlin + Jetpack Compose, it turns "launcher + built-in keyboard + AI assistant + device tools" into
-a launcher you can drive without the touchscreen.
+## Pushing interaction down to its simplest form
+
+When I first came across small-screen phones with a full physical keyboard, I kept wondering: if a phone could
+avoid deep menu hierarchies and let you reach information and enter content by the shortest path, you would also
+be spared from being distracted by the prompts along the way — no jumping to another screen just to spend more of
+your limited display time.
+
+I strongly agree with the Minimal OS philosophy. But I also kept asking whether simplifying too much would make
+everyday life inconvenient, and whether there might be a way for AI to step in more naturally and less intrusively,
+without taking up any more of that screen time.
+
+That is where the idea for ClicKey came from:
+
+It is a home-screen replacement for small-screen Android phones with a physical keyboard, developed on the
+Unihertz Titan 2 Elite. Written in Kotlin + Jetpack Compose, it turns "launcher + built-in keyboard + AI assistant +
+device tools" into a launcher you can drive without the touchscreen.
 
 - Inspired by BBkey and Minimal OS, with a different take on the CLI layer
 - No third-party account system: all configuration stays on the device (DataStore) and is never uploaded
