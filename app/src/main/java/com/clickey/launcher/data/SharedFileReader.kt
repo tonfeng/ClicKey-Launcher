@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.IntentCompat
+import com.clickey.launcher.R
 import java.io.File
 import java.io.IOException
 
@@ -132,7 +133,8 @@ object SharedFileReader {
         val errors = mutableListOf<String>()
 
         uris.take(MAX_FILES).forEach { uri ->
-            val name = queryDisplayName(resolver, uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "未命名文件"
+            val name = queryDisplayName(resolver, uri) ?: uri.lastPathSegment?.substringAfterLast('/')
+                ?: context.getString(R.string.data_share_unnamed_file)
             val mime = (runCatching { resolver.getType(uri) }.getOrNull() ?: intent.type)
                 .orEmpty().substringBefore(';').trim().lowercase()
             val isTextMime = textMimePrefixes.any { mime.startsWith(it) } || mime in textMimeTypes
@@ -151,7 +153,7 @@ object SharedFileReader {
                     }
                     buf.copyOf(total)
                 } ?: run {
-                    errors.add("$name：无法读取文件内容")
+                    errors.add(context.getString(R.string.data_share_err_cannot_read, name))
                     return@forEach
                 }
                 val decoded = decodeText(bytes)
@@ -164,13 +166,19 @@ object SharedFileReader {
                     files.add(SharedFile(name, text, byteTruncated || charTruncated))
                 }
             } catch (e: SecurityException) {
-                errors.add("$name：没有文件读取权限，请通过系统分享面板重新分享")
+                errors.add(context.getString(R.string.data_share_err_no_read_permission, name))
             } catch (e: Exception) {
-                errors.add("$name：读取失败（${e.message ?: "未知错误"}）")
+                errors.add(
+                    context.getString(
+                        R.string.data_share_err_read_failed,
+                        name,
+                        e.message ?: context.getString(R.string.data_share_unknown_error)
+                    )
+                )
             }
         }
         if (uris.size > MAX_FILES) {
-            errors.add("一次最多处理 $MAX_FILES 个文件，其余已忽略")
+            errors.add(context.getString(R.string.data_share_err_too_many_files, MAX_FILES))
         }
         return SharedContent(files, extraText, errors, staged)
     }
@@ -191,11 +199,13 @@ object SharedFileReader {
                         val n = input.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > MAX_STAGED_BYTES) throw IOException("文件超过 32 MB，暂不支持接收")
+                        if (total > MAX_STAGED_BYTES) {
+                            throw IOException(context.getString(R.string.data_share_err_file_too_large))
+                        }
                         output.write(buf, 0, n)
                     }
                 }
-            } ?: throw IOException("无法打开文件流")
+            } ?: throw IOException(context.getString(R.string.data_share_err_open_stream))
         } catch (e: Exception) {
             target.delete()
             throw e

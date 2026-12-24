@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared -->
+    <string name="tool_common_unknown">Unknown</string>
+    <string name="tool_common_list_separator">", "</string>
+    <string name="tool_error_missing_arg">Missing required argument: %1$s</string>
+
+    <!-- device.status -->
+    <string name="tool_device_status_title">Device status</string>
+    <string name="tool_device_status_desc">Get battery level, network status, uptime, screen and system version.</string>
+    <string name="tool_device_status_success">Device %1$s %2$s, battery %3$s, network %4$s</string>
+
+    <!-- device.health -->
+    <string name="tool_device_health_title">Device health</string>
+    <string name="tool_device_health_desc">Get battery temperature and health, memory and storage usage.</string>
+    <string name="tool_device_health_success">Device health: battery %1$s, %2$d MB storage free</string>
+
+    <!-- device.permissions -->
+    <string name="tool_permissions_title">Permission status</string>
+    <string name="tool_permissions_desc">Show which key system permissions ClicKey has been granted.</string>
+    <string name="tool_permissions_success">Permission status loaded</string>
+
+    <!-- contacts.add -->
+    <string name="tool_contacts_add_title">Add contact</string>
+    <string name="tool_contacts_add_desc">Add a contact (name and phone number) to the address book. Confirm the user explicitly asked to save this contact before calling.</string>
+    <string name="tool_param_contact_name">Contact name</string>
+    <string name="tool_param_phone_number">Phone number</string>
+    <string name="tool_contacts_add_permission_required">Write contacts permission not granted</string>
+    <string name="tool_contacts_add_create_failed">Unable to create contact</string>
+    <string name="tool_contacts_add_success">Saved contact %1$s (%2$s)</string>
+    <string name="tool_contacts_add_failed">Failed to save contact</string>
+
+    <!-- sms.send -->
+    <string name="tool_sms_send_title">Send SMS</string>
+    <string name="tool_sms_send_desc">Send an SMS to the given number. Confirm the user explicitly asked to send before calling.</string>
+    <string name="tool_param_recipient_number">Recipient phone number</string>
+    <string name="tool_param_sms_message">SMS content</string>
+    <string name="tool_sms_send_success">SMS sent to %1$s</string>
+    <string name="tool_sms_send_failed">Failed to send SMS</string>
+
+    <!-- sms.search -->
+    <string name="tool_sms_search_title">Search SMS</string>
+    <string name="tool_sms_search_desc">Search the SMS inbox, filterable by number or keyword. Read-only, does not send SMS.</string>
+    <string name="tool_sms_list_desc">Read the recent SMS list, optionally only unread.</string>
+    <string name="tool_param_filter_by_number">Filter by number (optional)</string>
+    <string name="tool_param_filter_by_keyword">Filter by content keyword (optional)</string>
+    <string name="tool_param_result_limit_20_50">Max results to return, default 20, max 50</string>
+    <string name="tool_param_unread_only">Whether to return only unread SMS</string>
+    <string name="tool_sms_search_permission_required">Read SMS permission not granted</string>
+    <string name="tool_sms_search_empty">No matching SMS found</string>
+    <string name="tool_sms_direction_inbox">Inbox</string>
+    <string name="tool_sms_direction_outbox">Sent</string>
+    <string name="tool_sms_search_success">%1$d SMS found\n%2$s</string>
+    <string name="tool_sms_search_success_count">Returned %1$d SMS</string>
+
+    <!-- location.get -->
+    <string name="tool_location_get_title">Get location</string>
+    <string name="tool_location_get_desc">Get the current device location. By default a new location request is only made when the cached fix is older than 15 minutes (same as the background refresh interval). desiredAccuracy can be coarse, balanced or precise. maxAgeMs sets the maximum acceptable age of a cached fix in milliseconds; 0 forces a new fix. ageSeconds and isStale in the result indicate fix freshness.</string>
+    <string name="tool_param_accuracy_options">Optional: coarse, balanced or precise</string>
+    <string name="tool_param_max_age_ms">Maximum acceptable age of a cached location in milliseconds; beyond that a new location request is made, 0 forces a fresh fix</string>
+    <string name="tool_param_max_age_alias">Compatibility alias of maxAgeMs</string>
+    <string name="tool_param_allow_precise">Whether to allow a precise location (legacy parameter)</string>
+    <string name="tool_param_timeout_ms">Timeout in milliseconds</string>
+    <string name="tool_location_permission_required">Location permission not granted</string>
+    <string name="tool_location_timeout">Location request timed out</string>
+    <string name="tool_location_unavailable">Unable to get location</string>
+    <string name="tool_location_service_disabled">Location services are not enabled</string>
+    <string name="tool_location_stale_tag">" (cached %1$d s ago)"</string>
+    <string name="tool_location_success">Current location %1$s, %2$s%3$s</string>
+
+    <!-- camera.list -->
+    <string name="tool_camera_list_title">List cameras</string>
+    <string name="tool_camera_list_desc">List the cameras available on the device (front and back).</string>
+    <string name="tool_camera_list_success">%1$d cameras available</string>
+
+    <!-- camera.snap -->
+    <string name="tool_camera_snap_title">Take photo</string>
+    <string name="tool_camera_snap_desc">Capture a JPEG photo with the camera and return it as base64 (foreground only).</string>
+    <string name="tool_param_facing">Optional: back or front, default back</string>
+    <string name="tool_param_max_width">Maximum width in pixels</string>
+    <string name="tool_param_jpeg_quality">JPEG quality percentage 10-100</string>
+    <string name="tool_camera_permission_required">Camera permission not granted</string>
+    <string name="tool_camera_not_found">No camera found for the requested direction</string>
+    <string name="tool_camera_bind_failed">Failed to bind camera</string>
+    <string name="tool_camera_snap_failed">Failed to take photo</string>
+    <string name="tool_camera_decode_failed">Unable to decode photo</string>
+    <string name="tool_camera_snap_success">Photo captured %1$dx%2$d</string>
+    <string name="tool_camera_snap_timeout">Photo capture timed out</string>
+
+    <!-- camera.clip -->
+    <string name="tool_camera_clip_title">Record video</string>
+    <string name="tool_camera_clip_desc">Record a short video with the camera (MP4, 3 seconds by default, 15 seconds max) and return it as base64.</string>
+    <string name="tool_param_record_duration_ms">Recording duration in milliseconds</string>
+    <string name="tool_param_include_audio">Whether to include audio, default true</string>
+    <string name="tool_camera_clip_failed_code">Recording failed: %1$d</string>
+    <string name="tool_camera_clip_empty">Recording file is empty</string>
+    <string name="tool_camera_clip_too_large">Recording file too large, use a shorter duration</string>
+    <string name="tool_camera_clip_success">Recording complete %1$d KB</string>
+    <string name="tool_camera_clip_failed">Recording failed</string>
+    <string name="tool_camera_clip_timeout">Recording timed out</string>
+
+    <!-- notifications.actions -->
+    <string name="tool_notif_actions_title">Notification actions</string>
+    <string name="tool_notif_actions_desc">Open, dismiss or quick-reply to a notification. action=open|dismiss|reply, key comes from notifications.list</string>
+    <string name="tool_param_notification_key">Notification key (from notifications.list)</string>
+    <string name="tool_param_notification_action">open, dismiss or reply</string>
+    <string name="tool_param_reply_text">Reply content used when action is reply</string>
+    <string name="tool_notif_reply_text_required">reply requires replyText</string>
+    <string name="tool_notif_invalid_action">action must be open|dismiss|reply</string>
+    <string name="tool_notif_action_failed">Action failed; the notification may have gone away or does not support quick reply</string>
+    <string name="tool_notif_action_success">Notification action executed: %1$s</string>
+
+    <!-- system.notify -->
+    <string name="tool_system_notify_title">Send system notification</string>
+    <string name="tool_system_notify_desc">Post a ClicKey notification in the notification shade to remind the user (parameters: title + body).</string>
+    <string name="tool_param_notification_title">Notification title</string>
+    <string name="tool_param_notification_body">Notification content (also accepts text)</string>
+    <string name="tool_param_notification_text">Notification content (legacy field)</string>
+    <string name="tool_notify_permission_required">Notification permission not granted</string>
+    <string name="tool_system_notify_success">System notification sent</string>
+    <string name="tool_system_notify_failed">Failed to send notification</string>
+
+    <!-- photos.latest -->
+    <string name="tool_photos_latest_title">Latest photos</string>
+    <string name="tool_photos_latest_desc">List metadata of the most recent photos in the gallery (no image binary content).</string>
+    <string name="tool_param_result_limit">Max results to return</string>
+    <string name="tool_photos_latest_success">Latest %1$d photos</string>
+
+    <!-- personal.items -->
+    <string name="tool_personal_items_title">Personal items</string>
+    <string name="tool_personal_items_desc">Read todos, notes and timer state stored in ClicKey. type can be all|todo|note|timer, default all</string>
+    <string name="tool_param_personal_type">Optional: all, todo, note, timer, default all</string>
+    <string name="tool_param_per_type_limit">Max results per category</string>
+    <string name="tool_personal_summary_todos">"%1$d todos; "</string>
+    <string name="tool_personal_summary_notes">"%1$d notes; "</string>
+    <string name="tool_personal_summary_timer_running">"Timer running %1$s %2$s; "</string>
+    <string name="tool_personal_summary_timer_done">"Timer finished %1$s; "</string>
+    <string name="tool_personal_summary_empty">No personal items</string>
+
+    <!-- ext.* common -->
+    <string name="tool_ext_not_found">Extension not found: /%1$s</string>
+    <string name="tool_ext_not_ai_exposed">Extension /%1$s does not have \"AI callable\" enabled; enable it in Settings › CLI extensions</string>
+    <string name="tool_ext_write_not_allowed">Extension /%1$s does not have \"Allow AI to modify files\" enabled, cannot write</string>
+    <string name="tool_param_ext_alias_self">Extension alias, defaults to the current AI itself</string>
+    <string name="tool_param_ext_alias_example">Extension alias, e.g. mmx-cli</string>
+    <string name="tool_param_ext_alias_self_or_workspace">Extension alias, defaults to the current AI itself, or workspace for the shared workspace</string>
+    <string name="tool_param_ext_alias_all">Extension alias; leave empty for all visible extensions</string>
+
+    <!-- ext.list -->
+    <string name="tool_ext_list_title">List extensions</string>
+    <string name="tool_ext_list_desc">List the extensions the AI can access (itself plus extensions with AI calls enabled) along with model, write permission, background running and network exposure status.</string>
+    <string name="tool_ext_list_success">%1$d accessible extensions/workspaces</string>
+
+    <!-- ext.invoke -->
+    <string name="tool_ext_invoke_title">Invoke extension</string>
+    <string name="tool_ext_invoke_desc">Invoke commands or AI capabilities of another extension that has \"AI callable\" enabled (similar to IDE plugin calls); cannot recursively call the current AI itself</string>
+    <string name="tool_param_ext_args">Command arguments or prompt passed to the extension</string>
+    <string name="tool_param_ext_ai_prompt">Whether to invoke in AI prompt mode (default false, runs the extension normal command)</string>
+    <string name="tool_ext_self_recursion">Cannot recursively call the current AI itself; answer directly, or use ext.read/ext.write to maintain its own files</string>
+    <string name="tool_ext_exec_failed">Extension /%1$s failed to execute</string>
+
+    <!-- ext.read -->
+    <string name="tool_ext_read_title">Read extension file</string>
+    <string name="tool_ext_read_desc">Read text files inside its own or an authorized extension directory (secrets are filtered out); leave path empty to list the directory tree. alias defaults to itself</string>
+    <string name="tool_param_relative_path_list">Relative path inside the directory; leave empty to list files</string>
+    <string name="tool_ext_dir_empty">Directory is empty or not created yet</string>
+
+    <!-- ext.write -->
+    <string name="tool_ext_write_title">Modify extension file</string>
+    <string name="tool_ext_write_desc">Modify files in itself (requires allowing AI to modify) or in an authorized extension/workspace; the previous version is backed up automatically and can be restored with ext.rollback</string>
+    <string name="tool_param_ext_file_path_example">Relative path inside the directory, e.g. clickey-ext.json or bin/cli.js</string>
+    <string name="tool_param_file_content">Full file content (UTF-8 text, ≤256KB)</string>
+    <string name="tool_ext_write_success">Wrote %1$s/%2$s (%3$d chars)</string>
+    <string name="tool_ext_write_backup_note">", previous version backed up, use ext.rollback to restore"</string>
+
+    <!-- ext.rollback -->
+    <string name="tool_ext_rollback_title">Roll back extension file</string>
+    <string name="tool_ext_rollback_desc">Restore a file of itself or of an authorized extension to the backup taken before the last AI modification, for reverting a failed self repair</string>
+    <string name="tool_param_restore_path">Relative path of the file to restore</string>
+    <string name="tool_ext_rollback_success">Rolled back %1$s/%2$s ✓</string>
+    <string name="tool_ext_no_backup">No backup found for %1$s/%2$s</string>
+
+    <!-- ext.delete -->
+    <string name="tool_ext_delete_title">Delete extension</string>
+    <string name="tool_ext_delete_desc">Delete an extension that is not running and has no dependents (irreversible; requires the user to enable \"Allow AI to create extensions\" and confirm in the approval bar)</string>
+    <string name="tool_param_ext_alias_to_delete">Alias of the extension to delete</string>
+    <string name="tool_param_delete_reason">Reason for deletion (shown to the user for approval)</string>
+    <string name="tool_ext_delete_permission_denied">\"Allow AI to create extensions\" is not enabled, cannot delete extensions; enable it at the top of Settings › AI integration › Install and manage CLI extensions</string>
+    <string name="tool_ext_delete_reserved">Cannot delete the reserved directory /%1$s</string>
+    <string name="tool_ext_delete_self">Cannot delete the currently running AI itself /%1$s; switch the AI source first</string>
+    <string name="tool_ext_delete_running">Extension /%1$s is running in the background; call ext.stop before deleting</string>
+    <string name="tool_ext_dependent_skill">Skill %1$s</string>
+    <string name="tool_ext_has_dependents">Extension /%1$s is still referenced by the following, remove the dependencies before deleting:\n%2$s</string>
+    <string name="tool_ext_delete_detail">Version %1$s · %2$d files · directory files/cli_extensions/%3$s</string>
+    <string name="tool_ext_delete_reason_line">\nReason: %1$s</string>
+    <string name="tool_ext_delete_rejected">The user did not approve (or approval timed out) deleting extension /%1$s; the operation was cancelled</string>
+    <string name="tool_ext_stop_reason_before_delete">Stopped before deleting the extension</string>
+    <string name="tool_ext_delete_success">Deleted extension /%1$s along with its local files and credentials ✓</string>
+
+    <!-- ext.configure -->
+    <string name="tool_ext_configure_title">Configure extension</string>
+    <string name="tool_ext_configure_desc">Maintain non-sensitive settings of an authorized extension (AI exposure, write permission, network exposure, background running, fixed port, model name, AI argument template); API keys are not involved</string>
+    <string name="tool_param_ai_exposed">Whether other AI is allowed to call this extension</string>
+    <string name="tool_param_allow_ai_write">Whether AI is allowed to modify this extension files</string>
+    <string name="tool_param_network_mode">Network mode: loopback=internal loopback (127.0.0.1 only) / nat=controlled port mapping (only the specified external port is exposed) / passthrough=full interface protocol passthrough</string>
+    <string name="tool_param_nat_external_port">External mapped port in NAT mode (0 assigns a free port automatically)</string>
+    <string name="tool_param_background_allowed">Whether it may run in the background as an instance</string>
+    <string name="tool_param_service_port">Fixed internal listen port of the background instance (0 assigns a free port automatically)</string>
+    <string name="tool_param_model_name">Model name</string>
+    <string name="tool_param_ai_template">AI chat argument template</string>
+    <string name="tool_ext_workspace_no_config">workspace needs no configuration</string>
+    <string name="tool_ext_configure_success">Updated /%1$s configuration (aiExposed=%2$s, allowAiWrite=%3$s, networkMode=%4$s, natExternalPort=%5$d, backgroundAllowed=%6$s, servicePort=%7$d)</string>
+
+    <!-- ext.install -->
+    <string name="tool_ext_install_title">Install extension</string>
+    <string name="tool_ext_install_desc">Install a new CLI extension from npm (npm:package) or a URL onto this device (requires \"Allow AI to create extensions\")</string>
+    <string name="tool_param_install_source">npm:&lt;package&gt; or extension package URL</string>
+    <string name="tool_ext_install_permission_denied">\"Allow AI to create extensions\" is not enabled, cannot install extensions; enable it at the top of Settings › AI integration › Install and manage CLI extensions</string>
+
+    <!-- ext.create -->
+    <string name="tool_ext_create_title">Create blank extension</string>
+    <string name="tool_ext_create_desc">Create a blank extension skeleton (Node/Shell/JS); AI callable, AI file write and background running are enabled by default so the AI can write a new extension from scratch (requires \"Allow AI to create extensions\")</string>
+    <string name="tool_param_new_ext_alias">New extension alias (lowercase letters/digits/underscore/hyphen)</string>
+    <string name="tool_param_runtime">Runtime: node (default, built-in CLI+HTTP service template) / shell / js</string>
+    <string name="tool_param_ext_display_name">Extension display name</string>
+    <string name="tool_param_ext_description">Extension feature description</string>
+    <string name="tool_ext_create_permission_denied">\"Allow AI to create extensions\" is not enabled, cannot create blank extensions; enable it at the top of Settings › AI integration › Install and manage CLI extensions</string>
+    <string name="tool_ext_create_failed">Creation failed</string>
+
+    <!-- ext.update -->
+    <string name="tool_ext_update_title">Update extension</string>
+    <string name="tool_ext_update_desc">Update itself or an extension with \"AI callable\" enabled to the latest version</string>
+
+    <!-- ext.start -->
+    <string name="tool_ext_start_title">Start extension instance</string>
+    <string name="tool_ext_start_desc">Start itself or an authorized extension as a long-running background instance (the extension must have background running enabled); afterwards use ext.status / ext.logs / ext.request to inspect and call it</string>
+    <string name="tool_param_extra_start_args">Optional extra start arguments</string>
+
+    <!-- ext.stop -->
+    <string name="tool_ext_stop_title">Force stop extension instance</string>
+    <string name="tool_ext_stop_desc">Force stop the background instance of itself or of an authorized extension and recursively terminate its whole child process tree</string>
+    <string name="tool_ext_stop_reason">Force stopped by AI</string>
+
+    <!-- ext.status -->
+    <string name="tool_ext_status_title">Extension instance status</string>
+    <string name="tool_ext_status_desc">Query the background instance status, PID, listening port and local/LAN URLs of itself or of an authorized extension; leave alias empty to list all visible instances</string>
+    <string name="tool_ext_status_empty">No visible extension instances</string>
+    <string name="tool_ext_status_success">%1$d extension instance statuses</string>
+
+    <!-- ext.logs -->
+    <string name="tool_ext_logs_title">Read extension logs</string>
+    <string name="tool_ext_logs_desc">Read the recent runtime logs of the background instance of itself or of an authorized extension (secrets filtered), for diagnosing service start or runtime failures</string>
+    <string name="tool_param_log_lines">How many recent log lines to return (default 60, max 200)</string>
+
+    <!-- ext.request -->
+    <string name="tool_ext_request_title">Call extension HTTP API</string>
+    <string name="tool_ext_request_desc">Send an HTTP request to the local loopback address (127.0.0.1:&lt;port&gt;) of a running instance of itself or of an authorized extension to call its service</string>
+    <string name="tool_param_http_method">HTTP method: GET / POST / PUT / DELETE etc. (default GET)</string>
+    <string name="tool_param_api_path">API path, e.g. / or /api/status (default /)</string>
+    <string name="tool_param_request_body">Request body (used for POST/PUT, JSON by default)</string>
+    <string name="tool_param_content_type">Request body Content-Type, default application/json</string>
+
+    <!-- skills.list -->
+    <string name="tool_skills_list_title">List skills</string>
+    <string name="tool_skills_list_desc">List installed skills (name and applicable scenario description)</string>
+    <string name="tool_param_include_disabled">Whether to include disabled skills</string>
+    <string name="tool_skills_list_success">%1$d skills</string>
+
+    <!-- skills.read -->
+    <string name="tool_skills_read_title">Load skill</string>
+    <string name="tool_skills_read_desc">When a user task matches a skill description, load the full SKILL.md instructions or an attached resource file of that skill</string>
+    <string name="tool_param_skill_name">Skill name</string>
+    <string name="tool_param_skill_resource">Optional: relative path of an attached resource file inside the skill directory</string>
+    <string name="tool_skill_not_found">Skill not found: %1$s</string>
+    <string name="tool_skill_disabled">Skill %1$s is disabled</string>
+    <string name="tool_skills_read_footer">\n\nAttached resources: %1$s</string>
+
+    <!-- skills.save -->
+    <string name="tool_skills_save_title">Save skill</string>
+    <string name="tool_skills_save_desc">Create or update a skill (writes SKILL.md and enables it), for turning reusable workflows into skills</string>
+    <string name="tool_param_skill_id">Skill identifier (lowercase letters/digits/hyphen)</string>
+    <string name="tool_param_skill_scene">Brief description of when to use the skill and its trigger conditions</string>
+    <string name="tool_param_skill_content">SKILL.md body instructions (Markdown)</string>
+    <string name="tool_param_skill_enabled">Whether to enable it</string>
+    <string name="tool_skills_save_success_enabled">Saved and enabled skill %1$s ✓</string>
+    <string name="tool_skills_save_success_disabled">Saved and disabled skill %1$s ✓</string>
+
+    <!-- device.info -->
+    <string name="tool_device_info_desc">Get the current time, timezone, device model, Android version and battery status.</string>
+    <string name="tool_device_info_success">Current device time %1$s</string>
+
+    <!-- device.apps -->
+    <string name="tool_device_apps_title">Search installed apps</string>
+    <string name="tool_device_apps_desc">Search installed apps and return candidate matches (supports Chinese names, pinyin, initials, package names and common categories such as browser/music). When the user asks to open an app, always call this tool first to get candidates, decide the target, then call device.openApp(packageName=...) to open it</string>
+    <string name="tool_param_app_query">App name, pinyin/initials or package name keyword, e.g. wechat, wx, weixin; leave empty to return recent/all apps</string>
+    <string name="tool_device_apps_recent">Returned %1$d apps (sorted by recent use). To open one, pick the packageName that matches the user intent and call device.openApp(packageName=...).</string>
+    <string name="tool_device_apps_not_found">No app matched %1$s. Try a shorter keyword or pinyin initials with device.apps, or leave query empty to list apps; confirm the packageName then call device.openApp.</string>
+    <string name="tool_device_apps_matches">Found %1$d candidate apps matching %2$s. Decide which best matches the user intent, then call device.openApp(packageName=...) to open it.</string>
+
+    <!-- device.openApp -->
+    <string name="tool_device_open_app_title">Open app</string>
+    <string name="tool_device_open_app_desc">Open the specified app on the phone. Always call device.apps first to search candidates, then call this tool with packageName once the target is confirmed. If only query is passed and multiple candidates match, it returns NEED_DISAMBIGUATION with the candidate list without opening, and you must call again with packageName. Optional url parameter: when a URL is passed, the target app opens that link via ACTION_VIEW (e.g. Chrome opening a page); without it only the app main screen is launched</string>
+    <string name="tool_param_package_name">App package name selected from device.apps candidates, e.g. com.tencent.mm</string>
+    <string name="tool_param_app_query_keyword">App name keyword; only use when the target can be determined uniquely, multiple candidates are not opened automatically</string>
+    <string name="tool_param_open_url">Optional URL, e.g. https://example.com; when passed the target app opens the link via ACTION_VIEW, otherwise only the app is launched</string>
+    <string name="tool_open_app_need_disambiguation">%1$s matched multiple candidate apps and was not opened: %2$s. Decide which one the user means and call device.openApp(packageName=&lt;the package name&gt;) again to open it.</string>
+    <string name="tool_open_app_missing_args">Provide packageName or query; consider calling device.apps first to search candidate apps</string>
+    <string name="tool_open_app_package_not_found">No launchable app found with package name %1$s; call device.apps to verify the package name</string>
+    <string name="tool_open_app_not_found">No launchable app matched %1$s, nothing was opened. Call device.apps with another keyword or an empty query to see the app list, then retry</string>
+    <string name="tool_open_app_action_with_url">" and open the link"</string>
+    <string name="tool_open_app_success">Opened app %1$s (%2$s)%3$s</string>
+    <string name="tool_open_app_failed">Unable to launch app %1$s (%2$s)</string>
+
+    <!-- calendar.events -->
+    <string name="tool_calendar_events_title">Query calendar</string>
+    <string name="tool_calendar_events_desc">Query calendar events from today through the next N days.</string>
+    <string name="tool_param_days">Number of days to query, including today</string>
+    <string name="tool_calendar_events_success">%1$d events in the next %2$d days</string>
+
+    <!-- calendar.add -->
+    <string name="tool_calendar_add_title">Add event</string>
+    <string name="tool_calendar_add_desc">Create a new event in the system calendar (write operation). start is required; provide either end or durationMinutes.</string>
+    <string name="tool_param_event_title">Event title</string>
+    <string name="tool_param_start_time">Start time, format yyyy-MM-dd HH:mm:ss / yyyy-MM-dd HH:mm / HH:mm / epoch milliseconds</string>
+    <string name="tool_param_end_time">End time, same format as start (either this or durationMinutes; end takes priority)</string>
+    <string name="tool_param_duration_minutes">Duration in minutes, default 60</string>
+    <string name="tool_calendar_missing_title">Missing event title (title)</string>
+    <string name="tool_calendar_missing_start">Missing start time (start)</string>
+    <string name="tool_calendar_parse_time_failed">Unable to parse time: %1$s</string>
+    <string name="tool_calendar_parse_end_failed">Unable to parse end time: %1$s</string>
+    <string name="tool_calendar_add_failed">Failed to create the event; check calendar write permission or whether a calendar account is available</string>
+    <string name="tool_calendar_add_success">Created event %1$s, ID=%2$d, %3$s → %4$s</string>
+
+    <!-- calendar.delete -->
+    <string name="tool_calendar_delete_title">Delete event</string>
+    <string name="tool_calendar_delete_desc">Delete a system calendar event by its ID (write operation).</string>
+    <string name="tool_param_event_id_delete">Event ID to delete (from the id returned by calendar.events)</string>
+    <string name="tool_calendar_missing_event_id">Missing event ID (eventId)</string>
+    <string name="tool_calendar_delete_success">Deleted event ID=%1$d</string>
+    <string name="tool_calendar_delete_failed">Failed to delete the event; the ID may not exist or there is no write permission</string>
+
+    <!-- calendar.update -->
+    <string name="tool_calendar_update_title">Update event</string>
+    <string name="tool_calendar_update_desc">Modify an existing event (write operation). Provide at least one field to change: title/start/end.</string>
+    <string name="tool_param_event_id_update">Event ID to modify (from the id returned by calendar.events)</string>
+    <string name="tool_param_new_title">New title</string>
+    <string name="tool_param_new_start">New start time, format yyyy-MM-dd HH:mm:ss / HH:mm / epoch milliseconds</string>
+    <string name="tool_param_new_end">New end time, same format as start</string>
+    <string name="tool_calendar_parse_start_failed">Unable to parse start time: %1$s</string>
+    <string name="tool_calendar_update_no_fields">Provide at least one field to change: title/start/end</string>
+    <string name="tool_calendar_update_success">Updated event ID=%1$d</string>
+    <string name="tool_calendar_update_failed">Failed to update the event; the ID may not exist or there is no write permission</string>
+
+    <!-- callLog.search -->
+    <string name="tool_call_log_title">Query call log</string>
+    <string name="tool_call_log_desc">Read the recent call log.</string>
+    <string name="tool_call_log_success">Returned %1$d call records</string>
+
+    <!-- contacts.search -->
+    <string name="tool_contacts_search_title">Search contacts</string>
+    <string name="tool_contacts_search_desc">Search address book contacts by name or phone number.</string>
+    <string name="tool_param_contact_query">Name or number keyword</string>
+    <string name="tool_contacts_missing_query">Missing search keyword (query)</string>
+    <string name="tool_contacts_search_success">Found %1$d contacts</string>
+
+    <!-- notifications.list -->
+    <string name="tool_notifications_list_title">Current notifications</string>
+    <string name="tool_notifications_list_desc">Read the summaries of currently active notifications in the notification shade.</string>
+    <string name="tool_notifications_list_success">%1$d active notifications, returning %2$d</string>
+
+    <!-- weather.query -->
+    <string name="tool_weather_query_title">Query weather</string>
+    <string name="tool_weather_query_desc">Query real-time weather of the currently set city, or of a specified city.</string>
+    <string name="tool_param_city">Optional: city name to query, leave empty to use the current city</string>
+    <string name="tool_weather_failed">Weather query failed</string>
+    <string name="tool_weather_no_city">No weather city is set yet, please provide the city parameter</string>
+    <string name="tool_weather_success">Current weather in %1$s: %2$s</string>
+</resources>

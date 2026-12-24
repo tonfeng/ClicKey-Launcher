@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- SAF file access -->
+    <string name="data_saf_default_root_name">已授权目录</string>
+    <string name="data_saf_err_not_a_directory">不是文件夹: %1$s</string>
+    <string name="data_saf_err_read_path_required">请提供要读取的文件路径</string>
+    <string name="data_saf_err_write_path_required">请提供要写入的文件路径</string>
+    <string name="data_saf_err_is_directory_read">该路径是文件夹，请使用 files.list: %1$s</string>
+    <string name="data_saf_err_is_directory">该路径是文件夹: %1$s</string>
+    <string name="data_saf_err_file_too_large_read">文件超过 %1$d KB，暂不支持读取</string>
+    <string name="data_saf_err_open_failed">无法打开文件: %1$s</string>
+    <string name="data_saf_err_read_failed">读取文件失败: %1$s</string>
+    <string name="data_saf_err_binary">该文件看起来是二进制文件，仅支持读取文本文件</string>
+    <string name="data_saf_err_unsupported_extract">暂不支持提取该格式: %1$s</string>
+    <string name="data_saf_err_doc_too_large">文档超过 16 MB，无法提取</string>
+    <string name="data_saf_err_pdf_no_text">该 PDF 无内嵌文本层（可能为扫描件），请通过系统分享交给 AI 视觉解析</string>
+    <string name="data_saf_err_no_text_extracted">未提取到文字内容</string>
+    <string name="data_saf_err_parse_failed">文档解析失败: %1$s</string>
+    <string name="data_saf_err_content_too_large">写入内容超过 %1$d KB 上限</string>
+    <string name="data_saf_err_invalid_file_name">非法文件名: %1$s</string>
+    <string name="data_saf_err_parent_not_directory">上级路径不是文件夹: %1$s</string>
+    <string name="data_saf_err_file_exists">文件已存在: %1$s（如需覆盖请传 overwrite=true）</string>
+    <string name="data_saf_err_folder_exists">同名文件夹已存在: %1$s</string>
+    <string name="data_saf_err_create_failed">无法创建文件: %1$s</string>
+    <string name="data_saf_err_create_error">创建文件失败: %1$s</string>
+    <string name="data_saf_err_write_open_failed">无法写入文件: %1$s</string>
+    <string name="data_saf_err_write_failed">写入文件失败: %1$s</string>
+    <string name="data_saf_err_no_root">尚未授权文件夹，请在 设置 › 能力权限 › 文件访问 中选择文件夹</string>
+    <string name="data_saf_err_invalid_path">非法路径（仅支持授权目录内的相对路径，不允许 .. 或绝对路径）</string>
+    <string name="data_saf_err_path_segment_not_directory">路径中的 %1$s 不是文件夹</string>
+    <string name="data_saf_err_not_found">文件或文件夹不存在: %1$s</string>
+
+    <!-- Shared files -->
+    <string name="data_share_unnamed_file">未命名文件</string>
+    <string name="data_share_err_cannot_read">%1$s：无法读取文件内容</string>
+    <string name="data_share_err_no_read_permission">%1$s：没有文件读取权限，请通过系统分享面板重新分享</string>
+    <string name="data_share_err_read_failed">%1$s：读取失败（%2$s）</string>
+    <string name="data_share_unknown_error">未知错误</string>
+    <string name="data_share_err_too_many_files">一次最多处理 %1$d 个文件，其余已忽略</string>
+    <string name="data_share_err_file_too_large">文件超过 32 MB，暂不支持接收</string>
+    <string name="data_share_err_open_stream">无法打开文件流</string>
+
+    <!-- PDF -->
+    <string name="data_pdf_err_file_not_found">文件不存在</string>
+    <string name="data_pdf_err_open_failed">无法打开 PDF（可能已加密或损坏）</string>
+</resources>

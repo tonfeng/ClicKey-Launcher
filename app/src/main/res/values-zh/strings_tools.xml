@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 公共 -->
+    <string name="tool_common_unknown">未知</string>
+    <string name="tool_common_list_separator">、</string>
+    <string name="tool_error_missing_arg">缺少 %1$s</string>
+
+    <!-- device.status -->
+    <string name="tool_device_status_title">设备状态</string>
+    <string name="tool_device_status_desc">获取设备电量、网络状态、运行时间、屏幕与系统版本信息</string>
+    <string name="tool_device_status_success">设备 %1$s %2$s，电量 %3$s，网络 %4$s</string>
+
+    <!-- device.health -->
+    <string name="tool_device_health_title">设备健康</string>
+    <string name="tool_device_health_desc">获取电池温度/健康状况、内存与存储空间信息</string>
+    <string name="tool_device_health_success">设备健康：电池 %1$s，存储剩余 %2$dMB</string>
+
+    <!-- device.permissions -->
+    <string name="tool_permissions_title">权限状态</string>
+    <string name="tool_permissions_desc">查看 ClicKey 已获得的关键系统权限状态</string>
+    <string name="tool_permissions_success">权限状态已读取</string>
+
+    <!-- contacts.add -->
+    <string name="tool_contacts_add_title">新增联系人</string>
+    <string name="tool_contacts_add_desc">向通讯录新增联系人（姓名与电话号码）。调用前需确认用户明确要求保存该联系人</string>
+    <string name="tool_param_contact_name">联系人姓名</string>
+    <string name="tool_param_phone_number">电话号码</string>
+    <string name="tool_contacts_add_permission_required">未授予写入通讯录权限</string>
+    <string name="tool_contacts_add_create_failed">无法创建联系人</string>
+    <string name="tool_contacts_add_success">已保存联系人 %1$s (%2$s)</string>
+    <string name="tool_contacts_add_failed">保存联系人失败</string>
+
+    <!-- sms.send -->
+    <string name="tool_sms_send_title">发送短信</string>
+    <string name="tool_sms_send_desc">向指定号码发送短信。调用前需确认用户明确要求发送</string>
+    <string name="tool_param_recipient_number">收件人电话号码</string>
+    <string name="tool_param_sms_message">短信内容</string>
+    <string name="tool_sms_send_success">已发送短信到 %1$s</string>
+    <string name="tool_sms_send_failed">发送短信失败</string>
+
+    <!-- sms.search -->
+    <string name="tool_sms_search_title">查询短信</string>
+    <string name="tool_sms_search_desc">查询手机短信收件箱，可按号码或关键字过滤。只读，不发送短信</string>
+    <string name="tool_sms_list_desc">读取最近的短信列表，可选择只看未读</string>
+    <string name="tool_param_filter_by_number">按号码过滤（可选）</string>
+    <string name="tool_param_filter_by_keyword">按内容关键字过滤（可选）</string>
+    <string name="tool_param_result_limit_20_50">返回条数上限，默认 20，最大 50</string>
+    <string name="tool_param_unread_only">是否只返回未读短信</string>
+    <string name="tool_sms_search_permission_required">未授予读取短信权限</string>
+    <string name="tool_sms_search_empty">未找到匹配的短信</string>
+    <string name="tool_sms_direction_inbox">收件</string>
+    <string name="tool_sms_direction_outbox">发件</string>
+    <string name="tool_sms_search_success">共 %1$d 条短信\n%2$s</string>
+    <string name="tool_sms_search_success_count">返回 %1$d 条短信</string>
+
+    <!-- location.get -->
+    <string name="tool_location_get_title">获取位置</string>
+    <string name="tool_location_get_desc">获取设备当前位置，默认在缓存定位超过 15 分钟（与后台刷新周期一致）时才重新发起定位请求。desiredAccuracy 可选 coarse（模糊）、balanced（均衡）、precise（精确）；maxAgeMs 指定可接受的缓存定位最大年龄（毫秒），传 0 表示必须重新定位；返回中的 ageSeconds/isStale 标明坐标的新鲜度</string>
+    <string name="tool_param_accuracy_options">可选：coarse、balanced 或 precise</string>
+    <string name="tool_param_max_age_ms">允许返回的缓存定位最大年龄毫秒；超过则重新请求定位，0 表示必须重新定位</string>
+    <string name="tool_param_max_age_alias">maxAgeMs 的兼容别名</string>
+    <string name="tool_param_allow_precise">是否允许精确位置（兼容旧参数）</string>
+    <string name="tool_param_timeout_ms">超时毫秒</string>
+    <string name="tool_location_permission_required">未授予位置权限</string>
+    <string name="tool_location_timeout">获取位置超时</string>
+    <string name="tool_location_unavailable">未能获取位置</string>
+    <string name="tool_location_service_disabled">未启用定位服务</string>
+    <string name="tool_location_stale_tag">（缓存 %1$d 秒前）</string>
+    <string name="tool_location_success">当前位置 %1$s, %2$s%3$s</string>
+
+    <!-- camera.list -->
+    <string name="tool_camera_list_title">相机列表</string>
+    <string name="tool_camera_list_desc">列出设备可用相机（前后置）</string>
+    <string name="tool_camera_list_success">共 %1$d 个相机</string>
+
+    <!-- camera.snap -->
+    <string name="tool_camera_snap_title">相机拍照</string>
+    <string name="tool_camera_snap_desc">使用相机拍摄一张 JPEG 照片并返回 base64（仅前台可用）</string>
+    <string name="tool_param_facing">可选：back 或 front，默认 back</string>
+    <string name="tool_param_max_width">最大宽度像素</string>
+    <string name="tool_param_jpeg_quality">JPEG 质量百分比 10-100</string>
+    <string name="tool_camera_permission_required">未授予相机权限</string>
+    <string name="tool_camera_not_found">未找到对应方向相机</string>
+    <string name="tool_camera_bind_failed">相机绑定失败</string>
+    <string name="tool_camera_snap_failed">拍照失败</string>
+    <string name="tool_camera_decode_failed">无法解码照片</string>
+    <string name="tool_camera_snap_success">拍照完成 %1$dx%2$d</string>
+    <string name="tool_camera_snap_timeout">拍照超时</string>
+
+    <!-- camera.clip -->
+    <string name="tool_camera_clip_title">相机录像</string>
+    <string name="tool_camera_clip_desc">使用相机录制一段短视频（MP4，默认 3 秒，最多 15 秒）并返回 base64</string>
+    <string name="tool_param_record_duration_ms">录制时长毫秒</string>
+    <string name="tool_param_include_audio">是否包含音频，默认 true</string>
+    <string name="tool_camera_clip_failed_code">录像失败: %1$d</string>
+    <string name="tool_camera_clip_empty">录像文件为空</string>
+    <string name="tool_camera_clip_too_large">录像文件过大，请缩短时长</string>
+    <string name="tool_camera_clip_success">录像完成 %1$dKB</string>
+    <string name="tool_camera_clip_failed">录像失败</string>
+    <string name="tool_camera_clip_timeout">录像超时</string>
+
+    <!-- notifications.actions -->
+    <string name="tool_notif_actions_title">操作通知</string>
+    <string name="tool_notif_actions_desc">打开、清除或快捷回复通知。action=open|dismiss|reply，key 来自 notifications.list</string>
+    <string name="tool_param_notification_key">通知 key（来自 notifications.list）</string>
+    <string name="tool_param_notification_action">open、dismiss 或 reply</string>
+    <string name="tool_param_reply_text">reply 时的回复内容</string>
+    <string name="tool_notif_reply_text_required">reply 需要 replyText</string>
+    <string name="tool_notif_invalid_action">action 必须是 open|dismiss|reply</string>
+    <string name="tool_notif_action_failed">操作失败，通知可能已消失或不支持快捷回复</string>
+    <string name="tool_notif_action_success">已执行通知操作 %1$s</string>
+
+    <!-- system.notify -->
+    <string name="tool_system_notify_title">发送系统通知</string>
+    <string name="tool_system_notify_desc">在手机通知栏发布一条 ClicKey 通知提醒用户（参数：title + body）</string>
+    <string name="tool_param_notification_title">通知标题</string>
+    <string name="tool_param_notification_body">通知内容（兼容 text）</string>
+    <string name="tool_param_notification_text">通知内容（兼容旧字段）</string>
+    <string name="tool_notify_permission_required">未授予通知权限</string>
+    <string name="tool_system_notify_success">已发送系统通知</string>
+    <string name="tool_system_notify_failed">发送通知失败</string>
+
+    <!-- photos.latest -->
+    <string name="tool_photos_latest_title">最近照片</string>
+    <string name="tool_photos_latest_desc">列出相册中最近的照片元数据（不含图片二进制内容）</string>
+    <string name="tool_param_result_limit">返回数量上限</string>
+    <string name="tool_photos_latest_success">最近照片 %1$d 张</string>
+
+    <!-- personal.items -->
+    <string name="tool_personal_items_title">个人事务</string>
+    <string name="tool_personal_items_desc">读取 ClicKey 内记录的待办事项、笔记与计时器状态。type 可选 all|todo|note|timer，默认 all</string>
+    <string name="tool_param_personal_type">可选：all、todo、note、timer，默认 all</string>
+    <string name="tool_param_per_type_limit">每类返回条数上限</string>
+    <string name="tool_personal_summary_todos">待办 %1$d 条；</string>
+    <string name="tool_personal_summary_notes">笔记 %1$d 条；</string>
+    <string name="tool_personal_summary_timer_running">计时器运行中 %1$s %2$s；</string>
+    <string name="tool_personal_summary_timer_done">计时器已完成 %1$s；</string>
+    <string name="tool_personal_summary_empty">暂无个人事务</string>
+
+    <!-- ext.* 公共 -->
+    <string name="tool_ext_not_found">扩展不存在: /%1$s</string>
+    <string name="tool_ext_not_ai_exposed">扩展 /%1$s 未开启「AI 可调用」，请在 设置 › CLI 扩展 中开启</string>
+    <string name="tool_ext_write_not_allowed">扩展 /%1$s 未开启「允许 AI 修改文件」，无法写入</string>
+    <string name="tool_param_ext_alias_self">扩展别名，默认为当前 AI 自身</string>
+    <string name="tool_param_ext_alias_example">扩展别名，如 mmx-cli</string>
+    <string name="tool_param_ext_alias_self_or_workspace">扩展别名，默认为当前 AI 自身，或 workspace 共享工作区</string>
+    <string name="tool_param_ext_alias_all">扩展别名；留空表示全部可见扩展</string>
+
+    <!-- ext.list -->
+    <string name="tool_ext_list_title">列出扩展插件</string>
+    <string name="tool_ext_list_desc">列出当前 AI 可访问的扩展（自身 + 已开启 AI 调用的扩展）及其模型、写权限、后台运行与网络暴露状态</string>
+    <string name="tool_ext_list_success">共 %1$d 个可访问扩展/工作区</string>
+
+    <!-- ext.invoke -->
+    <string name="tool_ext_invoke_title">调用扩展插件</string>
+    <string name="tool_ext_invoke_desc">调用其他已开启「AI 可调用」的扩展命令或 AI 能力（类似 IDE 插件调用）；不可递归调用自身 AI 提示</string>
+    <string name="tool_param_ext_args">传给扩展的命令参数或提示词</string>
+    <string name="tool_param_ext_ai_prompt">是否以 AI 提示词模式调用（默认 false，执行扩展普通命令）</string>
+    <string name="tool_ext_self_recursion">不能递归调用当前 AI 自身；请直接回答，或用 ext.read/ext.write 维护自身文件</string>
+    <string name="tool_ext_exec_failed">扩展 /%1$s 执行失败</string>
+
+    <!-- ext.read -->
+    <string name="tool_ext_read_title">读取扩展文件</string>
+    <string name="tool_ext_read_desc">读取自身或被授权扩展目录内的文本文件（自动过滤密钥）；path 留空则列出目录结构。alias 默认自身</string>
+    <string name="tool_param_relative_path_list">目录内相对路径；留空表示列出文件清单</string>
+    <string name="tool_ext_dir_empty">目录为空或尚未创建</string>
+
+    <!-- ext.write -->
+    <string name="tool_ext_write_title">修改扩展文件</string>
+    <string name="tool_ext_write_desc">修改自身（需开启允许 AI 修改）或已授权扩展/workspace 内的文件；覆盖前自动备份，可用 ext.rollback 回滚</string>
+    <string name="tool_param_ext_file_path_example">目录内相对路径，如 clickey-ext.json 或 bin/cli.js</string>
+    <string name="tool_param_file_content">完整文件内容（UTF-8 文本，≤256KB）</string>
+    <string name="tool_ext_write_success">已写入 %1$s/%2$s（%3$d 字符）</string>
+    <string name="tool_ext_write_backup_note">，旧版本已备份，可用 ext.rollback 回滚</string>
+
+    <!-- ext.rollback -->
+    <string name="tool_ext_rollback_title">回滚扩展文件</string>
+    <string name="tool_ext_rollback_desc">将自身或已授权扩展的文件恢复到最近一次 AI 修改前的备份，用于自我修复失败后的回退</string>
+    <string name="tool_param_restore_path">要恢复的文件相对路径</string>
+    <string name="tool_ext_rollback_success">已回滚 %1$s/%2$s ✓</string>
+    <string name="tool_ext_no_backup">未找到 %1$s/%2$s 的历史备份</string>
+
+    <!-- ext.delete -->
+    <string name="tool_ext_delete_title">删除扩展</string>
+    <string name="tool_ext_delete_desc">删除未在运行且无依赖的扩展（不可恢复，需用户开启「允许 AI 创建扩展」并在弹出审批条中确认）</string>
+    <string name="tool_param_ext_alias_to_delete">要删除的扩展别名</string>
+    <string name="tool_param_delete_reason">删除原因（展示给用户审批）</string>
+    <string name="tool_ext_delete_permission_denied">未开启「允许 AI 创建扩展」权限，无法删除扩展；请在 设置 › AI 集成 › 安装与管理 CLI 扩展 顶部开启</string>
+    <string name="tool_ext_delete_reserved">不允许删除保留目录 /%1$s</string>
+    <string name="tool_ext_delete_self">不能删除当前正在运行的 AI 自身 /%1$s，请先切换 AI 来源</string>
+    <string name="tool_ext_delete_running">扩展 /%1$s 正在后台运行，请先调用 ext.stop 停止后再删除</string>
+    <string name="tool_ext_dependent_skill">技能 %1$s</string>
+    <string name="tool_ext_has_dependents">扩展 /%1$s 仍被以下对象引用，请先解除依赖后再删除：\n%2$s</string>
+    <string name="tool_ext_delete_detail">版本 %1$s · %2$d 个文件 · 目录 files/cli_extensions/%3$s</string>
+    <string name="tool_ext_delete_reason_line">\n原因: %1$s</string>
+    <string name="tool_ext_delete_rejected">用户未批准（或超时未确认）删除扩展 /%1$s，操作已取消</string>
+    <string name="tool_ext_stop_reason_before_delete">删除扩展前停止</string>
+    <string name="tool_ext_delete_success">已删除扩展 /%1$s 及其本地文件与凭证 ✓</string>
+
+    <!-- ext.configure -->
+    <string name="tool_ext_configure_title">配置扩展选项</string>
+    <string name="tool_ext_configure_desc">维护已授权扩展的非敏感配置（AI 暴露、写权限、网络暴露、后台运行、固定端口、模型名、AI 参数模板），不涉及 API 密钥</string>
+    <string name="tool_param_ai_exposed">是否允许其他 AI 调用该扩展</string>
+    <string name="tool_param_allow_ai_write">是否允许 AI 修改该扩展文件</string>
+    <string name="tool_param_network_mode">网络模式：loopback=内部回环(仅127.0.0.1) / nat=受控端口映射(仅暴露指定外部端口) / passthrough=全接口协议透传</string>
+    <string name="tool_param_nat_external_port">NAT 模式下的外部映射端口（0 表示自动分配空闲端口）</string>
+    <string name="tool_param_background_allowed">是否允许以实例方式后台运行</string>
+    <string name="tool_param_service_port">后台实例固定内部监听端口（0 表示自动分配空闲端口）</string>
+    <string name="tool_param_model_name">模型名称</string>
+    <string name="tool_param_ai_template">AI 对话参数模板</string>
+    <string name="tool_ext_workspace_no_config">workspace 无需配置</string>
+    <string name="tool_ext_configure_success">已更新 /%1$s 配置（aiExposed=%2$s, allowAiWrite=%3$s, networkMode=%4$s, natExternalPort=%5$d, backgroundAllowed=%6$s, servicePort=%7$d）</string>
+
+    <!-- ext.install -->
+    <string name="tool_ext_install_title">安装扩展</string>
+    <string name="tool_ext_install_desc">从 npm（npm:包名）或 URL 拉取安装新的 CLI 扩展到本机（需开启「允许 AI 创建扩展」权限）</string>
+    <string name="tool_param_install_source">npm:&lt;包名&gt; 或扩展包 URL</string>
+    <string name="tool_ext_install_permission_denied">未开启「允许 AI 创建扩展」权限，无法自行安装扩展；请在 设置 › AI 集成 › 安装与管理 CLI 扩展 顶部开启</string>
+
+    <!-- ext.create -->
+    <string name="tool_ext_create_title">创建空白扩展</string>
+    <string name="tool_ext_create_desc">创建空白扩展骨架（Node/Shell/JS），默认开启该扩展的 AI 可调用、AI 可改文件与允许后台运行，便于 AI 从零编写新扩展（需开启「允许 AI 创建扩展」权限）</string>
+    <string name="tool_param_new_ext_alias">新扩展别名（小写字母/数字/下划线/中划线）</string>
+    <string name="tool_param_runtime">运行时：node（默认，内置 CLI+HTTP 服务模板）/ shell / js</string>
+    <string name="tool_param_ext_display_name">扩展显示名称</string>
+    <string name="tool_param_ext_description">扩展功能描述</string>
+    <string name="tool_ext_create_permission_denied">未开启「允许 AI 创建扩展」权限，无法创建空白扩展；请在 设置 › AI 集成 › 安装与管理 CLI 扩展 顶部开启</string>
+    <string name="tool_ext_create_failed">创建失败</string>
+
+    <!-- ext.update -->
+    <string name="tool_ext_update_title">更新扩展</string>
+    <string name="tool_ext_update_desc">更新自身或已开启「AI 可调用」的扩展到最新版本</string>
+
+    <!-- ext.start -->
+    <string name="tool_ext_start_title">启动扩展后台实例</string>
+    <string name="tool_ext_start_desc">将自身或已授权扩展启动为后台常驻实例（需该扩展已开启「允许后台运行」），启动后可通过 ext.status / ext.logs / ext.request 查看与调用</string>
+    <string name="tool_param_extra_start_args">可选的额外启动参数</string>
+
+    <!-- ext.stop -->
+    <string name="tool_ext_stop_title">强制停止扩展实例</string>
+    <string name="tool_ext_stop_desc">强制停止自身或已授权扩展的后台实例，并递归终止其整个子进程树</string>
+    <string name="tool_ext_stop_reason">已被 AI 强制停止</string>
+
+    <!-- ext.status -->
+    <string name="tool_ext_status_title">查询扩展实例状态</string>
+    <string name="tool_ext_status_desc">查询自身或已授权扩展的后台实例运行状态、PID、监听端口、本机/局域网访问地址；alias 留空则列出全部可见实例</string>
+    <string name="tool_ext_status_empty">暂无可见扩展实例</string>
+    <string name="tool_ext_status_success">共 %1$d 个扩展实例状态</string>
+
+    <!-- ext.logs -->
+    <string name="tool_ext_logs_title">读取扩展运行日志</string>
+    <string name="tool_ext_logs_desc">读取自身或已授权扩展后台实例的最近运行日志（已过滤密钥），用于诊断服务启动或运行故障</string>
+    <string name="tool_param_log_lines">返回最近多少行日志（默认 60，最多 200）</string>
+
+    <!-- ext.request -->
+    <string name="tool_ext_request_title">调用扩展实例 HTTP 接口</string>
+    <string name="tool_ext_request_desc">向正在运行的自身或已授权扩展实例的本机回环地址 (127.0.0.1:&lt;port&gt;) 发起 HTTP 请求，调用其服务能力</string>
+    <string name="tool_param_http_method">HTTP 方法：GET / POST / PUT / DELETE 等（默认 GET）</string>
+    <string name="tool_param_api_path">接口路径，如 / 或 /api/status（默认 /）</string>
+    <string name="tool_param_request_body">请求体（POST/PUT 时使用，默认 JSON）</string>
+    <string name="tool_param_content_type">请求体 Content-Type，默认 application/json</string>
+
+    <!-- skills.list -->
+    <string name="tool_skills_list_title">列出技能</string>
+    <string name="tool_skills_list_desc">列出已安装的技能（名称与适用场景描述）</string>
+    <string name="tool_param_include_disabled">是否包含已停用的技能</string>
+    <string name="tool_skills_list_success">共 %1$d 个技能</string>
+
+    <!-- skills.read -->
+    <string name="tool_skills_read_title">加载技能</string>
+    <string name="tool_skills_read_desc">当用户任务匹配某技能描述时，加载该技能的完整 SKILL.md 指令或附属资源文件</string>
+    <string name="tool_param_skill_name">技能名称</string>
+    <string name="tool_param_skill_resource">可选：技能目录内的附属资源文件相对路径</string>
+    <string name="tool_skill_not_found">技能不存在: %1$s</string>
+    <string name="tool_skill_disabled">技能 %1$s 已停用</string>
+    <string name="tool_skills_read_footer">\n\n附属资源: %1$s</string>
+
+    <!-- skills.save -->
+    <string name="tool_skills_save_title">保存技能</string>
+    <string name="tool_skills_save_desc">新建或更新一个技能（写入 SKILL.md 并启用），用于将可复用的工作流程沉淀为技能</string>
+    <string name="tool_param_skill_id">技能标识（小写字母/数字/连字符）</string>
+    <string name="tool_param_skill_scene">技能适用场景与触发条件简述</string>
+    <string name="tool_param_skill_content">SKILL.md 正文指令（Markdown）</string>
+    <string name="tool_param_skill_enabled">是否启用</string>
+    <string name="tool_skills_save_success_enabled">已保存并启用技能 %1$s ✓</string>
+    <string name="tool_skills_save_success_disabled">已保存并停用技能 %1$s ✓</string>
+
+    <!-- device.info -->
+    <string name="tool_device_info_desc">获取当前时间、时区、设备型号、Android 版本与电量状态</string>
+    <string name="tool_device_info_success">当前设备时间 %1$s</string>
+
+    <!-- device.apps -->
+    <string name="tool_device_apps_title">搜索已安装应用</string>
+    <string name="tool_device_apps_desc">搜索手机应用并返回候选列表（支持中文、拼音、首字母、包名及浏览器/音乐等常见类别）。用户要求打开应用时，必须先调用本工具查询候选，由你判断目标后再调用 device.openApp(packageName=...) 打开</string>
+    <string name="tool_param_app_query">应用名称、拼音/首字母或包名关键词，如 微信、wx、weixin；留空返回最近/全部应用</string>
+    <string name="tool_device_apps_recent">返回 %1$d 个应用（按最近使用排序）。如需打开，请根据用户意图选择 packageName 调用 device.openApp(packageName=...)。</string>
+    <string name="tool_device_apps_not_found">未找到匹配「%1$s」的应用。请尝试更短的关键词或拼音首字母重新调用 device.apps，或留空 query 查看应用列表；确认 packageName 后再调用 device.openApp。</string>
+    <string name="tool_device_apps_matches">找到 %1$d 个匹配「%2$s」的候选应用。请判断最符合用户意图的目标，再调用 device.openApp(packageName=...) 打开。</string>
+
+    <!-- device.openApp -->
+    <string name="tool_device_open_app_title">打开应用</string>
+    <string name="tool_device_open_app_desc">打开指定手机应用。必须先调用 device.apps 搜索候选，确认目标后传 packageName 调用本工具；若只传 query 且匹配到多个候选，将返回 NEED_DISAMBIGUATION 及候选列表而不打开，需你再按 packageName 调用。可选 url 参数：传入网址时通过 ACTION_VIEW 让目标应用打开该链接（如 Chrome 打开指定网页），不传则只启动应用主界面</string>
+    <string name="tool_param_package_name">从 device.apps 候选结果中选定的应用包名，如 com.tencent.mm</string>
+    <string name="tool_param_app_query_keyword">应用名称关键词；仅在能唯一确定目标时使用，多候选时不会自动打开</string>
+    <string name="tool_param_open_url">可选网址，如 https://example.com；传入后通过 ACTION_VIEW 让目标应用打开该链接，不传则只启动应用</string>
+    <string name="tool_open_app_need_disambiguation">「%1$s」匹配到多个候选应用，尚未打开：%2$s。请判断用户指的是哪一个，再次调用 device.openApp(packageName=对应包名) 打开。</string>
+    <string name="tool_open_app_missing_args">请提供 packageName 或 query；建议先调用 device.apps 搜索候选应用</string>
+    <string name="tool_open_app_package_not_found">未找到包名为 %1$s 的可启动应用，请调用 device.apps 核对包名</string>
+    <string name="tool_open_app_not_found">未找到匹配「%1$s」的可启动应用，未执行打开。请调用 device.apps 更换关键词或留空 query 查看应用列表后再试</string>
+    <string name="tool_open_app_action_with_url">并打开链接</string>
+    <string name="tool_open_app_success">已打开应用「%1$s」(%2$s)%3$s</string>
+    <string name="tool_open_app_failed">无法启动应用「%1$s」(%2$s)</string>
+
+    <!-- calendar.events -->
+    <string name="tool_calendar_events_title">查询日程</string>
+    <string name="tool_calendar_events_desc">查询今天起未来 N 天内的日历日程</string>
+    <string name="tool_param_days">查询未来天数（含今天）</string>
+    <string name="tool_calendar_events_success">未来 %2$d 天共有 %1$d 条日程</string>
+
+    <!-- calendar.add -->
+    <string name="tool_calendar_add_title">添加日程</string>
+    <string name="tool_calendar_add_desc">在系统日历中创建一条新日程（写操作）。start 必填，end 和 durationMinutes 二选一。</string>
+    <string name="tool_param_event_title">日程标题</string>
+    <string name="tool_param_start_time">开始时间，格式 yyyy-MM-dd HH:mm:ss / yyyy-MM-dd HH:mm / HH:mm / 毫秒时间戳</string>
+    <string name="tool_param_end_time">结束时间，格式同 start（与 durationMinutes 二选一，优先用 end）</string>
+    <string name="tool_param_duration_minutes">持续分钟数，默认 60</string>
+    <string name="tool_calendar_missing_title">缺少日程标题 title</string>
+    <string name="tool_calendar_missing_start">缺少开始时间 start</string>
+    <string name="tool_calendar_parse_time_failed">无法解析时间: %1$s</string>
+    <string name="tool_calendar_parse_end_failed">无法解析结束时间: %1$s</string>
+    <string name="tool_calendar_add_failed">创建日程失败，请检查日历写权限或是否存在可用日历账户</string>
+    <string name="tool_calendar_add_success">已创建日程「%1$s」，ID=%2$d，%3$s → %4$s</string>
+
+    <!-- calendar.delete -->
+    <string name="tool_calendar_delete_title">删除日程</string>
+    <string name="tool_calendar_delete_desc">根据日程 ID 删除一条系统日历日程（写操作）</string>
+    <string name="tool_param_event_id_delete">要删除的日程 ID（来自 calendar.events 返回的 id）</string>
+    <string name="tool_calendar_missing_event_id">缺少日程 ID eventId</string>
+    <string name="tool_calendar_delete_success">已删除日程 ID=%1$d</string>
+    <string name="tool_calendar_delete_failed">删除日程失败，ID 可能不存在或无写权限</string>
+
+    <!-- calendar.update -->
+    <string name="tool_calendar_update_title">更新日程</string>
+    <string name="tool_calendar_update_desc">修改已存在的日程（写操作）。至少提供一个要改的字段：title/start/end。</string>
+    <string name="tool_param_event_id_update">要修改的日程 ID（来自 calendar.events 返回的 id）</string>
+    <string name="tool_param_new_title">新标题</string>
+    <string name="tool_param_new_start">新开始时间，格式 yyyy-MM-dd HH:mm:ss / HH:mm / 毫秒时间戳</string>
+    <string name="tool_param_new_end">新结束时间，格式同 start</string>
+    <string name="tool_calendar_parse_start_failed">无法解析开始时间: %1$s</string>
+    <string name="tool_calendar_update_no_fields">至少提供一个要改的字段：title/start/end</string>
+    <string name="tool_calendar_update_success">已更新日程 ID=%1$d</string>
+    <string name="tool_calendar_update_failed">更新日程失败，ID 可能不存在或无写权限</string>
+
+    <!-- callLog.search -->
+    <string name="tool_call_log_title">查询通话记录</string>
+    <string name="tool_call_log_desc">读取最近的通话记录</string>
+    <string name="tool_call_log_success">返回 %1$d 条通话记录</string>
+
+    <!-- contacts.search -->
+    <string name="tool_contacts_search_title">搜索联系人</string>
+    <string name="tool_contacts_search_desc">按姓名或电话号码搜索通讯录联系人</string>
+    <string name="tool_param_contact_query">姓名或号码关键词</string>
+    <string name="tool_contacts_missing_query">缺少搜索关键词 query</string>
+    <string name="tool_contacts_search_success">找到 %1$d 个联系人</string>
+
+    <!-- notifications.list -->
+    <string name="tool_notifications_list_title">当前通知</string>
+    <string name="tool_notifications_list_desc">读取手机通知栏当前活跃的通知摘要</string>
+    <string name="tool_notifications_list_success">当前共有 %1$d 条活跃通知，返回 %2$d 条</string>
+
+    <!-- weather.query -->
+    <string name="tool_weather_query_title">查询天气</string>
+    <string name="tool_weather_query_desc">查询当前已设置城市的实时天气，或指定城市查询</string>
+    <string name="tool_param_city">可选：要查询的城市名，留空使用当前城市</string>
+    <string name="tool_weather_failed">天气查询失败</string>
+    <string name="tool_weather_no_city">尚未设置天气城市，请提供 city 参数</string>
+    <string name="tool_weather_success">%1$s当前%2$s</string>
+</resources>

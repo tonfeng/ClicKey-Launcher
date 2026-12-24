@@ -5,6 +5,7 @@ import android.content.Intent
 import android.database.Cursor
 import android.net.Uri
 import android.provider.DocumentsContract
+import com.clickey.launcher.R
 
 data class SafRoot(val uri: Uri, val name: String)
 
@@ -86,7 +87,11 @@ object SafFileAccess {
         } catch (_: SecurityException) {
             context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        val root = SafRoot(uri, queryRootName(context, uri) ?: uri.lastPathSegment.orEmpty().ifBlank { "已授权目录" })
+        val root = SafRoot(
+            uri,
+            queryRootName(context, uri)
+                ?: uri.lastPathSegment.orEmpty().ifBlank { context.getString(R.string.data_saf_default_root_name) }
+        )
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val next = prefs.getStringSet(KEY_ROOTS, emptySet()).orEmpty().toMutableSet().apply { add(uri.toString()) }
         prefs.edit().putStringSet(KEY_ROOTS, next).apply()
@@ -106,7 +111,7 @@ object SafFileAccess {
 
     fun list(context: Context, rawPath: String?, limit: Int): List<SafFileEntry> {
         val available = requireRoots(context)
-        val path = requireValidPath(rawPath)
+        val path = requireValidPath(context, rawPath)
         if (path.isEmpty() && available.size > 1) {
             return available.take(limit).map {
                 SafFileEntry(it.name, it.name, true, 0L, 0L, DocumentsContract.Document.MIME_TYPE_DIR)
@@ -114,7 +119,9 @@ object SafFileAccess {
         }
         val (root, rel) = selectRoot(available, path)
         val folder = resolveNode(context, root, rel)
-        if (!folder.isDirectory) throw SafException("NOT_A_DIRECTORY", "不是文件夹: $rel")
+        if (!folder.isDirectory) {
+            throw SafException("NOT_A_DIRECTORY", context.getString(R.string.data_saf_err_not_a_directory, rel))
+        }
         val prefix = rel
         return queryChildren(context, root, folder.documentId).take(limit).map { child ->
             child.toEntry(if (prefix.isEmpty()) child.name else "$prefix/${child.name}")
@@ -123,13 +130,18 @@ object SafFileAccess {
 
     fun readText(context: Context, rawPath: String?, maxChars: Int): SafTextContent {
         val available = requireRoots(context)
-        val path = requireValidPath(rawPath)
-        if (path.isEmpty()) throw SafException("INVALID_PATH", "请提供要读取的文件路径")
+        val path = requireValidPath(context, rawPath)
+        if (path.isEmpty()) throw SafException("INVALID_PATH", context.getString(R.string.data_saf_err_read_path_required))
         val (root, rel) = selectRoot(available, path)
         val node = resolveNode(context, root, rel)
-        if (node.isDirectory) throw SafException("IS_DIRECTORY", "该路径是文件夹，请使用 files.list: $rel")
+        if (node.isDirectory) {
+            throw SafException("IS_DIRECTORY", context.getString(R.string.data_saf_err_is_directory_read, rel))
+        }
         if (node.sizeBytes > MAX_READ_BYTES) {
-            throw SafException("FILE_TOO_LARGE", "文件超过 ${MAX_READ_BYTES / 1024} KB，暂不支持读取")
+            throw SafException(
+                "FILE_TOO_LARGE",
+                context.getString(R.string.data_saf_err_file_too_large_read, MAX_READ_BYTES / 1024)
+            )
         }
         val uri = DocumentsContract.buildDocumentUriUsingTree(root.uri, node.documentId)
         val bytes = try {
@@ -142,14 +154,17 @@ object SafFileAccess {
                     total += n
                 }
                 buf.copyOf(total)
-            } ?: throw SafException("READ_FAILED", "无法打开文件: $rel")
+            } ?: throw SafException("READ_FAILED", context.getString(R.string.data_saf_err_open_failed, rel))
         } catch (e: SafException) {
             throw e
         } catch (e: Exception) {
-            throw SafException("READ_FAILED", "读取文件失败: ${e.message ?: rel}")
+            throw SafException(
+                "READ_FAILED",
+                context.getString(R.string.data_saf_err_read_failed, e.message ?: rel)
+            )
         }
         if (bytes.take(minOf(bytes.size, 8192)).contains(0)) {
-            throw SafException("BINARY_FILE", "该文件看起来是二进制文件，仅支持读取文本文件")
+            throw SafException("BINARY_FILE", context.getString(R.string.data_saf_err_binary))
         }
         val decoded = String(bytes, Charsets.UTF_8)
         val truncated = decoded.length > maxChars
@@ -158,15 +173,15 @@ object SafFileAccess {
 
     fun extractDocument(context: Context, rawPath: String?, maxChars: Int): SafTextContent {
         val available = requireRoots(context)
-        val path = requireValidPath(rawPath)
-        if (path.isEmpty()) throw SafException("INVALID_PATH", "请提供要读取的文件路径")
+        val path = requireValidPath(context, rawPath)
+        if (path.isEmpty()) throw SafException("INVALID_PATH", context.getString(R.string.data_saf_err_read_path_required))
         val ext = path.substringAfterLast('.', "").lowercase()
         if (ext !in setOf("pdf", "docx", "xlsx", "pptx")) {
-            throw SafException("UNSUPPORTED_FORMAT", "暂不支持提取该格式: $ext")
+            throw SafException("UNSUPPORTED_FORMAT", context.getString(R.string.data_saf_err_unsupported_extract, ext))
         }
         val (root, rel) = selectRoot(available, path)
         val node = resolveNode(context, root, rel)
-        if (node.isDirectory) throw SafException("IS_DIRECTORY", "该路径是文件夹: $rel")
+        if (node.isDirectory) throw SafException("IS_DIRECTORY", context.getString(R.string.data_saf_err_is_directory, rel))
         val uri = DocumentsContract.buildDocumentUriUsingTree(root.uri, node.documentId)
         val temp = java.io.File.createTempFile("doc_extract_", ".$ext", context.cacheDir)
         try {
@@ -178,25 +193,37 @@ object SafFileAccess {
                         val n = input.read(buf)
                         if (n < 0) break
                         total += n
-                        if (total > PdfDocumentReaderMaxBytes) throw SafException("FILE_TOO_LARGE", "文档超过 16 MB，无法提取")
+                        if (total > PdfDocumentReaderMaxBytes) {
+                            throw SafException("FILE_TOO_LARGE", context.getString(R.string.data_saf_err_doc_too_large))
+                        }
                         output.write(buf, 0, n)
                     }
                 }
-            } ?: throw SafException("READ_FAILED", "无法打开文件: $rel")
+            } ?: throw SafException("READ_FAILED", context.getString(R.string.data_saf_err_open_failed, rel))
             val text = if (ext == "pdf") {
                 val res = PdfDocumentReader.extract(context, temp, maxChars, maxRenderPages = 0)
-                if (res.text.isBlank()) throw SafException("NO_TEXT_LAYER", "该 PDF 无内嵌文本层（可能为扫描件），请通过系统分享交给 AI 视觉解析")
+                if (res.text.isBlank()) {
+                    throw SafException("NO_TEXT_LAYER", context.getString(R.string.data_saf_err_pdf_no_text))
+                }
                 res.text to res.truncated
             } else {
                 val res = OfficeDocumentReader.extract(temp, maxChars)
-                if (res.text.isBlank()) throw SafException("NO_TEXT_LAYER", res.error ?: "未提取到文字内容")
+                if (res.text.isBlank()) {
+                    throw SafException(
+                        "NO_TEXT_LAYER",
+                        res.error ?: context.getString(R.string.data_saf_err_no_text_extracted)
+                    )
+                }
                 res.text to res.truncated
             }
             return SafTextContent(node.toEntry(rel), text.first, text.second)
         } catch (e: SafException) {
             throw e
         } catch (e: Exception) {
-            throw SafException("READ_FAILED", "文档解析失败: ${e.message ?: rel}")
+            throw SafException(
+                "READ_FAILED",
+                context.getString(R.string.data_saf_err_parse_failed, e.message ?: rel)
+            )
         } finally {
             temp.delete()
         }
@@ -206,46 +233,61 @@ object SafFileAccess {
 
     fun writeText(context: Context, rawPath: String?, content: String, overwrite: Boolean): SafWriteResult {
         val available = requireRoots(context)
-        val path = requireValidPath(rawPath)
-        if (path.isEmpty()) throw SafException("INVALID_PATH", "请提供要写入的文件路径")
+        val path = requireValidPath(context, rawPath)
+        if (path.isEmpty()) throw SafException("INVALID_PATH", context.getString(R.string.data_saf_err_write_path_required))
         val bytes = content.toByteArray(Charsets.UTF_8)
         if (bytes.size > MAX_WRITE_BYTES) {
-            throw SafException("CONTENT_TOO_LARGE", "写入内容超过 ${MAX_WRITE_BYTES / 1024} KB 上限")
+            throw SafException(
+                "CONTENT_TOO_LARGE",
+                context.getString(R.string.data_saf_err_content_too_large, MAX_WRITE_BYTES / 1024)
+            )
         }
         val (root, rel) = selectRoot(available, path)
         val slash = rel.lastIndexOf('/')
         val parentRel = if (slash >= 0) rel.substring(0, slash) else ""
         val fileName = if (slash >= 0) rel.substring(slash + 1) else rel
-        if (!isValidFileName(fileName)) throw SafException("INVALID_PATH", "非法文件名: $fileName")
+        if (!isValidFileName(fileName)) {
+            throw SafException("INVALID_PATH", context.getString(R.string.data_saf_err_invalid_file_name, fileName))
+        }
 
         val parent = resolveNode(context, root, parentRel)
-        if (!parent.isDirectory) throw SafException("NOT_A_DIRECTORY", "上级路径不是文件夹: $parentRel")
+        if (!parent.isDirectory) {
+            throw SafException("NOT_A_DIRECTORY", context.getString(R.string.data_saf_err_parent_not_directory, parentRel))
+        }
         val existing = findChild(context, root, parent.documentId, fileName)
         if (existing != null && !overwrite) {
-            throw SafException("FILE_EXISTS", "文件已存在: $rel（如需覆盖请传 overwrite=true）")
+            throw SafException("FILE_EXISTS", context.getString(R.string.data_saf_err_file_exists, rel))
         }
         val targetUri = if (existing != null) {
-            if (existing.isDirectory) throw SafException("IS_DIRECTORY", "同名文件夹已存在: $rel")
+            if (existing.isDirectory) {
+                throw SafException("IS_DIRECTORY", context.getString(R.string.data_saf_err_folder_exists, rel))
+            }
             DocumentsContract.buildDocumentUriUsingTree(root.uri, existing.documentId)
         } else {
             val parentUri = DocumentsContract.buildDocumentUriUsingTree(root.uri, parent.documentId)
             try {
                 DocumentsContract.createDocument(context.contentResolver, parentUri, "text/plain", fileName)
-                    ?: throw SafException("WRITE_FAILED", "无法创建文件: $rel")
+                    ?: throw SafException("WRITE_FAILED", context.getString(R.string.data_saf_err_create_failed, rel))
             } catch (e: SafException) {
                 throw e
             } catch (e: Exception) {
-                throw SafException("WRITE_FAILED", "创建文件失败: ${e.message ?: rel}")
+                throw SafException(
+                    "WRITE_FAILED",
+                    context.getString(R.string.data_saf_err_create_error, e.message ?: rel)
+                )
             }
         }
         try {
             context.contentResolver.openOutputStream(targetUri, "wt")?.bufferedWriter(Charsets.UTF_8)?.use {
                 it.write(content)
-            } ?: throw SafException("WRITE_FAILED", "无法写入文件: $rel")
+            } ?: throw SafException("WRITE_FAILED", context.getString(R.string.data_saf_err_write_open_failed, rel))
         } catch (e: SafException) {
             throw e
         } catch (e: Exception) {
-            throw SafException("WRITE_FAILED", "写入文件失败: ${e.message ?: rel}")
+            throw SafException(
+                "WRITE_FAILED",
+                context.getString(R.string.data_saf_err_write_failed, e.message ?: rel)
+            )
         }
         val written = findChild(context, root, parent.documentId, fileName)
             ?.toEntry(rel)
@@ -266,11 +308,12 @@ object SafFileAccess {
 
     private fun requireRoots(context: Context): List<SafRoot> =
         roots(context).ifEmpty {
-            throw SafException("NO_FOLDER_GRANTED", "尚未授权文件夹，请在 设置 › 能力权限 › 文件访问 中选择文件夹")
+            throw SafException("NO_FOLDER_GRANTED", context.getString(R.string.data_saf_err_no_root))
         }
 
-    private fun requireValidPath(raw: String?): String =
-        normalizeRelativePath(raw) ?: throw SafException("INVALID_PATH", "非法路径（仅支持授权目录内的相对路径，不允许 .. 或绝对路径）")
+    private fun requireValidPath(context: Context, raw: String?): String =
+        normalizeRelativePath(raw)
+            ?: throw SafException("INVALID_PATH", context.getString(R.string.data_saf_err_invalid_path))
 
     private fun selectRoot(roots: List<SafRoot>, path: String): Pair<SafRoot, String> {
         if (roots.size == 1) return roots.first() to path
@@ -289,9 +332,14 @@ object SafFileAccess {
             ?: Node(rootDocId, root.name, true, 0L, 0L, DocumentsContract.Document.MIME_TYPE_DIR)
         var walked = ""
         for (segment in relPath.split('/')) {
-            if (!current.isDirectory) throw SafException("NOT_A_DIRECTORY", "路径中的 $walked 不是文件夹")
+            if (!current.isDirectory) {
+                throw SafException(
+                    "NOT_A_DIRECTORY",
+                    context.getString(R.string.data_saf_err_path_segment_not_directory, walked)
+                )
+            }
             val child = findChild(context, root, current.documentId, segment)
-                ?: throw SafException("NOT_FOUND", "文件或文件夹不存在: $relPath")
+                ?: throw SafException("NOT_FOUND", context.getString(R.string.data_saf_err_not_found, relPath))
             walked = if (walked.isEmpty()) segment else "$walked/$segment"
             current = child
         }

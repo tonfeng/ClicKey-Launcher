@@ -1,6 +1,7 @@
 package com.clickey.launcher.tool
 
 import android.content.Context
+import com.clickey.launcher.R
 import com.clickey.launcher.cli.CliExtensionAuth
 import com.clickey.launcher.cli.CliExtensionPackageManager
 import com.clickey.launcher.cli.CliExtensionRuntime
@@ -39,21 +40,21 @@ object ExtensionDeviceTools {
         deletionApprover: ExtensionDeletionApprover
     ): List<DeviceTool> = listOf(
         extList(context, db, settingsRepo, packageManager, instanceManager),
-        extInvoke(db, settingsRepo, packageManager),
+        extInvoke(context, db, settingsRepo, packageManager),
         extRead(context, db, settingsRepo),
         extWrite(context, db, settingsRepo),
         extRollback(context, db, settingsRepo),
-        extConfigure(db, settingsRepo),
-        extInstall(db, settingsRepo, packageManager),
-        extCreate(db, settingsRepo, packageManager),
+        extConfigure(context, db, settingsRepo),
+        extInstall(context, db, settingsRepo, packageManager),
+        extCreate(context, db, settingsRepo, packageManager),
         extDelete(context, db, settingsRepo, packageManager, instanceManager, deletionApprover),
-        extUpdate(db, settingsRepo, packageManager),
-        extStart(db, settingsRepo, instanceManager),
-        extStop(db, settingsRepo, instanceManager),
-        extStatus(db, settingsRepo, instanceManager),
-        extLogs(db, settingsRepo, instanceManager),
-        extRequest(db, settingsRepo, instanceManager),
-        skillsList(db),
+        extUpdate(context, db, settingsRepo, packageManager),
+        extStart(context, db, settingsRepo, instanceManager),
+        extStop(context, db, settingsRepo, instanceManager),
+        extStatus(context, db, settingsRepo, instanceManager),
+        extLogs(context, db, settingsRepo, instanceManager),
+        extRequest(context, db, settingsRepo, instanceManager),
+        skillsList(context, db),
         skillsRead(context, db),
         skillsSave(context, db)
     )
@@ -61,15 +62,22 @@ object ExtensionDeviceTools {
     private fun isSelf(cfg: LauncherSettings, alias: String): Boolean =
         cfg.aiRuntimeMode == AiRuntimeMode.CLI && cfg.activeCliAlias.equals(alias, ignoreCase = true)
 
-    private suspend fun requireExt(db: AppDatabase, cfg: LauncherSettings, alias: String, write: Boolean): ExtensionEntity {
+    private suspend fun requireExt(
+        context: Context,
+        db: AppDatabase,
+        cfg: LauncherSettings,
+        alias: String,
+        write: Boolean
+    ): ExtensionEntity {
         val safe = ExtensionSandbox.sanitizeAlias(alias)
         if (safe == ExtensionSandbox.WORKSPACE_ALIAS) return ExtensionEntity(safe, "workspace", "")
-        val ext = db.extensionDao().get(safe) ?: throw IllegalArgumentException("扩展不存在: /$safe")
+        val ext = db.extensionDao().get(safe)
+            ?: throw IllegalArgumentException(context.getString(R.string.tool_ext_not_found, safe))
         if (!isSelf(cfg, safe) && !ext.aiExposed) {
-            throw SecurityException("扩展 /$safe 未开启「AI 可调用」，请在 设置 › CLI 扩展 中开启")
+            throw SecurityException(context.getString(R.string.tool_ext_not_ai_exposed, safe))
         }
         if (write && !ext.allowAiWrite) {
-            throw SecurityException("扩展 /$safe 未开启「允许 AI 修改文件」，无法写入")
+            throw SecurityException(context.getString(R.string.tool_ext_write_not_allowed, safe))
         }
         return ext
     }
@@ -86,8 +94,8 @@ object ExtensionDeviceTools {
     ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.list",
-            title = "列出扩展插件",
-            description = "列出当前 AI 可访问的扩展（自身 + 已开启 AI 调用的扩展）及其模型、写权限、后台运行与网络暴露状态",
+            title = context.getString(R.string.tool_ext_list_title),
+            description = context.getString(R.string.tool_ext_list_desc),
             capability = AiCapability.PLUGINS,
             inputSchema = emptyObjectSchema()
         )
@@ -123,38 +131,52 @@ object ExtensionDeviceTools {
                 put("directory", ExtensionSandbox.workspaceDir(context).path)
             })
         }
-        DeviceToolResult.success("共 ${arr.size} 个可访问扩展/工作区", arr)
+        DeviceToolResult.success(context.getString(R.string.tool_ext_list_success, arr.size), arr)
     }
 
-    private fun extInvoke(db: AppDatabase, settingsRepo: SettingsRepository, pm: CliExtensionPackageManager) = DeviceTool(
+    private fun extInvoke(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        pm: CliExtensionPackageManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.invoke",
-            title = "调用扩展插件",
-            description = "调用其他已开启「AI 可调用」的扩展命令或 AI 能力（类似 IDE 插件调用）；不可递归调用自身 AI 提示",
+            title = context.getString(R.string.tool_ext_invoke_title),
+            description = context.getString(R.string.tool_ext_invoke_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，如 mmx-cli"),
-                    "args" to stringParam("传给扩展的命令参数或提示词"),
-                    "aiPrompt" to booleanParam("是否以 AI 提示词模式调用（默认 false，执行扩展普通命令）", false)
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_example)),
+                    "args" to stringParam(context.getString(R.string.tool_param_ext_args)),
+                    "aiPrompt" to booleanParam(
+                        context.getString(R.string.tool_param_ext_ai_prompt),
+                        false
+                    )
                 ),
                 required = listOf("alias", "args")
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(args.optString("alias") ?: "")
-        val ext = requireExt(db, ctx.settings, alias, write = false)
+        val ext = requireExt(context, db, ctx.settings, alias, write = false)
         val extArgs = args.optString("args") ?: ""
         val asAi = args.optBoolean("aiPrompt", false)
         if (asAi && isSelf(ctx.settings, alias)) {
-            return@DeviceTool DeviceToolResult.error("SELF_RECURSION", "不能递归调用当前 AI 自身；请直接回答，或用 ext.read/ext.write 维护自身文件")
+            return@DeviceTool DeviceToolResult.error(
+                "SELF_RECURSION",
+                context.getString(R.string.tool_ext_self_recursion)
+            )
         }
         val auth = ctx.settings.cliAuths[alias] ?: CliExtensionAuth()
         if (pm.readManifest(alias) != null) {
             val caps = exposedCapabilitiesForExtension(ctx.settings.capabilityLevels, ctx.settings.localMode, true).map { it.name }
             val res = pm.execute(ext, extArgs, auth, isAiPrompt = asAi, allowedCapabilities = caps)
-                ?: return@DeviceTool DeviceToolResult.error("EXEC_FAILED", "扩展 /$alias 执行失败")
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "EXEC_FAILED",
+                    context.getString(R.string.tool_ext_exec_failed, alias)
+                )
             if (res.result?.exitCode != 0) return@DeviceTool DeviceToolResult.error("EXEC_FAILED", res.text)
             DeviceToolResult.success(res.text)
         } else {
@@ -166,23 +188,25 @@ object ExtensionDeviceTools {
     private fun extRead(context: Context, db: AppDatabase, settingsRepo: SettingsRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.read",
-            title = "读取扩展文件",
-            description = "读取自身或被授权扩展目录内的文本文件（自动过滤密钥）；path 留空则列出目录结构。alias 默认自身",
+            title = context.getString(R.string.tool_ext_read_title),
+            description = context.getString(R.string.tool_ext_read_desc),
             capability = AiCapability.PLUGINS,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身，或 workspace 共享工作区"),
-                    "path" to stringParam("目录内相对路径；留空表示列出文件清单")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self_or_workspace)),
+                    "path" to stringParam(context.getString(R.string.tool_param_relative_path_list))
                 )
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = false)
+        requireExt(context, db, ctx.settings, alias, write = false)
         val path = args.optString("path").orEmpty()
         if (path.isBlank()) {
             val files = ExtensionSandbox.listFiles(context, alias)
-            DeviceToolResult.success(if (files.isEmpty()) "目录为空或尚未创建" else files.joinToString("\n"))
+            DeviceToolResult.success(
+                if (files.isEmpty()) context.getString(R.string.tool_ext_dir_empty) else files.joinToString("\n")
+            )
         } else {
             DeviceToolResult.success(ExtensionSandbox.readText(context, alias, path))
         }
@@ -191,52 +215,60 @@ object ExtensionDeviceTools {
     private fun extWrite(context: Context, db: AppDatabase, settingsRepo: SettingsRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.write",
-            title = "修改扩展文件",
-            description = "修改自身（需开启允许 AI 修改）或已授权扩展/workspace 内的文件；覆盖前自动备份，可用 ext.rollback 回滚",
+            title = context.getString(R.string.tool_ext_write_title),
+            description = context.getString(R.string.tool_ext_write_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身"),
-                    "path" to stringParam("目录内相对路径，如 clickey-ext.json 或 bin/cli.js"),
-                    "content" to stringParam("完整文件内容（UTF-8 文本，≤256KB）")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)),
+                    "path" to stringParam(context.getString(R.string.tool_param_ext_file_path_example)),
+                    "content" to stringParam(context.getString(R.string.tool_param_file_content))
                 ),
                 required = listOf("path", "content")
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = true)
-        val path = args.optString("path") ?: return@DeviceTool DeviceToolResult.error("INVALID_PATH", "缺少 path")
+        requireExt(context, db, ctx.settings, alias, write = true)
+        val path = args.optString("path")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_PATH", context.getString(R.string.tool_error_missing_arg, "path"))
         val content = (args["content"] as? kotlinx.serialization.json.JsonPrimitive)?.content
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 content")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "content"))
         val existed = ExtensionSandbox.resolveInside(ExtensionSandbox.baseDir(context, alias), path).exists()
         ExtensionSandbox.writeText(context, alias, path, content)
-        DeviceToolResult.success("已写入 $alias/$path（${content.length} 字符）" + if (existed) "，旧版本已备份，可用 ext.rollback 回滚" else "")
+        DeviceToolResult.success(
+            context.getString(R.string.tool_ext_write_success, alias, path, content.length) +
+                if (existed) context.getString(R.string.tool_ext_write_backup_note) else ""
+        )
     }
 
     private fun extRollback(context: Context, db: AppDatabase, settingsRepo: SettingsRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.rollback",
-            title = "回滚扩展文件",
-            description = "将自身或已授权扩展的文件恢复到最近一次 AI 修改前的备份，用于自我修复失败后的回退",
+            title = context.getString(R.string.tool_ext_rollback_title),
+            description = context.getString(R.string.tool_ext_rollback_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身"),
-                    "path" to stringParam("要恢复的文件相对路径")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)),
+                    "path" to stringParam(context.getString(R.string.tool_param_restore_path))
                 ),
                 required = listOf("path")
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = true)
-        val path = args.optString("path") ?: return@DeviceTool DeviceToolResult.error("INVALID_PATH", "缺少 path")
+        requireExt(context, db, ctx.settings, alias, write = true)
+        val path = args.optString("path")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_PATH", context.getString(R.string.tool_error_missing_arg, "path"))
         val ok = ExtensionSandbox.rollback(context, alias, path)
-        if (ok) DeviceToolResult.success("已回滚 $alias/$path ✓")
-        else DeviceToolResult.error("NO_BACKUP", "未找到 $alias/$path 的历史备份")
+        if (ok) {
+            DeviceToolResult.success(context.getString(R.string.tool_ext_rollback_success, alias, path))
+        } else {
+            DeviceToolResult.error("NO_BACKUP", context.getString(R.string.tool_ext_no_backup, alias, path))
+        }
     }
 
     private fun extDelete(
@@ -249,14 +281,14 @@ object ExtensionDeviceTools {
     ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.delete",
-            title = "删除扩展",
-            description = "删除未在运行且无依赖的扩展（不可恢复，需用户开启「允许 AI 创建扩展」并在弹出审批条中确认）",
+            title = context.getString(R.string.tool_ext_delete_title),
+            description = context.getString(R.string.tool_ext_delete_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("要删除的扩展别名"),
-                    "reason" to stringParam("删除原因（展示给用户审批）")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_to_delete)),
+                    "reason" to stringParam(context.getString(R.string.tool_param_delete_reason))
                 ),
                 required = listOf("alias")
             )
@@ -265,20 +297,29 @@ object ExtensionDeviceTools {
         if (!com.clickey.launcher.data.canAiCreateExtensions(ctx.settings)) {
             return@DeviceTool DeviceToolResult.error(
                 "PERMISSION_DENIED",
-                "未开启「允许 AI 创建扩展」权限，无法删除扩展；请在 设置 › AI 集成 › 安装与管理 CLI 扩展 顶部开启"
+                context.getString(R.string.tool_ext_delete_permission_denied)
             )
         }
         val alias = ExtensionSandbox.sanitizeAlias(args.optString("alias") ?: "")
         if (alias == ExtensionSandbox.WORKSPACE_ALIAS || alias == "self") {
-            return@DeviceTool DeviceToolResult.error("INVALID_TARGET", "不允许删除保留目录 /$alias")
+            return@DeviceTool DeviceToolResult.error(
+                "INVALID_TARGET",
+                context.getString(R.string.tool_ext_delete_reserved, alias)
+            )
         }
         if (isSelf(ctx.settings, alias)) {
-            return@DeviceTool DeviceToolResult.error("INVALID_TARGET", "不能删除当前正在运行的 AI 自身 /$alias，请先切换 AI 来源")
+            return@DeviceTool DeviceToolResult.error(
+                "INVALID_TARGET",
+                context.getString(R.string.tool_ext_delete_self, alias)
+            )
         }
         val ext = db.extensionDao().get(alias)
-            ?: return@DeviceTool DeviceToolResult.error("NOT_FOUND", "扩展不存在: /$alias")
+            ?: return@DeviceTool DeviceToolResult.error("NOT_FOUND", context.getString(R.string.tool_ext_not_found, alias))
         if (im.get(alias).isActive) {
-            return@DeviceTool DeviceToolResult.error("EXTENSION_RUNNING", "扩展 /$alias 正在后台运行，请先调用 ext.stop 停止后再删除")
+            return@DeviceTool DeviceToolResult.error(
+                "EXTENSION_RUNNING",
+                context.getString(R.string.tool_ext_delete_running, alias)
+            )
         }
 
         val dependents = mutableListOf<String>()
@@ -306,12 +347,12 @@ object ExtensionDeviceTools {
         }
         db.skillDao().observeAll().first().filter { it.enabled }.forEach { skill ->
             val body = runCatching { SkillManager.readContent(context, skill.name) }.getOrDefault("")
-            if (containsAliasRef(body, alias)) dependents.add("技能 ${skill.name}")
+            if (containsAliasRef(body, alias)) dependents.add(context.getString(R.string.tool_ext_dependent_skill, skill.name))
         }
         if (dependents.isNotEmpty()) {
             return@DeviceTool DeviceToolResult.error(
                 "HAS_DEPENDENTS",
-                "扩展 /$alias 仍被以下对象引用，请先解除依赖后再删除：\n" + dependents.joinToString("\n")
+                context.getString(R.string.tool_ext_has_dependents, alias, dependents.joinToString("\n"))
             )
         }
 
@@ -320,47 +361,72 @@ object ExtensionDeviceTools {
             ExtensionSandbox.packageDir(context, alias).walkTopDown().count { it.isFile }
         }.getOrDefault(0)
         val detail = buildString {
-            append("版本 ${manifest?.version ?: "未知"} · $fileCount 个文件 · 目录 files/cli_extensions/$alias")
-            args.optString("reason")?.takeIf { it.isNotBlank() }?.let { append("\n原因: $it") }
+            append(
+                context.getString(
+                    R.string.tool_ext_delete_detail,
+                    manifest?.version ?: context.getString(R.string.tool_common_unknown),
+                    fileCount,
+                    alias
+                )
+            )
+            args.optString("reason")?.takeIf { it.isNotBlank() }?.let {
+                append(context.getString(R.string.tool_ext_delete_reason_line, it))
+            }
         }
         val approved = approver.requestApproval(
             PendingExtensionDeletion(alias = alias, name = manifest?.name ?: ext.type, detail = detail)
         )
         if (!approved) {
-            return@DeviceTool DeviceToolResult.error("APPROVAL_REJECTED", "用户未批准（或超时未确认）删除扩展 /$alias，操作已取消")
+            return@DeviceTool DeviceToolResult.error(
+                "APPROVAL_REJECTED",
+                context.getString(R.string.tool_ext_delete_rejected, alias)
+            )
         }
-        im.stop(alias, "删除扩展前停止")
+        im.stop(alias, context.getString(R.string.tool_ext_stop_reason_before_delete))
         db.extensionDao().delete(alias)
         pm.removeFiles(alias)
         settingsRepo.removeCliExtensionAuth(alias)
-        DeviceToolResult.success("已删除扩展 /$alias 及其本地文件与凭证 ✓")
+        DeviceToolResult.success(context.getString(R.string.tool_ext_delete_success, alias))
     }
 
-    private fun extConfigure(db: AppDatabase, settingsRepo: SettingsRepository) = DeviceTool(
+    private fun extConfigure(context: Context, db: AppDatabase, settingsRepo: SettingsRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.configure",
-            title = "配置扩展选项",
-            description = "维护已授权扩展的非敏感配置（AI 暴露、写权限、网络暴露、后台运行、固定端口、模型名、AI 参数模板），不涉及 API 密钥",
+            title = context.getString(R.string.tool_ext_configure_title),
+            description = context.getString(R.string.tool_ext_configure_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身"),
-                    "aiExposed" to booleanParam("是否允许其他 AI 调用该扩展"),
-                    "allowAiWrite" to booleanParam("是否允许 AI 修改该扩展文件"),
-                    "networkMode" to stringParam("网络模式：loopback=内部回环(仅127.0.0.1) / nat=受控端口映射(仅暴露指定外部端口) / passthrough=全接口协议透传"),
-                    "natExternalPort" to intParam("NAT 模式下的外部映射端口（0 表示自动分配空闲端口）", minimum = 0, maximum = 65535),
-                    "backgroundAllowed" to booleanParam("是否允许以实例方式后台运行"),
-                    "servicePort" to intParam("后台实例固定内部监听端口（0 表示自动分配空闲端口）", minimum = 0, maximum = 65535),
-                    "modelName" to stringParam("模型名称"),
-                    "aiTemplate" to stringParam("AI 对话参数模板")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)),
+                    "aiExposed" to booleanParam(context.getString(R.string.tool_param_ai_exposed)),
+                    "allowAiWrite" to booleanParam(context.getString(R.string.tool_param_allow_ai_write)),
+                    "networkMode" to stringParam(context.getString(R.string.tool_param_network_mode)),
+                    "natExternalPort" to intParam(
+                        context.getString(R.string.tool_param_nat_external_port),
+                        minimum = 0,
+                        maximum = 65535
+                    ),
+                    "backgroundAllowed" to booleanParam(context.getString(R.string.tool_param_background_allowed)),
+                    "servicePort" to intParam(
+                        context.getString(R.string.tool_param_service_port),
+                        minimum = 0,
+                        maximum = 65535
+                    ),
+                    "modelName" to stringParam(context.getString(R.string.tool_param_model_name)),
+                    "aiTemplate" to stringParam(context.getString(R.string.tool_param_ai_template))
                 )
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        val ext = requireExt(db, ctx.settings, alias, write = false)
-        if (alias == ExtensionSandbox.WORKSPACE_ALIAS) return@DeviceTool DeviceToolResult.error("INVALID_TARGET", "workspace 无需配置")
+        val ext = requireExt(context, db, ctx.settings, alias, write = false)
+        if (alias == ExtensionSandbox.WORKSPACE_ALIAS) {
+            return@DeviceTool DeviceToolResult.error(
+                "INVALID_TARGET",
+                context.getString(R.string.tool_ext_workspace_no_config)
+            )
+        }
         val next = ext.copy(
             aiExposed = args["aiExposed"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull } ?: ext.aiExposed,
             allowAiWrite = args["allowAiWrite"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull } ?: ext.allowAiWrite,
@@ -377,29 +443,45 @@ object ExtensionDeviceTools {
         )
         if (nextAuth != prevAuth) settingsRepo.setCliExtensionAuth(alias, nextAuth)
         DeviceToolResult.success(
-            "已更新 /$alias 配置（aiExposed=${next.aiExposed}, allowAiWrite=${next.allowAiWrite}, " +
-                "networkMode=${next.networkMode}, natExternalPort=${next.natExternalPort}, " +
-                "backgroundAllowed=${next.backgroundAllowed}, servicePort=${next.servicePort}）"
+            context.getString(
+                R.string.tool_ext_configure_success,
+                alias,
+                next.aiExposed,
+                next.allowAiWrite,
+                next.networkMode,
+                next.natExternalPort,
+                next.backgroundAllowed,
+                next.servicePort
+            )
         )
     }
 
-    private fun extInstall(db: AppDatabase, settingsRepo: SettingsRepository, pm: CliExtensionPackageManager) = DeviceTool(
+    private fun extInstall(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        pm: CliExtensionPackageManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.install",
-            title = "安装扩展",
-            description = "从 npm（npm:包名）或 URL 拉取安装新的 CLI 扩展到本机（需开启「允许 AI 创建扩展」权限）",
+            title = context.getString(R.string.tool_ext_install_title),
+            description = context.getString(R.string.tool_ext_install_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
-            inputSchema = objectSchema(mapOf("source" to stringParam("npm:<包名> 或扩展包 URL")), required = listOf("source"))
+            inputSchema = objectSchema(
+                mapOf("source" to stringParam(context.getString(R.string.tool_param_install_source))),
+                required = listOf("source")
+            )
         )
     ) { args, _ ->
         if (!com.clickey.launcher.data.canAiCreateExtensions(settingsRepo.currentSettings())) {
             return@DeviceTool DeviceToolResult.error(
                 "PERMISSION_DENIED",
-                "未开启「允许 AI 创建扩展」权限，无法自行安装扩展；请在 设置 › AI 集成 › 安装与管理 CLI 扩展 顶部开启"
+                context.getString(R.string.tool_ext_install_permission_denied)
             )
         }
-        val source = args.optString("source") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 source")
+        val source = args.optString("source")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "source"))
         val result = pm.install(source)
         Regex("""已安装扩展 /([a-z0-9_-]+)""").find(result)?.groupValues?.get(1)?.let { installed ->
             db.extensionDao().get(installed)?.let { ext ->
@@ -409,19 +491,24 @@ object ExtensionDeviceTools {
         DeviceToolResult.success(result)
     }
 
-    private fun extCreate(db: AppDatabase, settingsRepo: SettingsRepository, pm: CliExtensionPackageManager) = DeviceTool(
+    private fun extCreate(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        pm: CliExtensionPackageManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.create",
-            title = "创建空白扩展",
-            description = "创建空白扩展骨架（Node/Shell/JS），默认开启该扩展的 AI 可调用、AI 可改文件与允许后台运行，便于 AI 从零编写新扩展（需开启「允许 AI 创建扩展」权限）",
+            title = context.getString(R.string.tool_ext_create_title),
+            description = context.getString(R.string.tool_ext_create_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("新扩展别名（小写字母/数字/下划线/中划线）"),
-                    "runtime" to stringParam("运行时：node（默认，内置 CLI+HTTP 服务模板）/ shell / js"),
-                    "name" to stringParam("扩展显示名称"),
-                    "description" to stringParam("扩展功能描述")
+                    "alias" to stringParam(context.getString(R.string.tool_param_new_ext_alias)),
+                    "runtime" to stringParam(context.getString(R.string.tool_param_runtime)),
+                    "name" to stringParam(context.getString(R.string.tool_param_ext_display_name)),
+                    "description" to stringParam(context.getString(R.string.tool_param_ext_description))
                 ),
                 required = listOf("alias")
             )
@@ -430,10 +517,11 @@ object ExtensionDeviceTools {
         if (!com.clickey.launcher.data.canAiCreateExtensions(settingsRepo.currentSettings())) {
             return@DeviceTool DeviceToolResult.error(
                 "PERMISSION_DENIED",
-                "未开启「允许 AI 创建扩展」权限，无法创建空白扩展；请在 设置 › AI 集成 › 安装与管理 CLI 扩展 顶部开启"
+                context.getString(R.string.tool_ext_create_permission_denied)
             )
         }
-        val alias = args.optString("alias") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 alias")
+        val alias = args.optString("alias")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "alias"))
         runCatching {
             pm.createBlankExtension(
                 alias = alias,
@@ -443,70 +531,94 @@ object ExtensionDeviceTools {
             )
         }.fold(
             onSuccess = { DeviceToolResult.success(it) },
-            onFailure = { DeviceToolResult.error("CREATE_FAILED", it.message ?: "创建失败") }
+            onFailure = {
+                DeviceToolResult.error("CREATE_FAILED", it.message ?: context.getString(R.string.tool_ext_create_failed))
+            }
         )
     }
 
-    private fun extUpdate(db: AppDatabase, settingsRepo: SettingsRepository, pm: CliExtensionPackageManager) = DeviceTool(
+    private fun extUpdate(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        pm: CliExtensionPackageManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.update",
-            title = "更新扩展",
-            description = "更新自身或已开启「AI 可调用」的扩展到最新版本",
+            title = context.getString(R.string.tool_ext_update_title),
+            description = context.getString(R.string.tool_ext_update_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
-            inputSchema = objectSchema(mapOf("alias" to stringParam("扩展别名，默认为当前 AI 自身")))
+            inputSchema = objectSchema(
+                mapOf("alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)))
+            )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = false)
+        requireExt(context, db, ctx.settings, alias, write = false)
         DeviceToolResult.success(pm.update(alias))
     }
 
-    private fun extStart(db: AppDatabase, settingsRepo: SettingsRepository, im: ExtensionInstanceManager) = DeviceTool(
+    private fun extStart(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        im: ExtensionInstanceManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.start",
-            title = "启动扩展后台实例",
-            description = "将自身或已授权扩展启动为后台常驻实例（需该扩展已开启「允许后台运行」），启动后可通过 ext.status / ext.logs / ext.request 查看与调用",
+            title = context.getString(R.string.tool_ext_start_title),
+            description = context.getString(R.string.tool_ext_start_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身"),
-                    "args" to stringParam("可选的额外启动参数")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)),
+                    "args" to stringParam(context.getString(R.string.tool_param_extra_start_args))
                 )
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = false)
+        requireExt(context, db, ctx.settings, alias, write = false)
         DeviceToolResult.success(im.start(alias, args.optString("args").orEmpty()))
     }
 
-    private fun extStop(db: AppDatabase, settingsRepo: SettingsRepository, im: ExtensionInstanceManager) = DeviceTool(
+    private fun extStop(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        im: ExtensionInstanceManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.stop",
-            title = "强制停止扩展实例",
-            description = "强制停止自身或已授权扩展的后台实例，并递归终止其整个子进程树",
+            title = context.getString(R.string.tool_ext_stop_title),
+            description = context.getString(R.string.tool_ext_stop_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
-                mapOf("alias" to stringParam("扩展别名，默认为当前 AI 自身"))
+                mapOf("alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)))
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = false)
-        DeviceToolResult.success(im.stop(alias, "已被 AI 强制停止"))
+        requireExt(context, db, ctx.settings, alias, write = false)
+        DeviceToolResult.success(im.stop(alias, context.getString(R.string.tool_ext_stop_reason)))
     }
 
-    private fun extStatus(db: AppDatabase, settingsRepo: SettingsRepository, im: ExtensionInstanceManager) = DeviceTool(
+    private fun extStatus(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        im: ExtensionInstanceManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.status",
-            title = "查询扩展实例状态",
-            description = "查询自身或已授权扩展的后台实例运行状态、PID、监听端口、本机/局域网访问地址；alias 留空则列出全部可见实例",
+            title = context.getString(R.string.tool_ext_status_title),
+            description = context.getString(R.string.tool_ext_status_desc),
             capability = AiCapability.PLUGINS,
             inputSchema = objectSchema(
-                mapOf("alias" to stringParam("扩展别名；留空表示全部可见扩展"))
+                mapOf("alias" to stringParam(context.getString(R.string.tool_param_ext_alias_all)))
             )
         )
     ) { args, ctx ->
@@ -515,7 +627,7 @@ object ExtensionDeviceTools {
             .filter { isSelf(ctx.settings, it.alias) || it.aiExposed }
         val targets = if (rawAlias.isBlank()) exts else {
             val safe = ExtensionSandbox.sanitizeAlias(rawAlias)
-            listOf(requireExt(db, ctx.settings, safe, write = false))
+            listOf(requireExt(context, db, ctx.settings, safe, write = false))
         }
         val arr = buildJsonArray {
             targets.forEach { ext ->
@@ -536,48 +648,70 @@ object ExtensionDeviceTools {
                 })
             }
         }
-        DeviceToolResult.success(if (targets.isEmpty()) "暂无可见扩展实例" else "共 ${targets.size} 个扩展实例状态", arr)
+        DeviceToolResult.success(
+            if (targets.isEmpty()) {
+                context.getString(R.string.tool_ext_status_empty)
+            } else {
+                context.getString(R.string.tool_ext_status_success, targets.size)
+            },
+            arr
+        )
     }
 
-    private fun extLogs(db: AppDatabase, settingsRepo: SettingsRepository, im: ExtensionInstanceManager) = DeviceTool(
+    private fun extLogs(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        im: ExtensionInstanceManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.logs",
-            title = "读取扩展运行日志",
-            description = "读取自身或已授权扩展后台实例的最近运行日志（已过滤密钥），用于诊断服务启动或运行故障",
+            title = context.getString(R.string.tool_ext_logs_title),
+            description = context.getString(R.string.tool_ext_logs_desc),
             capability = AiCapability.PLUGINS,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身"),
-                    "lines" to intParam("返回最近多少行日志（默认 60，最多 200）", default = 60, minimum = 1, maximum = 200)
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)),
+                    "lines" to intParam(
+                        context.getString(R.string.tool_param_log_lines),
+                        default = 60,
+                        minimum = 1,
+                        maximum = 200
+                    )
                 )
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = false)
+        requireExt(context, db, ctx.settings, alias, write = false)
         DeviceToolResult.success(im.logs(alias, args.optInt("lines", 60).coerceIn(1, 200)))
     }
 
-    private fun extRequest(db: AppDatabase, settingsRepo: SettingsRepository, im: ExtensionInstanceManager) = DeviceTool(
+    private fun extRequest(
+        context: Context,
+        db: AppDatabase,
+        settingsRepo: SettingsRepository,
+        im: ExtensionInstanceManager
+    ) = DeviceTool(
         spec = DeviceToolSpec(
             name = "ext.request",
-            title = "调用扩展实例 HTTP 接口",
-            description = "向正在运行的自身或已授权扩展实例的本机回环地址 (127.0.0.1:<port>) 发起 HTTP 请求，调用其服务能力",
+            title = context.getString(R.string.tool_ext_request_title),
+            description = context.getString(R.string.tool_ext_request_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "alias" to stringParam("扩展别名，默认为当前 AI 自身"),
-                    "method" to stringParam("HTTP 方法：GET / POST / PUT / DELETE 等（默认 GET）"),
-                    "path" to stringParam("接口路径，如 / 或 /api/status（默认 /）"),
-                    "body" to stringParam("请求体（POST/PUT 时使用，默认 JSON）"),
-                    "contentType" to stringParam("请求体 Content-Type，默认 application/json")
+                    "alias" to stringParam(context.getString(R.string.tool_param_ext_alias_self)),
+                    "method" to stringParam(context.getString(R.string.tool_param_http_method)),
+                    "path" to stringParam(context.getString(R.string.tool_param_api_path)),
+                    "body" to stringParam(context.getString(R.string.tool_param_request_body)),
+                    "contentType" to stringParam(context.getString(R.string.tool_param_content_type))
                 )
             )
         )
     ) { args, ctx ->
         val alias = ExtensionSandbox.sanitizeAlias(targetAlias(args, ctx))
-        requireExt(db, ctx.settings, alias, write = false)
+        requireExt(context, db, ctx.settings, alias, write = false)
         val text = im.request(
             alias = alias,
             method = args.optString("method") ?: "GET",
@@ -589,13 +723,17 @@ object ExtensionDeviceTools {
         else DeviceToolResult.error("REQUEST_FAILED", text)
     }
 
-    private fun skillsList(db: AppDatabase) = DeviceTool(
+    private fun skillsList(context: Context, db: AppDatabase) = DeviceTool(
         spec = DeviceToolSpec(
             name = "skills.list",
-            title = "列出技能",
-            description = "列出已安装的技能（名称与适用场景描述）",
+            title = context.getString(R.string.tool_skills_list_title),
+            description = context.getString(R.string.tool_skills_list_desc),
             capability = AiCapability.PLUGINS,
-            inputSchema = objectSchema(mapOf("includeDisabled" to booleanParam("是否包含已停用的技能", false)))
+            inputSchema = objectSchema(
+                mapOf(
+                    "includeDisabled" to booleanParam(context.getString(R.string.tool_param_include_disabled), false)
+                )
+            )
         )
     ) { args, _ ->
         val includeDisabled = args.optBoolean("includeDisabled", false)
@@ -609,57 +747,70 @@ object ExtensionDeviceTools {
                 })
             }
         }
-        DeviceToolResult.success("共 ${skills.size} 个技能", arr)
+        DeviceToolResult.success(context.getString(R.string.tool_skills_list_success, skills.size), arr)
     }
 
     private fun skillsRead(context: Context, db: AppDatabase) = DeviceTool(
         spec = DeviceToolSpec(
             name = "skills.read",
-            title = "加载技能",
-            description = "当用户任务匹配某技能描述时，加载该技能的完整 SKILL.md 指令或附属资源文件",
+            title = context.getString(R.string.tool_skills_read_title),
+            description = context.getString(R.string.tool_skills_read_desc),
             capability = AiCapability.PLUGINS,
             inputSchema = objectSchema(
                 mapOf(
-                    "name" to stringParam("技能名称"),
-                    "resource" to stringParam("可选：技能目录内的附属资源文件相对路径")
+                    "name" to stringParam(context.getString(R.string.tool_param_skill_name)),
+                    "resource" to stringParam(context.getString(R.string.tool_param_skill_resource))
                 ),
                 required = listOf("name")
             )
         )
     ) { args, _ ->
         val name = SkillManager.sanitizeName(args.optString("name") ?: "")
-        val skill = db.skillDao().get(name) ?: return@DeviceTool DeviceToolResult.error("NOT_FOUND", "技能不存在: $name")
-        if (!skill.enabled) return@DeviceTool DeviceToolResult.error("DISABLED", "技能 $name 已停用")
+        val skill = db.skillDao().get(name)
+            ?: return@DeviceTool DeviceToolResult.error("NOT_FOUND", context.getString(R.string.tool_skill_not_found, name))
+        if (!skill.enabled) {
+            return@DeviceTool DeviceToolResult.error("DISABLED", context.getString(R.string.tool_skill_disabled, name))
+        }
         val resource = args.optString("resource")
         val text = SkillManager.readContent(context, name, resource)
         val resources = SkillManager.listResources(context, name).filter { it != "SKILL.md" }
-        val footer = if (resource == null && resources.isNotEmpty()) "\n\n附属资源: ${resources.joinToString(", ")}" else ""
+        val footer = if (resource == null && resources.isNotEmpty()) {
+            context.getString(R.string.tool_skills_read_footer, resources.joinToString(", "))
+        } else {
+            ""
+        }
         DeviceToolResult.success(text + footer)
     }
 
     private fun skillsSave(context: Context, db: AppDatabase) = DeviceTool(
         spec = DeviceToolSpec(
             name = "skills.save",
-            title = "保存技能",
-            description = "新建或更新一个技能（写入 SKILL.md 并启用），用于将可复用的工作流程沉淀为技能",
+            title = context.getString(R.string.tool_skills_save_title),
+            description = context.getString(R.string.tool_skills_save_desc),
             capability = AiCapability.PLUGINS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "name" to stringParam("技能标识（小写字母/数字/连字符）"),
-                    "description" to stringParam("技能适用场景与触发条件简述"),
-                    "content" to stringParam("SKILL.md 正文指令（Markdown）"),
-                    "enabled" to booleanParam("是否启用", true)
+                    "name" to stringParam(context.getString(R.string.tool_param_skill_id)),
+                    "description" to stringParam(context.getString(R.string.tool_param_skill_scene)),
+                    "content" to stringParam(context.getString(R.string.tool_param_skill_content)),
+                    "enabled" to booleanParam(context.getString(R.string.tool_param_skill_enabled), true)
                 ),
                 required = listOf("name", "description", "content")
             )
         )
     ) { args, _ ->
-        val name = args.optString("name") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 name")
+        val name = args.optString("name")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "name"))
         val desc = args.optString("description") ?: ""
         val body = (args["content"] as? kotlinx.serialization.json.JsonPrimitive)?.content
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 content")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "content"))
         val saved = SkillManager.save(context, db, name, desc, body, args.optBoolean("enabled", true))
-        DeviceToolResult.success("已保存并${if (saved.enabled) "启用" else "停用"}技能 ${saved.name} ✓")
+        DeviceToolResult.success(
+            context.getString(
+                if (saved.enabled) R.string.tool_skills_save_success_enabled else R.string.tool_skills_save_success_disabled,
+                saved.name
+            )
+        )
     }
 }

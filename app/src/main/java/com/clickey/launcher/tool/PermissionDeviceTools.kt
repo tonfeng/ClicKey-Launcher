@@ -46,6 +46,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AiCapability
 import com.clickey.launcher.data.AppDatabase
 import com.clickey.launcher.data.SettingsRepository
@@ -139,8 +140,8 @@ object PermissionDeviceTools {
         deviceHealth(context),
         devicePermissions(context),
         contactsAdd(context),
-        smsSearch(system),
-        smsSend(system),
+        smsSearch(context, system),
+        smsSend(context, system),
         locationGet(context),
         cameraList(context),
         cameraSnap(context),
@@ -148,7 +149,7 @@ object PermissionDeviceTools {
         notificationsActions(context),
         systemNotify(context),
         photosLatest(context),
-        personalItems(db)
+        personalItems(context, db)
     )
 
     private class NodeCameraLifecycleOwner : LifecycleOwner {
@@ -187,8 +188,8 @@ object PermissionDeviceTools {
     private fun deviceStatus(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "device.status",
-            title = "设备状态",
-            description = "获取设备电量、网络状态、运行时间、屏幕与系统版本信息",
+            title = context.getString(R.string.tool_device_status_title),
+            description = context.getString(R.string.tool_device_status_desc),
             capability = AiCapability.DEVICE,
             inputSchema = emptyObjectSchema()
         )
@@ -217,14 +218,23 @@ object PermissionDeviceTools {
             put("time", timeFmt.format(Date()))
             put("timezone", java.util.TimeZone.getDefault().id)
         }
-        DeviceToolResult.success("设备 ${Build.MANUFACTURER} ${Build.MODEL}，电量 ${if (pct >= 0) "$pct%" else "未知"}，网络 $networkType", data)
+        DeviceToolResult.success(
+            context.getString(
+                R.string.tool_device_status_success,
+                Build.MANUFACTURER,
+                Build.MODEL,
+                if (pct >= 0) "$pct%" else context.getString(R.string.tool_common_unknown),
+                networkType
+            ),
+            data
+        )
     }
 
     private fun deviceHealth(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "device.health",
-            title = "设备健康",
-            description = "获取电池温度/健康状况、内存与存储空间信息",
+            title = context.getString(R.string.tool_device_health_title),
+            description = context.getString(R.string.tool_device_health_desc),
             capability = AiCapability.DEVICE,
             inputSchema = emptyObjectSchema()
         )
@@ -255,14 +265,17 @@ object PermissionDeviceTools {
             put("storageFreeMb", freeStorage / 1024 / 1024)
             put("storageTotalMb", totalStorage / 1024 / 1024)
         }
-        DeviceToolResult.success("设备健康：电池 $healthText，存储剩余 ${freeStorage / 1024 / 1024}MB", data)
+        DeviceToolResult.success(
+            context.getString(R.string.tool_device_health_success, healthText, freeStorage / 1024 / 1024),
+            data
+        )
     }
 
     private fun devicePermissions(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "device.permissions",
-            title = "权限状态",
-            description = "查看 ClicKey 已获得的关键系统权限状态",
+            title = context.getString(R.string.tool_permissions_title),
+            description = context.getString(R.string.tool_permissions_desc),
             capability = AiCapability.DEVICE,
             inputSchema = emptyObjectSchema()
         )
@@ -283,34 +296,39 @@ object PermissionDeviceTools {
             perms.forEach { (name, perm) -> put(name, has(context, perm)) }
             put("notificationListener", NotificationMonitorService.isEnabled(context))
         }
-        DeviceToolResult.success("权限状态已读取", data)
+        DeviceToolResult.success(context.getString(R.string.tool_permissions_success), data)
     }
 
     private fun contactsAdd(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "contacts.add",
-            title = "新增联系人",
-            description = "向通讯录新增联系人（姓名与电话号码）。调用前需确认用户明确要求保存该联系人",
+            title = context.getString(R.string.tool_contacts_add_title),
+            description = context.getString(R.string.tool_contacts_add_desc),
             capability = AiCapability.CONTACTS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "name" to stringParam("联系人姓名"),
-                    "number" to stringParam("电话号码")
+                    "name" to stringParam(context.getString(R.string.tool_param_contact_name)),
+                    "number" to stringParam(context.getString(R.string.tool_param_phone_number))
                 ),
                 required = listOf("name", "number")
             )
         )
     ) { args, _ ->
-        val name = args.optString("name") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 name")
-        val number = args.optString("number") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 number")
+        val name = args.optString("name")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "name"))
+        val number = args.optString("number")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "number"))
         if (!has(context, Manifest.permission.WRITE_CONTACTS)) {
-            return@DeviceTool DeviceToolResult.error("PERMISSION_REQUIRED", "未授予写入通讯录权限")
+            return@DeviceTool DeviceToolResult.error(
+                "PERMISSION_REQUIRED",
+                context.getString(R.string.tool_contacts_add_permission_required)
+            )
         }
         runCatching {
             val raw = ContentValues().apply { put(ContactsContract.RawContacts.ACCOUNT_TYPE, null as String?); put(ContactsContract.RawContacts.ACCOUNT_NAME, null as String?) }
             val rawUri = context.contentResolver.insert(ContactsContract.RawContacts.CONTENT_URI, raw)
-                ?: error("无法创建联系人")
+                ?: error(context.getString(R.string.tool_contacts_add_create_failed))
             val rawId = android.content.ContentUris.parseId(rawUri)
             val nameValues = ContentValues().apply {
                 put(ContactsContract.Data.RAW_CONTACT_ID, rawId)
@@ -327,49 +345,65 @@ object PermissionDeviceTools {
             context.contentResolver.insert(ContactsContract.Data.CONTENT_URI, phoneValues)
             buildJsonObject { put("name", name); put("number", number) }
         }.fold(
-            onSuccess = { DeviceToolResult.success("已保存联系人 $name ($number)", it) },
-            onFailure = { DeviceToolResult.error("CONTACT_ADD_FAILED", it.message ?: "保存联系人失败") }
+            onSuccess = { DeviceToolResult.success(context.getString(R.string.tool_contacts_add_success, name, number), it) },
+            onFailure = {
+                DeviceToolResult.error(
+                    "CONTACT_ADD_FAILED",
+                    it.message ?: context.getString(R.string.tool_contacts_add_failed)
+                )
+            }
         )
     }
 
-    private fun smsSend(system: SystemDataSource) = DeviceTool(
+    private fun smsSend(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "sms.send",
-            title = "发送短信",
-            description = "向指定号码发送短信。调用前需确认用户明确要求发送",
+            title = context.getString(R.string.tool_sms_send_title),
+            description = context.getString(R.string.tool_sms_send_desc),
             capability = AiCapability.SMS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "number" to stringParam("收件人电话号码"),
-                    "message" to stringParam("短信内容")
+                    "number" to stringParam(context.getString(R.string.tool_param_recipient_number)),
+                    "message" to stringParam(context.getString(R.string.tool_param_sms_message))
                 ),
                 required = listOf("number", "message")
             )
         )
     ) { args, _ ->
-        val number = args.optString("number") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 number")
-        val message = args.optString("message") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 message")
+        val number = args.optString("number")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "number"))
+        val message = args.optString("message")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "message"))
         runCatching { system.sendSms(number, message) }.fold(
             onSuccess = {
-                DeviceToolResult.success("已发送短信到 $number", buildJsonObject { put("number", number); put("sent", true) })
+                DeviceToolResult.success(
+                    context.getString(R.string.tool_sms_send_success, number),
+                    buildJsonObject { put("number", number); put("sent", true) }
+                )
             },
-            onFailure = { DeviceToolResult.error("SMS_FAILED", it.message ?: "发送短信失败") }
+            onFailure = {
+                DeviceToolResult.error("SMS_FAILED", it.message ?: context.getString(R.string.tool_sms_send_failed))
+            }
         )
     }
 
-    private fun smsSearch(system: SystemDataSource) = DeviceTool(
+    private fun smsSearch(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "sms.search",
-            title = "查询短信",
-            description = "查询手机短信收件箱，可按号码或关键字过滤。只读，不发送短信",
+            title = context.getString(R.string.tool_sms_search_title),
+            description = context.getString(R.string.tool_sms_search_desc),
             capability = AiCapability.SMS,
             risk = DeviceToolRisk.READ,
             inputSchema = objectSchema(
                 mapOf(
-                    "address" to stringParam("按号码过滤（可选）"),
-                    "keyword" to stringParam("按内容关键字过滤（可选）"),
-                    "limit" to intParam("返回条数上限，默认 20，最大 50", default = 20, maximum = 50)
+                    "address" to stringParam(context.getString(R.string.tool_param_filter_by_number)),
+                    "keyword" to stringParam(context.getString(R.string.tool_param_filter_by_keyword)),
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit_20_50),
+                        default = 20,
+                        maximum = 50
+                    )
                 )
             )
         )
@@ -378,22 +412,32 @@ object PermissionDeviceTools {
         val keyword = args.optString("keyword")?.trim().orEmpty()
         val limit = (args["limit"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull()?.coerceIn(1, 50) ?: 20
         if (!system.hasPermission(Manifest.permission.READ_SMS)) {
-            return@DeviceTool DeviceToolResult.error("PERMISSION_REQUIRED", "未授予读取短信权限")
+            return@DeviceTool DeviceToolResult.error(
+                "PERMISSION_REQUIRED",
+                context.getString(R.string.tool_sms_search_permission_required)
+            )
         }
         val items = system.recentSms(limit * 3)
             .filter { entry -> address.isEmpty() || entry.address.contains(address, ignoreCase = true) }
             .filter { entry -> keyword.isEmpty() || entry.body.contains(keyword, ignoreCase = true) }
             .take(limit)
         if (items.isEmpty()) {
-            return@DeviceTool DeviceToolResult.success("未找到匹配的短信", buildJsonObject { put("items", buildJsonArray { }) })
+            return@DeviceTool DeviceToolResult.success(
+                context.getString(R.string.tool_sms_search_empty),
+                buildJsonObject { put("items", buildJsonArray { }) }
+            )
         }
         val text = items.joinToString("\n") { entry ->
-            val dir = if (entry.type == android.provider.Telephony.Sms.MESSAGE_TYPE_INBOX) "收件" else "发件"
+            val dir = if (entry.type == android.provider.Telephony.Sms.MESSAGE_TYPE_INBOX) {
+                context.getString(R.string.tool_sms_direction_inbox)
+            } else {
+                context.getString(R.string.tool_sms_direction_outbox)
+            }
             val time = java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(entry.date))
             "[$time] $dir ${entry.address}: ${entry.body}"
         }
         DeviceToolResult.success(
-            "共 ${items.size} 条短信\n$text",
+            context.getString(R.string.tool_sms_search_success, items.size, text),
             buildJsonObject {
                 put("items", buildJsonArray {
                     items.forEach { entry ->
@@ -414,16 +458,32 @@ object PermissionDeviceTools {
     private fun locationGet(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "location.get",
-            title = "获取位置",
-            description = "获取设备当前位置，默认在缓存定位超过 15 分钟（与后台刷新周期一致）时才重新发起定位请求。desiredAccuracy 可选 coarse（模糊）、balanced（均衡）、precise（精确）；maxAgeMs 指定可接受的缓存定位最大年龄（毫秒），传 0 表示必须重新定位；返回中的 ageSeconds/isStale 标明坐标的新鲜度",
+            title = context.getString(R.string.tool_location_get_title),
+            description = context.getString(R.string.tool_location_get_desc),
             capability = AiCapability.LOCATION,
             inputSchema = objectSchema(
                 mapOf(
-                    "desiredAccuracy" to stringParam("可选：coarse、balanced 或 precise"),
-                    "maxAgeMs" to intParam("允许返回的缓存定位最大年龄毫秒；超过则重新请求定位，0 表示必须重新定位", minimum = 0, maximum = 600000),
-                    "maxAge" to intParam("maxAgeMs 的兼容别名", minimum = 0, maximum = 600000),
-                    "precise" to buildJsonObject { put("type", "boolean"); put("description", "是否允许精确位置（兼容旧参数）") },
-                    "timeoutMs" to intParam("超时毫秒", default = 15000, minimum = 1000, maximum = 60000)
+                    "desiredAccuracy" to stringParam(context.getString(R.string.tool_param_accuracy_options)),
+                    "maxAgeMs" to intParam(
+                        context.getString(R.string.tool_param_max_age_ms),
+                        minimum = 0,
+                        maximum = 600000
+                    ),
+                    "maxAge" to intParam(
+                        context.getString(R.string.tool_param_max_age_alias),
+                        minimum = 0,
+                        maximum = 600000
+                    ),
+                    "precise" to buildJsonObject {
+                        put("type", "boolean")
+                        put("description", context.getString(R.string.tool_param_allow_precise))
+                    },
+                    "timeoutMs" to intParam(
+                        context.getString(R.string.tool_param_timeout_ms),
+                        default = 15000,
+                        minimum = 1000,
+                        maximum = 60000
+                    )
                 )
             )
         )
@@ -432,7 +492,10 @@ object PermissionDeviceTools {
         val coarse = has(context, Manifest.permission.ACCESS_COARSE_LOCATION)
         // 主 App 必须先自己有定位权限，才会去请求插件：插件只是数据源，不替代本机授权
         if (!fine && !coarse) {
-            return@DeviceTool DeviceToolResult.error("LOCATION_PERMISSION_REQUIRED", "未授予位置权限")
+            return@DeviceTool DeviceToolResult.error(
+                "LOCATION_PERMISSION_REQUIRED",
+                context.getString(R.string.tool_location_permission_required)
+            )
         }
         LocationToolState.begin()
         try {
@@ -467,12 +530,18 @@ object PermissionDeviceTools {
         } catch (e: TimeoutCancellationException) {
             // 即便是 maxAge=0，也把「秒内刚拿到的 provider 点」当结果返回，不硬报超时
             anyCachedLocation(context, providerOrder)?.takeIf { it.isAcceptableFix(explicitMaxAgeMs) }
-                ?: return@DeviceTool DeviceToolResult.error("LOCATION_TIMEOUT", "获取位置超时")
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "LOCATION_TIMEOUT",
+                    context.getString(R.string.tool_location_timeout)
+                )
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             anyCachedLocation(context, providerOrder)?.takeIf { it.isAcceptableFix(explicitMaxAgeMs) }
-                ?: return@DeviceTool DeviceToolResult.error("LOCATION_UNAVAILABLE", e.message ?: "未能获取位置")
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "LOCATION_UNAVAILABLE",
+                    e.message ?: context.getString(R.string.tool_location_unavailable)
+                )
         }
         // 坐标精度按权限决定（没 FINE 就只能给公里级），是否算「精确定位」按实际精度判断
         val hasPrecisePermission = allowPrecise && fine
@@ -494,8 +563,16 @@ object PermissionDeviceTools {
             put("isPrecise", isPrecise)
             put("source", location.provider ?: "unknown")
         }
-        val staleTag = if (stale) "（缓存 ${ageMs / 1000} 秒前）" else ""
-        DeviceToolResult.success("当前位置 ${"%.4f".format(lat)}, ${"%.4f".format(lon)}$staleTag", data)
+        val staleTag = if (stale) context.getString(R.string.tool_location_stale_tag, ageMs / 1000) else ""
+        DeviceToolResult.success(
+            context.getString(
+                R.string.tool_location_success,
+                "%.4f".format(lat),
+                "%.4f".format(lon),
+                staleTag
+            ),
+            data
+        )
         } finally {
             LocationToolState.end()
         }
@@ -666,7 +743,11 @@ object PermissionDeviceTools {
         val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val enabled = runCatching { lm.getProviders(true) }.getOrDefault(emptyList())
         val preferred = providerOrder.filter { it in enabled }.ifEmpty { enabled }.distinct()
-        if (preferred.isEmpty()) throw IllegalStateException("LOCATION_UNAVAILABLE: 未启用定位服务")
+        if (preferred.isEmpty()) {
+            throw IllegalStateException(
+                "LOCATION_UNAVAILABLE: " + context.getString(R.string.tool_location_service_disabled)
+            )
+        }
         val cached = (
             preferred.mapNotNull { provider -> runCatching { lm.getLastKnownLocation(provider) }.getOrNull() } +
                 listOfNotNull(cachedLocation(context))
@@ -780,8 +861,8 @@ object PermissionDeviceTools {
     private fun cameraList(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "camera.list",
-            title = "相机列表",
-            description = "列出设备可用相机（前后置）",
+            title = context.getString(R.string.tool_camera_list_title),
+            description = context.getString(R.string.tool_camera_list_desc),
             capability = AiCapability.CAMERA,
             inputSchema = emptyObjectSchema()
         )
@@ -800,27 +881,43 @@ object PermissionDeviceTools {
             }
         }
         val arr = JsonArray(devices)
-        DeviceToolResult.success("共 ${devices.size} 个相机", buildJsonObject { put("devices", arr) })
+        DeviceToolResult.success(
+            context.getString(R.string.tool_camera_list_success, devices.size),
+            buildJsonObject { put("devices", arr) }
+        )
     }
 
     private fun cameraSnap(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "camera.snap",
-            title = "相机拍照",
-            description = "使用相机拍摄一张 JPEG 照片并返回 base64（仅前台可用）",
+            title = context.getString(R.string.tool_camera_snap_title),
+            description = context.getString(R.string.tool_camera_snap_desc),
             capability = AiCapability.CAMERA,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "facing" to stringParam("可选：back 或 front，默认 back"),
-                    "maxWidth" to intParam("最大宽度像素", default = 1600, minimum = 240, maximum = 4096),
-                    "quality" to intParam("JPEG 质量百分比 10-100", default = 85, minimum = 10, maximum = 100)
+                    "facing" to stringParam(context.getString(R.string.tool_param_facing)),
+                    "maxWidth" to intParam(
+                        context.getString(R.string.tool_param_max_width),
+                        default = 1600,
+                        minimum = 240,
+                        maximum = 4096
+                    ),
+                    "quality" to intParam(
+                        context.getString(R.string.tool_param_jpeg_quality),
+                        default = 85,
+                        minimum = 10,
+                        maximum = 100
+                    )
                 )
             )
         )
     ) { args, _ ->
         if (!has(context, Manifest.permission.CAMERA)) {
-            return@DeviceTool DeviceToolResult.error("CAMERA_PERMISSION_REQUIRED", "未授予相机权限")
+            return@DeviceTool DeviceToolResult.error(
+                "CAMERA_PERMISSION_REQUIRED",
+                context.getString(R.string.tool_camera_permission_required)
+            )
         }
         val facing = args.optString("facing") ?: "back"
         val maxWidth = args.optInt("maxWidth", 1600).coerceIn(240, 4096)
@@ -834,7 +931,10 @@ object PermissionDeviceTools {
                     val selector = facingSelector(facing)
                     if (!provider.hasCamera(selector)) {
                         withContext(Dispatchers.Main) { owner.destroy() }
-                        return@withTimeoutOrNull DeviceToolResult.error("CAMERA_NOT_FOUND", "未找到对应方向相机")
+                        return@withTimeoutOrNull DeviceToolResult.error(
+                            "CAMERA_NOT_FOUND",
+                            context.getString(R.string.tool_camera_not_found)
+                        )
                     }
                     val capture = ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
@@ -845,7 +945,9 @@ object PermissionDeviceTools {
                                 provider.unbindAll()
                                 provider.bindToLifecycle(owner, selector, capture)
                             }.onFailure { err ->
-                                if (cont.isActive) cont.resume(err.message ?: "相机绑定失败")
+                                if (cont.isActive) {
+                                    cont.resume(err.message ?: context.getString(R.string.tool_camera_bind_failed))
+                                }
                             }.onSuccess {
                                 val options = ImageCapture.OutputFileOptions.Builder(temp).build()
                                 capture.takePicture(options, ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
@@ -853,7 +955,9 @@ object PermissionDeviceTools {
                                         if (cont.isActive) cont.resume(null)
                                     }
                                     override fun onError(exception: ImageCaptureException) {
-                                        if (cont.isActive) cont.resume(exception.message ?: "拍照失败")
+                                        if (cont.isActive) {
+                                            cont.resume(exception.message ?: context.getString(R.string.tool_camera_snap_failed))
+                                        }
                                     }
                                 })
                             }
@@ -863,7 +967,10 @@ object PermissionDeviceTools {
                     if (error != null) return@withTimeoutOrNull DeviceToolResult.error("CAMERA_SNAP_FAILED", error)
                     withContext(Dispatchers.Default) {
                         val decoded = BitmapFactory.decodeFile(temp.absolutePath)
-                            ?: return@withContext DeviceToolResult.error("CAMERA_SNAP_FAILED", "无法解码照片")
+                            ?: return@withContext DeviceToolResult.error(
+                                "CAMERA_SNAP_FAILED",
+                                context.getString(R.string.tool_camera_decode_failed)
+                            )
                         val oriented = applyExifRotation(temp, decoded)
                         val scaled = if (oriented.width > maxWidth) {
                             val h = (oriented.height * (maxWidth.toFloat() / oriented.width)).roundToInt().coerceAtLeast(1)
@@ -879,7 +986,7 @@ object PermissionDeviceTools {
                         if (oriented !== decoded) oriented.recycle()
                         decoded.recycle()
                         DeviceToolResult.success(
-                            "拍照完成 ${w}x${h}",
+                            context.getString(R.string.tool_camera_snap_success, w, h),
                             buildJsonObject {
                                 put("format", "jpg")
                                 put("base64", b64)
@@ -888,7 +995,7 @@ object PermissionDeviceTools {
                             }
                         )
                     }
-                } ?: DeviceToolResult.error("CAMERA_TIMEOUT", "拍照超时")
+                } ?: DeviceToolResult.error("CAMERA_TIMEOUT", context.getString(R.string.tool_camera_snap_timeout))
                 outcome
             } finally {
                 temp.delete()
@@ -916,21 +1023,32 @@ object PermissionDeviceTools {
     private fun cameraClip(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "camera.clip",
-            title = "相机录像",
-            description = "使用相机录制一段短视频（MP4，默认 3 秒，最多 15 秒）并返回 base64",
+            title = context.getString(R.string.tool_camera_clip_title),
+            description = context.getString(R.string.tool_camera_clip_desc),
             capability = AiCapability.CAMERA,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "facing" to stringParam("可选：back 或 front，默认 back"),
-                    "durationMs" to intParam("录制时长毫秒", default = 3000, minimum = 200, maximum = 15000),
-                    "includeAudio" to buildJsonObject { put("type", "boolean"); put("description", "是否包含音频，默认 true") }
+                    "facing" to stringParam(context.getString(R.string.tool_param_facing)),
+                    "durationMs" to intParam(
+                        context.getString(R.string.tool_param_record_duration_ms),
+                        default = 3000,
+                        minimum = 200,
+                        maximum = 15000
+                    ),
+                    "includeAudio" to buildJsonObject {
+                        put("type", "boolean")
+                        put("description", context.getString(R.string.tool_param_include_audio))
+                    }
                 )
             )
         )
     ) { args, _ ->
         if (!has(context, Manifest.permission.CAMERA)) {
-            return@DeviceTool DeviceToolResult.error("CAMERA_PERMISSION_REQUIRED", "未授予相机权限")
+            return@DeviceTool DeviceToolResult.error(
+                "CAMERA_PERMISSION_REQUIRED",
+                context.getString(R.string.tool_camera_permission_required)
+            )
         }
         val facing = args.optString("facing") ?: "back"
         val durationMs = args.optInt("durationMs", 3000).coerceIn(200, 15_000)
@@ -942,7 +1060,10 @@ object PermissionDeviceTools {
                 val selector = facingSelector(facing)
                 if (!provider.hasCamera(selector)) {
                     withContext(Dispatchers.Main) { owner.destroy() }
-                    return@withTimeoutOrNull DeviceToolResult.error("CAMERA_NOT_FOUND", "未找到对应方向相机")
+                    return@withTimeoutOrNull DeviceToolResult.error(
+                        "CAMERA_NOT_FOUND",
+                        context.getString(R.string.tool_camera_not_found)
+                    )
                 }
                 val recorder = Recorder.Builder()
                     .setQualitySelector(QualitySelector.from(Quality.LOWEST, FallbackStrategy.lowerQualityOrHigherThan(Quality.LOWEST)))
@@ -975,18 +1096,33 @@ object PermissionDeviceTools {
                                 if (event is VideoRecordEvent.Finalize) {
                                     if (!cont.isActive) return@start
                                     if (event.hasError()) {
-                                        cont.resume(DeviceToolResult.error("CAMERA_CLIP_FAILED", "录像失败: ${event.error}"))
+                                        cont.resume(
+                                            DeviceToolResult.error(
+                                                "CAMERA_CLIP_FAILED",
+                                                context.getString(R.string.tool_camera_clip_failed_code, event.error)
+                                            )
+                                        )
                                     } else {
                                         val bytes = runCatching { temp.readBytes() }.getOrNull()
                                         if (bytes == null || bytes.isEmpty()) {
-                                            cont.resume(DeviceToolResult.error("CAMERA_CLIP_FAILED", "录像文件为空"))
+                                            cont.resume(
+                                                DeviceToolResult.error(
+                                                    "CAMERA_CLIP_FAILED",
+                                                    context.getString(R.string.tool_camera_clip_empty)
+                                                )
+                                            )
                                         } else if (bytes.size > 6 * 1024 * 1024) {
-                                            cont.resume(DeviceToolResult.error("PAYLOAD_TOO_LARGE", "录像文件过大，请缩短时长"))
+                                            cont.resume(
+                                                DeviceToolResult.error(
+                                                    "PAYLOAD_TOO_LARGE",
+                                                    context.getString(R.string.tool_camera_clip_too_large)
+                                                )
+                                            )
                                         } else {
                                             val b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
                                             cont.resume(
                                                 DeviceToolResult.success(
-                                                    "录像完成 ${bytes.size / 1024}KB",
+                                                    context.getString(R.string.tool_camera_clip_success, bytes.size / 1024),
                                                     buildJsonObject {
                                                         put("format", "mp4")
                                                         put("base64", b64)
@@ -1007,12 +1143,12 @@ object PermissionDeviceTools {
                     }
                     finalRes
                 } catch (e: Throwable) {
-                    DeviceToolResult.error("CAMERA_CLIP_FAILED", e.message ?: "录像失败")
+                    DeviceToolResult.error("CAMERA_CLIP_FAILED", e.message ?: context.getString(R.string.tool_camera_clip_failed))
                 } finally {
                     runCatching { withContext(Dispatchers.Main) { provider.unbindAll(); owner.destroy() } }
                     temp.delete()
                 }
-            } ?: DeviceToolResult.error("CAMERA_TIMEOUT", "录像超时")
+            } ?: DeviceToolResult.error("CAMERA_TIMEOUT", context.getString(R.string.tool_camera_clip_timeout))
         }
         result
     }
@@ -1020,22 +1156,24 @@ object PermissionDeviceTools {
     private fun notificationsActions(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "notifications.actions",
-            title = "操作通知",
-            description = "打开、清除或快捷回复通知。action=open|dismiss|reply，key 来自 notifications.list",
+            title = context.getString(R.string.tool_notif_actions_title),
+            description = context.getString(R.string.tool_notif_actions_desc),
             capability = AiCapability.NOTIFICATIONS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "key" to stringParam("通知 key（来自 notifications.list）"),
-                    "action" to stringParam("open、dismiss 或 reply"),
-                    "replyText" to stringParam("reply 时的回复内容")
+                    "key" to stringParam(context.getString(R.string.tool_param_notification_key)),
+                    "action" to stringParam(context.getString(R.string.tool_param_notification_action)),
+                    "replyText" to stringParam(context.getString(R.string.tool_param_reply_text))
                 ),
                 required = listOf("key", "action")
             )
         )
     ) { args, _ ->
-        val key = args.optString("key") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 key")
-        val action = args.optString("action")?.lowercase() ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 action")
+        val key = args.optString("key")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "key"))
+        val action = args.optString("action")?.lowercase()
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "action"))
         val ok = when (action) {
             "open" -> NotificationMonitorService.open(key)
             "dismiss" -> {
@@ -1044,16 +1182,22 @@ object PermissionDeviceTools {
             }
             "reply" -> {
                 val text = args.optString("replyText")
-                    ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "reply 需要 replyText")
+                    ?: return@DeviceTool DeviceToolResult.error(
+                        "INVALID_ARGS",
+                        context.getString(R.string.tool_notif_reply_text_required)
+                    )
                 NotificationMonitorService.reply(context, key, text)
             }
-            else -> return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "action 必须是 open|dismiss|reply")
+            else -> return@DeviceTool DeviceToolResult.error(
+                "INVALID_ARGS",
+                context.getString(R.string.tool_notif_invalid_action)
+            )
         }
         if (!ok) {
-            DeviceToolResult.error("NOTIFICATION_ACTION_FAILED", "操作失败，通知可能已消失或不支持快捷回复")
+            DeviceToolResult.error("NOTIFICATION_ACTION_FAILED", context.getString(R.string.tool_notif_action_failed))
         } else {
             DeviceToolResult.success(
-                "已执行通知操作 $action",
+                context.getString(R.string.tool_notif_action_success, action),
                 buildJsonObject { put("ok", true); put("key", key); put("action", action) }
             )
         }
@@ -1062,25 +1206,29 @@ object PermissionDeviceTools {
     private fun systemNotify(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "system.notify",
-            title = "发送系统通知",
-            description = "在手机通知栏发布一条 ClicKey 通知提醒用户（参数：title + body）",
+            title = context.getString(R.string.tool_system_notify_title),
+            description = context.getString(R.string.tool_system_notify_desc),
             capability = AiCapability.NOTIFICATIONS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "title" to stringParam("通知标题"),
-                    "body" to stringParam("通知内容（兼容 text）"),
-                    "text" to stringParam("通知内容（兼容旧字段）")
+                    "title" to stringParam(context.getString(R.string.tool_param_notification_title)),
+                    "body" to stringParam(context.getString(R.string.tool_param_notification_body)),
+                    "text" to stringParam(context.getString(R.string.tool_param_notification_text))
                 ),
                 required = listOf("title")
             )
         )
     ) { args, _ ->
-        val title = args.optString("title") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 title")
+        val title = args.optString("title")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "title"))
         val text = args.optString("body") ?: args.optString("text")
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少 body")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_error_missing_arg, "body"))
         if (Build.VERSION.SDK_INT >= 33 && !has(context, Manifest.permission.POST_NOTIFICATIONS)) {
-            return@DeviceTool DeviceToolResult.error("PERMISSION_REQUIRED", "未授予通知权限")
+            return@DeviceTool DeviceToolResult.error(
+                "PERMISSION_REQUIRED",
+                context.getString(R.string.tool_notify_permission_required)
+            )
         }
         val channelId = "openclaw_node"
         if (Build.VERSION.SDK_INT >= 26) {
@@ -1100,19 +1248,33 @@ object PermissionDeviceTools {
             .setAutoCancel(true)
             .build()
         runCatching { NotificationManagerCompat.from(context).notify(id, notif) }.fold(
-            onSuccess = { DeviceToolResult.success("已发送系统通知", buildJsonObject { put("id", id) }) },
-            onFailure = { DeviceToolResult.error("NOTIFY_FAILED", it.message ?: "发送通知失败") }
+            onSuccess = {
+                DeviceToolResult.success(
+                    context.getString(R.string.tool_system_notify_success),
+                    buildJsonObject { put("id", id) }
+                )
+            },
+            onFailure = {
+                DeviceToolResult.error("NOTIFY_FAILED", it.message ?: context.getString(R.string.tool_system_notify_failed))
+            }
         )
     }
 
     private fun photosLatest(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "photos.latest",
-            title = "最近照片",
-            description = "列出相册中最近的照片元数据（不含图片二进制内容）",
+            title = context.getString(R.string.tool_photos_latest_title),
+            description = context.getString(R.string.tool_photos_latest_desc),
             capability = AiCapability.PHOTOS,
             inputSchema = objectSchema(
-                mapOf("limit" to intParam("返回数量上限", default = 10, minimum = 1, maximum = 50))
+                mapOf(
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 10,
+                        minimum = 1,
+                        maximum = 50
+                    )
+                )
             )
         )
     ) { args, _ ->
@@ -1152,19 +1314,27 @@ object PermissionDeviceTools {
                 }
             }
         }
-        DeviceToolResult.success("最近照片 ${items.size} 张", buildJsonObject { put("photos", items) })
+        DeviceToolResult.success(
+            context.getString(R.string.tool_photos_latest_success, items.size),
+            buildJsonObject { put("photos", items) }
+        )
     }
 
-    private fun personalItems(db: AppDatabase) = DeviceTool(
+    private fun personalItems(context: Context, db: AppDatabase) = DeviceTool(
         spec = DeviceToolSpec(
             name = "personal.items",
-            title = "个人事务",
-            description = "读取 ClicKey 内记录的待办事项、笔记与计时器状态。type 可选 all|todo|note|timer，默认 all",
+            title = context.getString(R.string.tool_personal_items_title),
+            description = context.getString(R.string.tool_personal_items_desc),
             capability = AiCapability.PERSONAL,
             inputSchema = objectSchema(
                 mapOf(
-                    "type" to stringParam("可选：all、todo、note、timer，默认 all"),
-                    "limit" to intParam("每类返回条数上限", default = 20, minimum = 1, maximum = 100)
+                    "type" to stringParam(context.getString(R.string.tool_param_personal_type)),
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_per_type_limit),
+                        default = 20,
+                        minimum = 1,
+                        maximum = 100
+                    )
                 )
             )
         )
@@ -1208,11 +1378,20 @@ object PermissionDeviceTools {
             }
 
             val summary = buildString {
-                if (todos.isNotEmpty()) append("待办 ${todos.size} 条；")
-                if (notes.isNotEmpty()) append("笔记 ${notes.size} 条；")
-                if (timerRunning) append("计时器运行中 ${TimerState.format(timerRemaining)} $timerLabel；")
-                else if (timerFinished) append("计时器已完成 $timerLabel；")
-                if (isEmpty()) append("暂无个人事务")
+                if (todos.isNotEmpty()) append(context.getString(R.string.tool_personal_summary_todos, todos.size))
+                if (notes.isNotEmpty()) append(context.getString(R.string.tool_personal_summary_notes, notes.size))
+                if (timerRunning) {
+                    append(
+                        context.getString(
+                            R.string.tool_personal_summary_timer_running,
+                            TimerState.format(timerRemaining),
+                            timerLabel
+                        )
+                    )
+                } else if (timerFinished) {
+                    append(context.getString(R.string.tool_personal_summary_timer_done, timerLabel))
+                }
+                if (isEmpty()) append(context.getString(R.string.tool_personal_summary_empty))
             }
             DeviceToolResult.success(summary, buildJsonObject {
                 if (todos.isNotEmpty()) put("todos", todoArr)

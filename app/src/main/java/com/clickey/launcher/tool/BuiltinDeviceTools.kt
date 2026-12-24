@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AiCapability
 import com.clickey.launcher.data.AppRepository
 import com.clickey.launcher.data.SystemDataSource
@@ -37,17 +38,17 @@ object BuiltinDeviceTools {
         deletionApprover: com.clickey.launcher.cli.ExtensionDeletionApprover
     ): List<DeviceTool> = listOf(
         deviceInfo(context),
-        deviceApps(appRepo),
-        deviceOpenApp(appRepo),
-        calendarEvents(system),
-        calendarAdd(system),
-        calendarDelete(system),
-        calendarUpdate(system),
-        smsSearch(system),
-        callLogSearch(system),
-        contactsSearch(system),
-        notificationsList(),
-        weatherQuery(weatherRepo)
+        deviceApps(context, appRepo),
+        deviceOpenApp(context, appRepo),
+        calendarEvents(context, system),
+        calendarAdd(context, system),
+        calendarDelete(context, system),
+        calendarUpdate(context, system),
+        smsSearch(context, system),
+        callLogSearch(context, system),
+        contactsSearch(context, system),
+        notificationsList(context),
+        weatherQuery(context, weatherRepo)
     ) + PermissionDeviceTools.create(context, system, db) + FileDeviceTools.create(context) + ExtensionDeviceTools.create(
         context, db, settingsRepo, packageManager, instanceManager, deletionApprover
     )
@@ -55,8 +56,8 @@ object BuiltinDeviceTools {
     private fun deviceInfo(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "device.info",
-            title = "设备状态",
-            description = "获取当前时间、时区、设备型号、Android 版本与电量状态",
+            title = context.getString(R.string.tool_device_status_title),
+            description = context.getString(R.string.tool_device_info_desc),
             capability = AiCapability.DEVICE,
             inputSchema = emptyObjectSchema()
         )
@@ -74,7 +75,13 @@ object BuiltinDeviceTools {
             put("ClicKey Node", Build.VERSION.SDK_INT)
             if (pct >= 0) put("batteryPercent", pct)
         }
-        DeviceToolResult.success("当前设备时间 ${data["time"]?.toString()?.trim('"')}", data)
+        DeviceToolResult.success(
+            context.getString(
+                R.string.tool_device_info_success,
+                data["time"]?.toString()?.trim('"').orEmpty()
+            ),
+            data
+        )
     }
 
     private fun appCandidatesJson(candidates: List<com.clickey.launcher.data.AppCandidate>) = buildJsonArray {
@@ -88,16 +95,21 @@ object BuiltinDeviceTools {
         }
     }
 
-    private fun deviceApps(appRepo: AppRepository) = DeviceTool(
+    private fun deviceApps(context: Context, appRepo: AppRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "device.apps",
-            title = "搜索已安装应用",
-            description = "搜索手机应用并返回候选列表（支持中文、拼音、首字母、包名及浏览器/音乐等常见类别）。用户要求打开应用时，必须先调用本工具查询候选，由你判断目标后再调用 device.openApp(packageName=...) 打开",
+            title = context.getString(R.string.tool_device_apps_title),
+            description = context.getString(R.string.tool_device_apps_desc),
             capability = AiCapability.APPS,
             inputSchema = objectSchema(
                 mapOf(
-                    "query" to stringParam("应用名称、拼音/首字母或包名关键词，如 微信、wx、weixin；留空返回最近/全部应用"),
-                    "limit" to intParam("返回数量上限", default = 8, minimum = 1, maximum = 20)
+                    "query" to stringParam(context.getString(R.string.tool_param_app_query)),
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 8,
+                        minimum = 1,
+                        maximum = 20
+                    )
                 )
             )
         )
@@ -124,25 +136,25 @@ object BuiltinDeviceTools {
         }
         val count = arr.size
         val summary = when {
-            query.isBlank() -> "返回 $count 个应用（按最近使用排序）。如需打开，请根据用户意图选择 packageName 调用 device.openApp(packageName=...)。"
-            count == 0 -> "未找到匹配「$query」的应用。请尝试更短的关键词或拼音首字母重新调用 device.apps，或留空 query 查看应用列表；确认 packageName 后再调用 device.openApp。"
-            else -> "找到 $count 个匹配「$query」的候选应用。请判断最符合用户意图的目标，再调用 device.openApp(packageName=...) 打开。"
+            query.isBlank() -> context.getString(R.string.tool_device_apps_recent, count)
+            count == 0 -> context.getString(R.string.tool_device_apps_not_found, query)
+            else -> context.getString(R.string.tool_device_apps_matches, count, query)
         }
         DeviceToolResult.success(summary, arr)
     }
 
-    private fun deviceOpenApp(appRepo: AppRepository) = DeviceTool(
+    private fun deviceOpenApp(context: Context, appRepo: AppRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "device.openApp",
-            title = "打开应用",
-            description = "打开指定手机应用。必须先调用 device.apps 搜索候选，确认目标后传 packageName 调用本工具；若只传 query 且匹配到多个候选，将返回 NEED_DISAMBIGUATION 及候选列表而不打开，需你再按 packageName 调用。可选 url 参数：传入网址时通过 ACTION_VIEW 让目标应用打开该链接（如 Chrome 打开指定网页），不传则只启动应用主界面",
+            title = context.getString(R.string.tool_device_open_app_title),
+            description = context.getString(R.string.tool_device_open_app_desc),
             capability = AiCapability.APPS,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "packageName" to stringParam("从 device.apps 候选结果中选定的应用包名，如 com.tencent.mm"),
-                    "query" to stringParam("应用名称关键词；仅在能唯一确定目标时使用，多候选时不会自动打开"),
-                    "url" to stringParam("可选网址，如 https://example.com；传入后通过 ACTION_VIEW 让目标应用打开该链接，不传则只启动应用")
+                    "packageName" to stringParam(context.getString(R.string.tool_param_package_name)),
+                    "query" to stringParam(context.getString(R.string.tool_param_app_query_keyword)),
+                    "url" to stringParam(context.getString(R.string.tool_param_open_url))
                 )
             )
         )
@@ -158,29 +170,36 @@ object BuiltinDeviceTools {
         val target = when (resolution) {
             is com.clickey.launcher.data.AppOpenResolution.Single -> resolution.app
             is com.clickey.launcher.data.AppOpenResolution.Multiple -> {
-                val brief = resolution.candidates.joinToString("、") { "${it.app.label}(${it.app.packageName})" }
+                val brief = resolution.candidates.joinToString(
+                    context.getString(R.string.tool_common_list_separator)
+                ) { "${it.app.label}(${it.app.packageName})" }
                 return@DeviceTool DeviceToolResult.error(
                     "NEED_DISAMBIGUATION",
-                    "「${resolution.query}」匹配到多个候选应用，尚未打开：$brief。请判断用户指的是哪一个，再次调用 device.openApp(packageName=对应包名) 打开。",
+                    context.getString(R.string.tool_open_app_need_disambiguation, resolution.query, brief),
                     appCandidatesJson(resolution.candidates)
                 )
             }
             is com.clickey.launcher.data.AppOpenResolution.NotFound -> return@DeviceTool when {
                 resolution.query.isBlank() -> DeviceToolResult.error(
-                    "INVALID_ARGS", "请提供 packageName 或 query；建议先调用 device.apps 搜索候选应用"
+                    "INVALID_ARGS", context.getString(R.string.tool_open_app_missing_args)
                 )
                 pkg.isNotBlank() -> DeviceToolResult.error(
-                    "APP_NOT_FOUND", "未找到包名为 ${resolution.query} 的可启动应用，请调用 device.apps 核对包名"
+                    "APP_NOT_FOUND", context.getString(R.string.tool_open_app_package_not_found, resolution.query)
                 )
                 else -> DeviceToolResult.error(
-                    "APP_NOT_FOUND", "未找到匹配「${resolution.query}」的可启动应用，未执行打开。请调用 device.apps 更换关键词或留空 query 查看应用列表后再试"
+                    "APP_NOT_FOUND", context.getString(R.string.tool_open_app_not_found, resolution.query)
                 )
             }
         }
         if (appRepo.launch(target.packageName, url = url.ifBlank { null })) {
-            val action = if (url.isNotBlank()) "并打开链接" else ""
+            val action = if (url.isNotBlank()) context.getString(R.string.tool_open_app_action_with_url) else ""
             DeviceToolResult.success(
-                "已打开应用「${target.label}」(${target.packageName})$action",
+                context.getString(
+                    R.string.tool_open_app_success,
+                    target.label,
+                    target.packageName,
+                    action
+                ),
                 buildJsonObject {
                     put("label", target.label)
                     put("packageName", target.packageName)
@@ -188,20 +207,33 @@ object BuiltinDeviceTools {
                 }
             )
         } else {
-            DeviceToolResult.error("LAUNCH_FAILED", "无法启动应用「${target.label}」(${target.packageName})")
+            DeviceToolResult.error(
+                "LAUNCH_FAILED",
+                context.getString(R.string.tool_open_app_failed, target.label, target.packageName)
+            )
         }
     }
 
-    private fun calendarEvents(system: SystemDataSource) = DeviceTool(
+    private fun calendarEvents(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "calendar.events",
-            title = "查询日程",
-            description = "查询今天起未来 N 天内的日历日程",
+            title = context.getString(R.string.tool_calendar_events_title),
+            description = context.getString(R.string.tool_calendar_events_desc),
             capability = AiCapability.CALENDAR,
             inputSchema = objectSchema(
                 mapOf(
-                    "days" to intParam("查询未来天数（含今天）", default = 1, minimum = 1, maximum = 30),
-                    "limit" to intParam("返回数量上限", default = 8, minimum = 1, maximum = 20)
+                    "days" to intParam(
+                        context.getString(R.string.tool_param_days),
+                        default = 1,
+                        minimum = 1,
+                        maximum = 30
+                    ),
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 8,
+                        minimum = 1,
+                        maximum = 20
+                    )
                 )
             )
         )
@@ -219,41 +251,60 @@ object BuiltinDeviceTools {
                 })
             }
         }
-        DeviceToolResult.success("未来 $days 天共有 ${events.size} 条日程", arr)
+        DeviceToolResult.success(
+            context.getString(R.string.tool_calendar_events_success, events.size, days),
+            arr
+        )
     }
 
-    private fun calendarAdd(system: SystemDataSource) = DeviceTool(
+    private fun calendarAdd(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "calendar.add",
-            title = "添加日程",
-            description = "在系统日历中创建一条新日程（写操作）。start 必填，end 和 durationMinutes 二选一。",
+            title = context.getString(R.string.tool_calendar_add_title),
+            description = context.getString(R.string.tool_calendar_add_desc),
             capability = AiCapability.CALENDAR,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "title" to stringParam("日程标题"),
-                    "start" to stringParam("开始时间，格式 yyyy-MM-dd HH:mm:ss / yyyy-MM-dd HH:mm / HH:mm / 毫秒时间戳"),
-                    "end" to stringParam("结束时间，格式同 start（与 durationMinutes 二选一，优先用 end）"),
-                    "durationMinutes" to intParam("持续分钟数，默认 60", default = 60, minimum = 5, maximum = 1440)
+                    "title" to stringParam(context.getString(R.string.tool_param_event_title)),
+                    "start" to stringParam(context.getString(R.string.tool_param_start_time)),
+                    "end" to stringParam(context.getString(R.string.tool_param_end_time)),
+                    "durationMinutes" to intParam(
+                        context.getString(R.string.tool_param_duration_minutes),
+                        default = 60,
+                        minimum = 5,
+                        maximum = 1440
+                    )
                 ),
                 required = listOf("title", "start")
             )
         )
     ) { args, _ ->
-        val title = args.optString("title") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少日程标题 title")
-        val startText = args.optString("start") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少开始时间 start")
+        val title = args.optString("title")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_calendar_missing_title))
+        val startText = args.optString("start")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_calendar_missing_start))
         val start = system.parseDateTime(startText)
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "无法解析时间: $startText")
+            ?: return@DeviceTool DeviceToolResult.error(
+                "INVALID_ARGS",
+                context.getString(R.string.tool_calendar_parse_time_failed, startText)
+            )
         val endText = args.optString("end")
         val end = if (endText.isNullOrBlank()) {
             null
         } else {
             system.parseDateTime(endText)
-                ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "无法解析结束时间: $endText")
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "INVALID_ARGS",
+                    context.getString(R.string.tool_calendar_parse_end_failed, endText)
+                )
         }
         val duration = args.optInt("durationMinutes", 60).coerceIn(5, 1440)
         val eventId = system.addCalendarEvent(title.take(MAX_TEXT), start, duration, end)
-            ?: return@DeviceTool DeviceToolResult.error("WRITE_FAILED", "创建日程失败，请检查日历写权限或是否存在可用日历账户")
+            ?: return@DeviceTool DeviceToolResult.error(
+                "WRITE_FAILED",
+                context.getString(R.string.tool_calendar_add_failed)
+            )
         val actualEnd = end ?: (start + duration * 60_000L)
         val payload = buildJsonObject {
             put("id", eventId)
@@ -261,81 +312,114 @@ object BuiltinDeviceTools {
             put("start", timeFmt.format(Date(start)))
             put("end", timeFmt.format(Date(actualEnd)))
         }
-        DeviceToolResult.success("已创建日程「$title」，ID=$eventId，${timeFmt.format(Date(start))} → ${timeFmt.format(Date(actualEnd))}", payload)
+        DeviceToolResult.success(
+            context.getString(
+                R.string.tool_calendar_add_success,
+                title,
+                eventId,
+                timeFmt.format(Date(start)),
+                timeFmt.format(Date(actualEnd))
+            ),
+            payload
+        )
     }
 
-    private fun calendarDelete(system: SystemDataSource) = DeviceTool(
+    private fun calendarDelete(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "calendar.delete",
-            title = "删除日程",
-            description = "根据日程 ID 删除一条系统日历日程（写操作）",
+            title = context.getString(R.string.tool_calendar_delete_title),
+            description = context.getString(R.string.tool_calendar_delete_desc),
             capability = AiCapability.CALENDAR,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "eventId" to intParam("要删除的日程 ID（来自 calendar.events 返回的 id）")
+                    "eventId" to intParam(context.getString(R.string.tool_param_event_id_delete))
                 ),
                 required = listOf("eventId")
             )
         )
     ) { args, _ ->
-        val eventId = args.optLong("eventId") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少日程 ID eventId")
+        val eventId = args.optLong("eventId")
+            ?: return@DeviceTool DeviceToolResult.error(
+                "INVALID_ARGS",
+                context.getString(R.string.tool_calendar_missing_event_id)
+            )
         if (system.deleteCalendarEvent(eventId)) {
-            DeviceToolResult.success("已删除日程 ID=$eventId")
+            DeviceToolResult.success(context.getString(R.string.tool_calendar_delete_success, eventId))
         } else {
-            DeviceToolResult.error("DELETE_FAILED", "删除日程失败，ID 可能不存在或无写权限")
+            DeviceToolResult.error("DELETE_FAILED", context.getString(R.string.tool_calendar_delete_failed))
         }
     }
 
-    private fun calendarUpdate(system: SystemDataSource) = DeviceTool(
+    private fun calendarUpdate(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "calendar.update",
-            title = "更新日程",
-            description = "修改已存在的日程（写操作）。至少提供一个要改的字段：title/start/end。",
+            title = context.getString(R.string.tool_calendar_update_title),
+            description = context.getString(R.string.tool_calendar_update_desc),
             capability = AiCapability.CALENDAR,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "eventId" to intParam("要修改的日程 ID（来自 calendar.events 返回的 id）"),
-                    "title" to stringParam("新标题"),
-                    "start" to stringParam("新开始时间，格式 yyyy-MM-dd HH:mm:ss / HH:mm / 毫秒时间戳"),
-                    "end" to stringParam("新结束时间，格式同 start")
+                    "eventId" to intParam(context.getString(R.string.tool_param_event_id_update)),
+                    "title" to stringParam(context.getString(R.string.tool_param_new_title)),
+                    "start" to stringParam(context.getString(R.string.tool_param_new_start)),
+                    "end" to stringParam(context.getString(R.string.tool_param_new_end))
                 ),
                 required = listOf("eventId")
             )
         )
     ) { args, _ ->
-        val eventId = args.optLong("eventId") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少日程 ID eventId")
+        val eventId = args.optLong("eventId")
+            ?: return@DeviceTool DeviceToolResult.error(
+                "INVALID_ARGS",
+                context.getString(R.string.tool_calendar_missing_event_id)
+            )
         val title = args.optString("title")?.takeIf { it.isNotBlank() }
         val startText = args.optString("start")?.takeIf { it.isNotBlank() }
         val start = startText?.let {
-            system.parseDateTime(it) ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "无法解析开始时间: $it")
+            system.parseDateTime(it)
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "INVALID_ARGS",
+                    context.getString(R.string.tool_calendar_parse_start_failed, it)
+                )
         }
         val endText = args.optString("end")?.takeIf { it.isNotBlank() }
         val end = endText?.let {
-            system.parseDateTime(it) ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "无法解析结束时间: $it")
+            system.parseDateTime(it)
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "INVALID_ARGS",
+                    context.getString(R.string.tool_calendar_parse_end_failed, it)
+                )
         }
         if (title == null && start == null && end == null) {
-            return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "至少提供一个要改的字段：title/start/end")
+            return@DeviceTool DeviceToolResult.error(
+                "INVALID_ARGS",
+                context.getString(R.string.tool_calendar_update_no_fields)
+            )
         }
         val ok = system.updateCalendarEvent(eventId, title, start, end)
         if (ok) {
-            DeviceToolResult.success("已更新日程 ID=$eventId")
+            DeviceToolResult.success(context.getString(R.string.tool_calendar_update_success, eventId))
         } else {
-            DeviceToolResult.error("UPDATE_FAILED", "更新日程失败，ID 可能不存在或无写权限")
+            DeviceToolResult.error("UPDATE_FAILED", context.getString(R.string.tool_calendar_update_failed))
         }
     }
 
-    private fun smsSearch(system: SystemDataSource) = DeviceTool(
+    private fun smsSearch(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "sms.search",
-            title = "查询短信",
-            description = "读取最近的短信列表，可选择只看未读",
+            title = context.getString(R.string.tool_sms_search_title),
+            description = context.getString(R.string.tool_sms_list_desc),
             capability = AiCapability.SMS,
             inputSchema = objectSchema(
                 mapOf(
-                    "limit" to intParam("返回数量上限", default = 5, minimum = 1, maximum = 20),
-                    "unreadOnly" to booleanParam("是否只返回未读短信", default = false)
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 5,
+                        minimum = 1,
+                        maximum = 20
+                    ),
+                    "unreadOnly" to booleanParam(context.getString(R.string.tool_param_unread_only), default = false)
                 )
             )
         )
@@ -354,17 +438,24 @@ object BuiltinDeviceTools {
                 })
             }
         }
-        DeviceToolResult.success("返回 ${list.size} 条短信", arr)
+        DeviceToolResult.success(context.getString(R.string.tool_sms_search_success_count, list.size), arr)
     }
 
-    private fun callLogSearch(system: SystemDataSource) = DeviceTool(
+    private fun callLogSearch(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "callLog.search",
-            title = "查询通话记录",
-            description = "读取最近的通话记录",
+            title = context.getString(R.string.tool_call_log_title),
+            description = context.getString(R.string.tool_call_log_desc),
             capability = AiCapability.CALLS,
             inputSchema = objectSchema(
-                mapOf("limit" to intParam("返回数量上限", default = 5, minimum = 1, maximum = 20))
+                mapOf(
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 5,
+                        minimum = 1,
+                        maximum = 20
+                    )
+                )
             )
         )
     ) { args, _ ->
@@ -381,25 +472,31 @@ object BuiltinDeviceTools {
                 })
             }
         }
-        DeviceToolResult.success("返回 ${list.size} 条通话记录", arr)
+        DeviceToolResult.success(context.getString(R.string.tool_call_log_success, list.size), arr)
     }
 
-    private fun contactsSearch(system: SystemDataSource) = DeviceTool(
+    private fun contactsSearch(context: Context, system: SystemDataSource) = DeviceTool(
         spec = DeviceToolSpec(
             name = "contacts.search",
-            title = "搜索联系人",
-            description = "按姓名或电话号码搜索通讯录联系人",
+            title = context.getString(R.string.tool_contacts_search_title),
+            description = context.getString(R.string.tool_contacts_search_desc),
             capability = AiCapability.CONTACTS,
             inputSchema = objectSchema(
                 mapOf(
-                    "query" to stringParam("姓名或号码关键词"),
-                    "limit" to intParam("返回数量上限", default = 5, minimum = 1, maximum = 20)
+                    "query" to stringParam(context.getString(R.string.tool_param_contact_query)),
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 5,
+                        minimum = 1,
+                        maximum = 20
+                    )
                 ),
                 required = listOf("query")
             )
         )
     ) { args, _ ->
-        val query = args.optString("query") ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少搜索关键词 query")
+        val query = args.optString("query")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.tool_contacts_missing_query))
         val limit = args.optInt("limit", 5).coerceIn(1, 20)
         val matches = system.loadContacts().filter {
             it.name.contains(query, ignoreCase = true) || it.phoneNumber.contains(query)
@@ -407,17 +504,24 @@ object BuiltinDeviceTools {
         val arr = buildJsonArray {
             matches.forEach { add(buildJsonObject { put("name", it.name.take(60)); put("number", it.phoneNumber) }) }
         }
-        DeviceToolResult.success("找到 ${matches.size} 个联系人", arr)
+        DeviceToolResult.success(context.getString(R.string.tool_contacts_search_success, matches.size), arr)
     }
 
-    private fun notificationsList() = DeviceTool(
+    private fun notificationsList(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "notifications.list",
-            title = "当前通知",
-            description = "读取手机通知栏当前活跃的通知摘要",
+            title = context.getString(R.string.tool_notifications_list_title),
+            description = context.getString(R.string.tool_notifications_list_desc),
             capability = AiCapability.NOTIFICATIONS,
             inputSchema = objectSchema(
-                mapOf("limit" to intParam("返回数量上限", default = 8, minimum = 1, maximum = 20))
+                mapOf(
+                    "limit" to intParam(
+                        context.getString(R.string.tool_param_result_limit),
+                        default = 8,
+                        minimum = 1,
+                        maximum = 20
+                    )
+                )
             )
         )
     ) { args, _ ->
@@ -437,28 +541,44 @@ object BuiltinDeviceTools {
                 })
             }
         }
-        DeviceToolResult.success("当前共有 ${NotificationState.notifications.value.size} 条活跃通知，返回 ${list.size} 条", arr)
+        DeviceToolResult.success(
+            context.getString(
+                R.string.tool_notifications_list_success,
+                NotificationState.notifications.value.size,
+                list.size
+            ),
+            arr
+        )
     }
 
-    private fun weatherQuery(weatherRepo: WeatherRepository) = DeviceTool(
+    private fun weatherQuery(context: Context, weatherRepo: WeatherRepository) = DeviceTool(
         spec = DeviceToolSpec(
             name = "weather.query",
-            title = "查询天气",
-            description = "查询当前已设置城市的实时天气，或指定城市查询",
+            title = context.getString(R.string.tool_weather_query_title),
+            description = context.getString(R.string.tool_weather_query_desc),
             capability = null,
             inputSchema = objectSchema(
-                mapOf("city" to stringParam("可选：要查询的城市名，留空使用当前城市"))
+                mapOf("city" to stringParam(context.getString(R.string.tool_param_city)))
             )
         )
     ) { args, _ ->
         val city = args.optString("city")
         val info = if (city != null) {
-            weatherRepo.setCity(city).getOrElse { return@DeviceTool DeviceToolResult.error("WEATHER_FAILED", it.message ?: "天气查询失败") }
+            weatherRepo.setCity(city).getOrElse {
+                return@DeviceTool DeviceToolResult.error(
+                    "WEATHER_FAILED",
+                    it.message ?: context.getString(R.string.tool_weather_failed)
+                )
+            }
         } else {
-            weatherRepo.weather.value ?: return@DeviceTool DeviceToolResult.error("NO_CITY", "尚未设置天气城市，请提供 city 参数")
+            weatherRepo.weather.value
+                ?: return@DeviceTool DeviceToolResult.error(
+                    "NO_CITY",
+                    context.getString(R.string.tool_weather_no_city)
+                )
         }
         DeviceToolResult.success(
-            "${info.city}当前${info.summary}",
+            context.getString(R.string.tool_weather_success, info.city, info.summary),
             buildJsonObject { put("city", info.city); put("weather", info.summary); put("tempC", info.tempC) }
         )
     }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import com.clickey.launcher.R
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.charset.StandardCharsets
@@ -24,13 +25,18 @@ object PdfDocumentReader {
     private const val MAX_INFLATED_STREAM = 4 * 1024 * 1024
 
     fun extract(context: Context, file: File, maxChars: Int = 50_000, maxRenderPages: Int = 3): PdfExtraction {
-        if (!file.isFile) return PdfExtraction(0, "", false, emptyList(), "文件不存在")
+        if (!file.isFile) {
+            return PdfExtraction(0, "", false, emptyList(), context.getString(R.string.data_pdf_err_file_not_found))
+        }
         val pageCount = runCatching {
             ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
                 PdfRenderer(pfd).use { it.pageCount }
             }
         }.getOrElse { e ->
-            return PdfExtraction(0, "", false, emptyList(), e.message ?: "无法打开 PDF（可能已加密或损坏）")
+            return PdfExtraction(
+                0, "", false, emptyList(),
+                e.message ?: context.getString(R.string.data_pdf_err_open_failed)
+            )
         }
 
         val bytes = file.inputStream().use { input ->
