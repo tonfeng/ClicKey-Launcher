@@ -1,71 +1,80 @@
 # ClicKey Launcher
 
-面向实体按键小屏安卓机（如 Unihertz Titan 2）的桌面替代品：Kotlin + Jetpack Compose 编写，把「桌面 + 内嵌键盘 + AI 助理 + 设备能力工具」做成一个可以脱离触屏使用的启动器。
+**English** | [简体中文](README.zh-CN.md)
 
-- 包名 `com.clickey.launcher`，minSdk 26，targetSdk 35，单模块 `:app`
-- 无第三方账号体系，配置全部落在本机（DataStore），不上传云端
+A home-screen replacement for small-screen Android phones with a physical keyboard (such as Unihertz Titan 2).
+Written in Kotlin + Jetpack Compose, it turns "launcher + built-in keyboard + AI assistant + device tools" into
+a launcher you can drive without the touchscreen.
 
-## 功能
+- Inspired by BBkey and Minimal OS, with a different take on the CLI layer
+- No third-party account system: all configuration stays on the device (DataStore) and is never uploaded
 
-- **桌面**：应用列表、收藏、天气、日期，可调字号与键盘行高，适配实体键盘机型
-- **内嵌键盘**：全键盘输入，支持中文联想与长按符号，可关闭改用系统输入法
-- **AI 助理**：接入 OpenClaw 或本地 CLI 运行时，支持会话、提醒、语音便签；模型可调用设备能力工具（见下）
-- **设备能力工具**：设备状态/健康、通讯录新增、短信搜索与发送、定位、相机拍照与录像、通知操作、系统通知、相册、个人条目
-- **通知转发**：把系统通知按会话转发给 AI 助理，可静音指定会话
-- **语音便签**：「Func1」键按住说话，锁屏/熄屏状态随消息一起交给助理
-- **定位缓存**：后台前台服务定时刷新定位，写入本地缓存供工具直接读取；支持接入独立的高德定位插件（见下）
-- **CLI 扩展**：以扩展包形式安装的外部能力（`runtime: "node"` / `"apk"`），AI 可创建并调用
+## Features
 
-## 构建
+- **Home screen**: app list, favorites, weather and date, adjustable font scale and keyboard row height for keyboard phones
+- **Built-in English keyboard**: a simple full keyboard for devices without one, with long-press shortcuts for symbols
+- **Custom personal modules**: a deliberately simplified todo list and calendar, so everyday use stays simple
+- **AI assistant**: works with OpenClaw or a local CLI runtime; sessions, reminders and voice input; the model can call the device tools below
+- **Device tools**: device status/health, contact creation, SMS search and send, location, photo and video capture, notification actions, system notifications, photo library, personal-module management
+- **Notification forwarding**: forward system notifications to the AI assistant, per session
+- **Voice input**: speech through the digital-assistant service, handed to the AI assistant; on Unihertz Titan 2 the side PTT key is supported for quick voice capture
+- **Location cache**: a foreground service refreshes the location periodically and stores it locally, so tools can read it directly
+- **CLI extensions**: external capabilities installed as extension packages (`runtime: "node"` / `"apk"`), which the AI can create and call
 
-需要 JDK 17 与 Android SDK（`local.properties` 里配置 `sdk.dir`）。
+## Build
+
+Requires JDK 17 and the Android SDK (`sdk.dir` in `local.properties`). minSdk 26, targetSdk 35.
 
 ```bash
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-debug 变体带 `.debug` 后缀（`com.clickey.launcher.debug`），可与正式包并存。
+Debug builds carry the `.debug` suffix (`com.clickey.launcher.debug`) and can be installed alongside a release build.
 
-## 权限与隐私
+## Permissions and privacy
 
-应用按需申请以下权限，均可在系统设置里随时撤回：
+Permissions are requested as needed. Each of them can be limited to on-device use or exposed to the AI, and can be
+revoked in the system settings at any time:
 
-- 定位（含后台）：供 `location.get` 工具与定位缓存使用；取不到新点时会如实显示「无新定位 · 缓存 HH:mm」
-- 相机、麦克风：拍照/录像与语音便签
-- 通讯录、短信：仅在 AI 工具被调用时读写，不做批量上传
-- 通知使用权：用于把通知转发给 AI 助理
+- Location: used by the `location.get` tool and the location cache; with the persistent notification enabled, location is refreshed in the background
+- Camera and microphone: photo/video capture and voice notes
+- Contacts and SMS: read and written only when an AI tool is invoked
+- Notification access: forwarding notifications to the AI assistant
 
-定位坐标只在本机缓存，并在 AI 工具被调用时随工具结果发送给用户自己配置的 AI 服务；
-不会发送给本项目作者或任何第三方。
+Location is cached on the device only, and is sent to the AI service you configured as part of tool results.
+None of this data is sent to the project author or any other third party.
 
-## 定位插件
+## Location plugin
 
-国内网络下系统的 network provider 依赖 Google 后端，室内基本拿不到定位。可以把高德定位能力装成独立插件 APK，
-由本应用跨应用调用，Key 与权限都留在插件侧：
+In mainland China, when GMS-based network location is unavailable, you can install a location plugin that follows
+this app's contract. The AMap implementation ships as a standalone plugin APK that this app calls across apps:
 
-- 插件独立仓库：`clickey-location-plugin`（`com.clickey.locationplugin`）
-- 契约与设计说明：[docs/location-plugin-apk.md](docs/location-plugin-apk.md)
+- Plugin repository: `clickey-location-plugin` (`com.clickey.locationplugin`)
+- Contract and design notes: [docs/location-plugin-apk.md](docs/location-plugin-apk.md)
 
-## 目录结构
+Set the plugin's location permission to "Allow all the time", otherwise the system blocks Wi-Fi scanning while the
+plugin runs in the background and network positioning falls back to stale results.
+
+## Project layout
 
 ```
-app/                应用主体
+app/                application
   src/main/java/com/clickey/launcher/
-    ui/             Compose 界面（桌面、设置、抽屉）
-    assistant/      AI 助理与会话
-    cli/            扩展包、安装、运行时
-    openclaw/       OpenClaw 客户端与协议
-    service/        前台服务（定位、通知监听、定时器）
-    tool/           设备能力工具
-    data/           DataStore、Room、系统数据源
-docs/               设计与契约文档
-design/             图标等设计脚本
+    ui/             Compose UI (home screen, settings, drawer)
+    assistant/      AI assistant and sessions
+    cli/            extension packages, installation, runtime
+    openclaw/       OpenClaw client and protocol
+    service/        foreground services (location, notification listener, timers)
+    tool/           device-capability tools
+    data/           DataStore, Room, system data sources
+docs/               design and contract documents
+design/             design scripts such as app icons
 ```
 
-## 许可证
+## License
 
-本仓库源代码以 MIT 许可发布，见 [LICENSE](LICENSE)。
+Source code in this repository is released under the MIT license, see [LICENSE](LICENSE).
 
-`app/src/main/jniLibs/**` 内的 Node.js 运行时、高德定位 SDK（`com.amap.api:location`）等第三方组件
-遵循各自许可，**不在 MIT 许可范围内**；应用内「设置 → 系统与权限 → 开源许可」列出了这些声明。
+Third-party components keep their own licenses and are **not** covered by MIT. The in-app
+"Settings → System & permissions → Open source licenses" entry lists them.
