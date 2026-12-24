@@ -10,3 +10,6 @@
 .cxx/
 app/build/
 /openclaw-android/
+
+# 构建产物不入库，统一放到 GitHub Release 附件
+/*.apk
