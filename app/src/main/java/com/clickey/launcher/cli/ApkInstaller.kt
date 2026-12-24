@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
+import com.clickey.launcher.R
 import java.io.File
 
 /**
@@ -31,7 +32,7 @@ object ApkInstaller {
 
     /** 提交安装会话，返回会话 id；真正的结果通过 [ACTION_RESULT] 广播回来。 */
     fun install(context: Context, apk: File): Int {
-        require(apk.isFile) { "APK 不存在: ${apk.path}" }
+        require(apk.isFile) { context.getString(R.string.rt_apk_not_found, apk.path) }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         packageNameOf(context, apk)?.let { params.setAppPackageName(it) }
         val installer = context.packageManager.packageInstaller

@@ -8,6 +8,7 @@ import com.clickey.launcher.data.OcOutboxEntity
 import com.clickey.launcher.data.OcSessionEntity
 import com.clickey.launcher.data.SettingsRepository
 import androidx.room.withTransaction
+import com.clickey.launcher.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +37,8 @@ class OpenClawRepository(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val dao: OcCacheDao get() = db.ocCacheDao()
     private val flushMutex = Mutex()
+
+    private fun str(resId: Int, vararg args: Any?): String = appContext.getString(resId, *args)
 
     /** 活动总结主动刷新：每会话限流记录 + 同时只跑一批 */
     private val summaryEnsureAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -255,7 +258,9 @@ class OpenClawRepository(
 
     suspend fun pairFromCode(rawCode: String): Result<OpenClawPairing> {
         val parsed = OpenClawPairingParser.parse(rawCode)
-            ?: return Result.failure(IllegalArgumentException("无法识别的配对码或 Gateway 地址"))
+            ?: return Result.failure(
+                IllegalArgumentException(str(R.string.core_oc_pairing_code_invalid))
+            )
         _pairingInProgress.value = true
         return try {
             // 先保存地址与凭据，设备审批等待期间也能自动重连
@@ -273,8 +278,12 @@ class OpenClawRepository(
             } else {
                 val detail = client.lastError.value
                     ?: client.nodeLastError.value
-                    ?: client.statusText.value.takeIf { it.isNotBlank() && it != "正在重连…" && it != "未连接" }
-                    ?: "连接失败，请检查 Gateway 或等待设备审批"
+                    ?: client.statusText.value.takeIf {
+                        it.isNotBlank() &&
+                            it != str(R.string.core_oc_status_reconnecting) &&
+                            it != str(R.string.core_oc_status_not_connected)
+                    }
+                    ?: str(R.string.core_oc_pairing_failed_hint)
                 Result.failure(IllegalStateException(detail))
             }
         } finally {
@@ -427,7 +436,7 @@ class OpenClawRepository(
         )
         if (!client.isReady) {
             dao.enqueueOutbox(OcOutboxEntity(idempotency, sessionKey, trimmed, attachmentsJson, now))
-            _lastError.value = "当前离线，消息已加入发件箱"
+            _lastError.value = str(R.string.core_oc_offline_message_queued)
             return false
         }
         return try {
@@ -510,7 +519,7 @@ class OpenClawRepository(
             "aborted", "error" -> {
                 if (ev.state == "error") {
                     val err = ev.error
-                    _lastError.value = err ?: "会话错误"
+                    _lastError.value = err ?: str(R.string.core_oc_session_error)
                 }
                 _streaming.value = _streaming.value - ev.sessionKey
                 _activeRuns.value = _activeRuns.value - ev.sessionKey
@@ -520,7 +529,7 @@ class OpenClawRepository(
 
     suspend fun shareFileToSession(sessionKey: String, fileName: String, mimeType: String, bytes: ByteArray, caption: String) {
         val maxBytes = client.hello.value?.maxAttachmentBytes ?: (10L * 1024 * 1024)
-        require(bytes.size <= maxBytes) { "文件超过 Gateway 附件大小限制" }
+        require(bytes.size <= maxBytes) { str(R.string.core_oc_attachment_too_large) }
         val attachment = buildJsonObject {
             put("type", "file")
             put("fileName", fileName)
@@ -529,11 +538,12 @@ class OpenClawRepository(
             put("content", android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP))
         }
         val arr = kotlinx.serialization.json.JsonArray(listOf(attachment))
-        val ok = sendMessage(sessionKey, caption.ifBlank { "请查看附件：$fileName" }, arr.toString())
+        val ok = sendMessage(sessionKey, caption.ifBlank { str(R.string.core_oc_attachment_prompt, fileName) }, arr.toString())
         if (!ok && client.isReady) error(client.lastErrorOrDefault())
     }
 
-    private fun OpenClawClient.lastErrorOrDefault() = statusText.value.ifBlank { "发送失败" }
+    private fun OpenClawClient.lastErrorOrDefault() =
+        statusText.value.ifBlank { str(R.string.core_oc_send_failed) }
 
     private fun OcSessionEntity.toDomain() = OcSession(
         key = key,

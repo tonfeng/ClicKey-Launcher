@@ -1,6 +1,7 @@
 package com.clickey.launcher.openclaw
 
 import android.util.Base64
+import com.clickey.launcher.R
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -152,9 +153,9 @@ suspend fun OpenClawClient.cronList(includeDisabled: Boolean = true): List<OcCro
         val schedule = obj.obj("schedule")
         val scheduleText = when (schedule?.get("kind").str()) {
             "cron" -> "cron: ${schedule?.get("expr").str().orEmpty()}"
-            "every" -> "每 ${((schedule?.get("everyMs").long() ?: 0L) / 1000)}s"
-            "at" -> "单次: ${schedule?.get("at").str().orEmpty()}"
-            else -> schedule?.get("kind").str() ?: "未知"
+            "every" -> str(R.string.core_cron_every, (schedule?.get("everyMs").long() ?: 0L) / 1000)
+            "at" -> str(R.string.core_cron_once, schedule?.get("at").str().orEmpty())
+            else -> schedule?.get("kind").str() ?: str(R.string.core_cron_unknown_schedule)
         }
         val payload = obj.obj("payload")
         val state = obj.obj("state")

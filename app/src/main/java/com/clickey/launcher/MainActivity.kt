@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -266,7 +267,12 @@ private fun LauncherRoot(vm: LauncherViewModel, state: LauncherUiState) {
                         settings.localMode -> ""
                         settings.aiRuntimeMode == com.clickey.launcher.data.AiRuntimeMode.OPENCLAW -> "Claw"
                         else -> {
-                            val alias = settings.activeCliAlias.ifBlank { "未选择" }
+                            val selectedAlias = settings.activeCliAlias
+                            val alias = if (selectedAlias.isBlank()) {
+                                stringResource(R.string.core_not_selected)
+                            } else {
+                                selectedAlias
+                            }
                             val model = settings.cliAuths[settings.activeCliAlias]?.modelName?.takeIf { it.isNotBlank() }
                             model ?: alias
                         }

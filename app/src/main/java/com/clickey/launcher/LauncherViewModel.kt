@@ -88,7 +88,7 @@ data class LauncherUiState(
     val screen: Screen = Screen.HOME,
     val editingCliAlias: String = "",
     val cliText: String = "",
-    val history: List<CliHistoryEntry> = listOf(CliHistoryEntry.Text("输入 /help 查看指令，直接打字搜索应用")),
+    val history: List<CliHistoryEntry> = emptyList(),
     val allApps: List<AppInfo> = emptyList(),
     val filteredApps: List<AppInfo> = emptyList(),
     val selectedIndex: Int = 0,
@@ -98,7 +98,7 @@ data class LauncherUiState(
     val nextEvent: String = "",
     val settings: LauncherSettings = LauncherSettings(),
     val ocState: OcConnectionState = OcConnectionState.DISCONNECTED,
-    val ocStatusText: String = "未配置",
+    val ocStatusText: String = "",
     val executing: Boolean = false,
     val executingCommand: String = "",
     val executingIsAi: Boolean = false,
@@ -160,13 +160,19 @@ data class LauncherUiState(
 
 class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private val clickey = app as ClicKeyApp
+    private fun str(resId: Int, vararg args: Any?): String = clickey.getString(resId, *args)
     private val clockFmt = SimpleDateFormat("HH:mm", Locale.getDefault())
     private val dateFmt = SimpleDateFormat(
         if (Locale.getDefault().language == Locale.CHINESE.language) "EEEE, M月d日" else "EEEE, MMM d",
         Locale.getDefault()
     )
 
-    private val _ui = MutableStateFlow(LauncherUiState())
+    private val _ui = MutableStateFlow(
+        LauncherUiState(
+            history = listOf(CliHistoryEntry.Text(str(R.string.core_cli_home_hint))),
+            ocStatusText = str(R.string.core_oc_status_not_configured)
+        )
+    )
     val ui: StateFlow<LauncherUiState> = _ui.asStateFlow()
 
     val timerRemaining = com.clickey.launcher.service.TimerState.remainingSeconds
@@ -442,7 +448,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         // 超时自动清除回退标记
         val expiredFallback = existing != null && existing.modelFallback &&
             now - existing.modelFallbackAt > fallbackTimeoutMs
-        val text = cleaned.ifBlank { existing?.text ?: "会话有新的更新" }
+        val text = cleaned.ifBlank { existing?.text ?: str(R.string.core_oc_session_has_update) }
         val notice = OcSessionNotice(
             sessionKey = sessionKey,
             title = title,
@@ -484,7 +490,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (msg == lastOcCliError && now - lastOcCliErrorAt < 15_000L) return@launch
             lastOcCliError = msg
             lastOcCliErrorAt = now
-            appendOutput("[OpenClaw] $source：$msg")
+            appendOutput(str(R.string.core_oc_error_line, source, msg))
         }
     }
 
@@ -506,7 +512,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             clickey.ocClient.statusText.collect { text ->
                 _ui.update { st ->
                     val status = if (!st.settings.localMode && st.settings.aiRuntimeMode == AiRuntimeMode.CLI) {
-                        "CLI 模式（OpenClaw 已断开）"
+                        str(R.string.core_oc_cli_mode_disconnected)
                     } else text
                     st.copy(ocStatusText = status)
                 }
@@ -588,7 +594,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                         localBlocks.forEach { lb ->
                             appendCommand(
                                 command = lb.command,
-                                lines = lb.lines + listOf("· 已收到服务器响应 $ts"),
+                                lines = lb.lines + listOf(str(R.string.core_oc_received_server_response, ts)),
                                 result = null,
                                 isAiReply = false,
                                 collapsible = false
@@ -600,7 +606,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                         val newList = st.ocCliPending.filterNot { it.id.startsWith("oc_") } +
                             if (existing == null) listOf(OcCliPending(
                                 id = "server_default_run",
-                                command = "OpenClaw · 运行中",
+                                command = str(R.string.core_oc_console_running),
                                 startedAt = System.currentTimeMillis()
                             )) else emptyList()
                         st.copy(ocCliPending = newList)
@@ -640,9 +646,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     val dedupKey = "${update.kind}#${update.sessionKey}#${update.text.take(80).hashCode()}"
                     if (!ocServerMessageKeys.contains(dedupKey)) return@collect
                     val cardText = when (update.kind) {
-                        "compact" -> "会话已压缩${if (update.detail.isNotBlank()) " · ${update.detail}" else ""}"
-                        "reset" -> "会话已重置"
-                        "error" -> update.text.ifBlank { "会话运行失败" }
+                        "compact" -> str(R.string.core_oc_session_compacted) +
+                            (if (update.detail.isNotBlank()) " · ${update.detail}" else "")
+                        "reset" -> str(R.string.core_oc_session_reset)
+                        "error" -> update.text.ifBlank { str(R.string.core_oc_session_run_failed) }
                         else -> update.text
                     }
                     if (cardText.isNotBlank()) {
@@ -654,8 +661,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.Default) {
             clickey.ocClient.nodeCapabilityChanged.collect {
                 appendCommand(
-                    command = "OpenClaw · 节点",
-                    lines = listOf("手机能力清单已更新，服务端已同步新的能力"),
+                    command = str(R.string.core_oc_console_node),
+                    lines = listOf(str(R.string.core_oc_capabilities_updated)),
                     result = null,
                     isAiReply = false,
                     collapsible = false,
@@ -762,17 +769,17 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             clickey.openClawRepo.lastError.collect { err ->
                 if (com.clickey.launcher.openclaw.isOpenClawGuardBlockedMessage(err)) return@collect
                 _ui.update { it.copy(ocError = err) }
-                if (err != null) pushOcErrorToCli("错误", err)
+                if (err != null) pushOcErrorToCli(str(R.string.core_error), err)
             }
         }
         viewModelScope.launch(Dispatchers.Default) {
             clickey.ocClient.lastError.collect { err ->
-                if (err != null) pushOcErrorToCli("连接失败", err)
+                if (err != null) pushOcErrorToCli(str(R.string.core_connection_failed), err)
             }
         }
         viewModelScope.launch(Dispatchers.Default) {
             clickey.ocClient.nodeLastError.collect { err ->
-                if (err != null) pushOcErrorToCli("连接失败", err)
+                if (err != null) pushOcErrorToCli(str(R.string.core_connection_failed), err)
             }
         }
         viewModelScope.launch(Dispatchers.Default) {
@@ -819,8 +826,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update { it.copy(weatherLoading = false) }
             if (force && announce) {
                 result.fold(
-                    onSuccess = { info -> appendOutput("天气已更新: ${info.city} ${info.summary}") },
-                    onFailure = { err -> appendOutput("天气更新失败: ${err.message}") }
+                    onSuccess = { info -> appendOutput(str(R.string.core_weather_updated, info.city, info.summary)) },
+                    onFailure = { err -> appendOutput(str(R.string.core_weather_update_failed, err.message)) }
                 )
             }
         }
@@ -833,8 +840,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val result = clickey.weatherRepo.setCity(city)
             _ui.update { it.copy(weather = clickey.weatherRepo.weather.value, weatherLoading = false) }
             result.fold(
-                onSuccess = { onResult(true, "已设置 ${it.city}: ${it.summary}") },
-                onFailure = { onResult(false, it.message ?: "设置失败") }
+                onSuccess = { onResult(true, str(R.string.core_weather_set, it.city, it.summary)) },
+                onFailure = { onResult(false, it.message ?: str(R.string.core_set_failed)) }
             )
         }
     }
@@ -872,7 +879,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val exts = clickey.db.extensionDao().observeAll().first()
                 val aiExts = CliExtensionRuntime.aiCapableExtensions(exts)
                 if (aiExts.isEmpty()) {
-                    appendOutput("无法开启 CLI 模式：请先添加支持 AI 的 CLI 扩展（/ext add <别名> cli <命令或桥接地址>）")
+                    appendOutput(str(R.string.core_cli_mode_requires_ext))
                     return@launch
                 }
                 if (aiExts.none { it.alias == _ui.value.settings.activeCliAlias }) {
@@ -928,11 +935,25 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 if (ext != null) {
                     val msg = clickey.cliEngine.packageManager.runManifestLogin(ext, initial)
                     val synced = clickey.settingsRepo.currentSettings().cliAuths[alias]?.credentialSynced == true
-                    onResult(synced, if (synced) "已保存并写入 CLI 登录态 ✓" else (msg ?: "已保存，登录态未确认"))
+                    onResult(
+                        synced,
+                        if (synced) {
+                            str(R.string.core_saved_cli_auth_synced)
+                        } else {
+                            msg ?: str(R.string.core_saved_auth_unconfirmed)
+                        }
+                    )
                     return@launch
                 }
             }
-            onResult(true, if (initial.apiKey.isNotBlank()) "已保存到加密存储 ✓" else "已保存 ✓")
+            onResult(
+                true,
+                if (initial.apiKey.isNotBlank()) {
+                    str(R.string.core_saved_to_encrypted_storage)
+                } else {
+                    str(R.string.core_saved)
+                }
+            )
         }
     }
 
@@ -1000,8 +1021,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
                 com.clickey.launcher.cli.SkillManager.save(clickey, clickey.db, name, description, body, enabled)
-            }.onSuccess { onResult("已保存技能 ${it.name} ✓") }
-                .onFailure { onResult("保存失败: ${it.message}") }
+            }.onSuccess { onResult(str(R.string.core_skill_saved, it.name)) }
+                .onFailure { onResult(str(R.string.core_save_failed, it.message)) }
         }
     }
 
@@ -1010,7 +1031,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             runCatching {
                 com.clickey.launcher.cli.SkillManager.importUri(clickey, clickey.db, uri)
             }.onSuccess { onResult(it) }
-                .onFailure { onResult("导入失败: ${it.message}") }
+                .onFailure { onResult(str(R.string.core_import_failed, it.message)) }
         }
     }
 
@@ -1060,7 +1081,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun openNotification(key: String) {
         if (!NotificationMonitorService.open(key)) {
-            appendOutput("无法打开该通知，请手动进入应用查看")
+            appendOutput(str(R.string.core_notification_open_failed))
         }
     }
 
@@ -1109,7 +1130,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (ok) {
             setReplyingNotification(null)
         } else {
-            appendOutput("快捷回复失败，请打开应用回复")
+            appendOutput(str(R.string.core_quick_reply_failed))
         }
     }
 
@@ -1228,7 +1249,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 isAiReply = false,
                 collapsible = false,
                 captureReminder = false,
-                processLines = listOf("· 会话已压缩${if (update.detail.isNotBlank()) " · ${update.detail}" else ""}")
+                processLines = listOf(
+                    str(R.string.core_oc_line_compacted) +
+                        (if (update.detail.isNotBlank()) " · ${update.detail}" else "")
+                )
             )
             "reset" -> appendCommand(
                 command = "OpenClaw · $label",
@@ -1237,7 +1261,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 isAiReply = false,
                 collapsible = false,
                 captureReminder = false,
-                processLines = listOf("· 会话已重置")
+                processLines = listOf(str(R.string.core_oc_line_reset))
             )
             "error" -> appendCommand(
                 command = "OpenClaw · $label",
@@ -1246,7 +1270,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 isAiReply = false,
                 collapsible = false,
                 captureReminder = false,
-                processLines = listOf("· ${update.text.ifBlank { "会话运行失败" }}")
+                processLines = listOf(
+                    str(
+                        R.string.core_line_prefixed,
+                        update.text.ifBlank { str(R.string.core_oc_session_run_failed) }
+                    )
+                )
             )
         }
     }
@@ -1450,12 +1479,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch(Dispatchers.IO) {
                 val msg = if (matched != null) {
                     val ok = clickey.system.addPhoneToContact(matched.id, pendingNumber)
-                    if (ok) "已追加到 ${matched.name}: $pendingNumber"
-                    else "追加失败（需 WRITE_CONTACTS 权限）"
+                    if (ok) str(R.string.core_contact_appended, matched.name, pendingNumber)
+                    else str(R.string.core_contact_append_failed)
                 } else {
                     val ok = clickey.system.addContact(q, pendingNumber)
-                    if (ok) "已保存联系人 $q ($pendingNumber)"
-                    else "保存联系人失败（需 WRITE_CONTACTS 权限）"
+                    if (ok) str(R.string.core_contact_saved, q, pendingNumber)
+                    else str(R.string.core_contact_save_failed)
                 }
                 appendOutput(msg)
             }
@@ -1525,11 +1554,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch(Dispatchers.IO) {
             val ok = clickey.system.addPhoneToContact(contact.id, pendingNumber)
             val msg = if (ok) {
-                "已追加到 ${contact.name}: $pendingNumber"
+                str(R.string.core_contact_appended, contact.name, pendingNumber)
             } else {
                 // 直接写失败（可能数据库损坏），跳系统编辑页让用户确认写入
                 clickey.system.openEditContactToAddPhone(contact.id, pendingNumber)
-                "直接写入失败，已打开系统联系人编辑页，请手动保存 $pendingNumber"
+                str(R.string.core_contact_write_failed_editor, pendingNumber)
             }
             appendOutput(msg)
         }
@@ -1562,8 +1591,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) { clickey.system.placeCall(contact.phoneNumber) }
             appendOutput(
-                if (ok) "正在呼叫: ${contact.name} (${contact.phoneNumber})"
-                else "无法发起呼叫: ${contact.phoneNumber}"
+                if (ok) str(R.string.core_calling, contact.name, contact.phoneNumber)
+                else str(R.string.core_call_failed, contact.phoneNumber)
             )
         }
     }
@@ -1763,7 +1792,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             _ui.update { it.copy(pendingSharedFile = null) }
             if (!java.io.File(pending.path).exists()) {
                 _ui.update { it.copy(cliText = "") }
-                appendCommand("分享文件", listOf("暂存文件已失效，请重新分享"), CliCommandResult(failed = true))
+                appendCommand(
+                    str(R.string.core_share_file),
+                    listOf(str(R.string.core_staged_file_expired)),
+                    CliCommandResult(failed = true)
+                )
                 return
             }
             if (state.settings.localMode) {
@@ -1778,7 +1811,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 _ui.update { it.copy(cliText = "") }
                 launchCliExecution(trimmed, trimmed, isAiSession = false)
             } else {
-                launchCliExecution("${trimmed}（附带: ${pending.name}）", trimmed, isAiSession = true, sharedFile = pending)
+                launchCliExecution(
+                    str(R.string.core_command_with_attachment, trimmed, pending.name),
+                    trimmed,
+                    isAiSession = true,
+                    sharedFile = pending
+                )
             }
             return
         }
@@ -1803,14 +1841,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val settings = withContext(Dispatchers.IO) { clickey.settingsRepo.currentSettings() }
             if (_ui.value.executing) {
                 content.stagedFiles.forEach { com.clickey.launcher.data.SharedFileReader.deleteStaged(it) }
-                appendOutput("当前有任务正在执行，请稍后再分享")
+                appendOutput(str(R.string.core_task_running_try_later))
                 return@launch
             }
             if (settings.localMode) {
                 content.stagedFiles.forEach { com.clickey.launcher.data.SharedFileReader.deleteStaged(it) }
                 appendCommand(
-                    "分享: ${content.displayLabel()}",
-                    listOf("当前为本地模式，无法调用 AI。请先在 设置 › 模式切换 中开启 AI 集成模式。"),
+                    str(R.string.core_share_prefix, content.displayLabel()),
+                    listOf(str(R.string.core_local_mode_blocks_ai)),
                     CliCommandResult(failed = true)
                 )
                 return@launch
@@ -1818,14 +1856,18 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (content.stagedFiles.isNotEmpty()) {
                 val staged = content.stagedFiles.first()
                 content.stagedFiles.drop(1).forEach { com.clickey.launcher.data.SharedFileReader.deleteStaged(it) }
-                if (content.errors.isNotEmpty()) appendCommand("分享提示", content.errors, null)
+                if (content.errors.isNotEmpty()) {
+                    appendCommand(str(R.string.core_share_hint), content.errors, null)
+                }
                 _ui.update { it.copy(pendingSharedFile = staged, cliText = "") }
+                val mimeLabel = staged.mimeType.ifBlank { str(R.string.core_unknown_type) }
+                val sizeLabel = com.clickey.launcher.data.SharedFileReader.formatFileSize(staged.sizeBytes)
                 appendCommand(
-                    "接收文件: ${staged.name}",
+                    str(R.string.core_receive_file, staged.name),
                     listOf(
-                        "${staged.mimeType.ifBlank { "未知类型" }} · ${com.clickey.launcher.data.SharedFileReader.formatFileSize(staged.sizeBytes)}",
-                        "路径: ${staged.path}",
-                        "等待补充指令…"
+                        "$mimeLabel · $sizeLabel",
+                        str(R.string.core_path, staged.path),
+                        str(R.string.core_awaiting_instruction)
                     ),
                     null
                 )
@@ -1833,16 +1875,20 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (content.isEmpty) {
                 appendCommand(
-                    "分享文件",
-                    content.errors.ifEmpty { listOf("未读取到可处理的文本内容") },
+                    str(R.string.core_share_file),
+                    content.errors.ifEmpty { listOf(str(R.string.core_no_processable_text)) },
                     CliCommandResult(failed = true)
                 )
                 return@launch
             }
             if (content.errors.isNotEmpty()) {
-                appendCommand("分享提示", content.errors, null)
+                appendCommand(str(R.string.core_share_hint), content.errors, null)
             }
-            launchCliExecution("分享: ${content.displayLabel()}", "/ai ${content.buildAiPrompt()}", isAiSession = true)
+            launchCliExecution(
+                str(R.string.core_share_prefix, content.displayLabel()),
+                "/ai ${content.buildAiPrompt()}",
+                isAiSession = true
+            )
         }
     }
 
@@ -1883,7 +1929,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 collapsible = false
             )
             appendCommand(
-                command = "已请求修改方向，等待云端响应",
+                command = str(R.string.core_direction_change_requested),
                 lines = emptyList(),
                 result = null,
                 isAiReply = false,
@@ -1972,7 +2018,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 ocHandedOff = false
                 appendCommand(
                     displayInput,
-                    listOf("执行出错: ${e.message}"),
+                    listOf(str(R.string.core_execution_error, e.message)),
                     CliCommandResult(failed = true, durationMs = System.currentTimeMillis() - startMs)
                 )
             } finally {
@@ -2085,7 +2131,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 appendCommand(
                     displayInput,
-                    _ui.value.runningLines + "执行出错: ${e.message}",
+                    _ui.value.runningLines + str(R.string.core_execution_error, e.message),
                     CliCommandResult(failed = true, durationMs = System.currentTimeMillis() - startMs)
                 )
             } finally {
@@ -2174,7 +2220,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun launchApp(packageName: String) {
         if (!clickey.appRepo.launch(packageName)) {
-            appendOutput("无法启动: $packageName")
+            appendOutput(str(R.string.core_launch_failed, packageName))
         }
     }
 
@@ -2214,9 +2260,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun saveOpenClaw(url: String, token: String, session: String) {
         // 网络检查：无网络时直接提示
         if (!clickey.hasNetworkConnection()) {
-            val errMsg = "当前设备无网络连接，请先连接 WiFi 或移动数据后再配对"
+            val errMsg = str(R.string.core_no_network_for_pairing)
             _ui.update { it.copy(ocError = errMsg) }
-            pushOcErrorToCli("配对失败", errMsg)
+            pushOcErrorToCli(str(R.string.core_pairing_failed), errMsg)
             return
         }
         viewModelScope.launch {
@@ -2229,7 +2275,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val result = clickey.openClawRepo.pairFromCode(rawCode)
                 val errMsg = result.exceptionOrNull()?.message
                 _ui.update { it.copy(ocError = errMsg) }
-                pushOcErrorToCli("配对失败", errMsg)
+                pushOcErrorToCli(str(R.string.core_pairing_failed), errMsg)
             } else {
                 _ui.update { it.copy(ocError = null) }
                 // 保留已持久化的 bootstrap/password/TLS 指纹，避免仅点「保存」就被覆盖为空
@@ -2264,9 +2310,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (raw.isBlank()) return
         // 网络检查：无网络时直接提示，不发起配对请求
         if (!clickey.hasNetworkConnection()) {
-            val errMsg = "当前设备无网络连接，请先连接 WiFi 或移动数据后再配对"
+            val errMsg = str(R.string.core_no_network_for_pairing)
             _ui.update { it.copy(ocError = errMsg) }
-            pushOcErrorToCli("配对失败", errMsg)
+            pushOcErrorToCli(str(R.string.core_pairing_failed), errMsg)
             return
         }
         viewModelScope.launch {
@@ -2279,9 +2325,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 loadOcHistory()
             } else {
-                val errMsg = result.exceptionOrNull()?.message ?: "配对失败"
+                val errMsg = result.exceptionOrNull()?.message ?: str(R.string.core_pairing_failed)
                 _ui.update { it.copy(ocError = errMsg) }
-                pushOcErrorToCli("配对失败", errMsg)
+                pushOcErrorToCli(str(R.string.core_pairing_failed), errMsg)
             }
         }
     }

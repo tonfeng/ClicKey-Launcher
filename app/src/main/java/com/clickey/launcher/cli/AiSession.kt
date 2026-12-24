@@ -1,5 +1,8 @@
 package com.clickey.launcher.cli
 
+import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
+
 data class CliTokenUsage(
     val inputTokens: Long = 0L,
     val outputTokens: Long = 0L,
@@ -60,11 +63,13 @@ class AiSessionMemory(
         var omitted = 0
         fun render(): String = buildString {
             if (summary.isNotBlank()) {
-                append("已有摘要:\n").append(summary).append("\n\n")
+                append(rtText(R.string.rt_ai_session_existing_summary, "已有摘要:\n")).append(summary).append("\n\n")
             }
             if (toCompress.isNotEmpty()) {
-                append("待压缩对话:\n")
-                if (omitted > 0) append("（更早的 $omitted 轮对话已省略）\n")
+                append(rtText(R.string.rt_ai_session_to_compact, "待压缩对话:\n"))
+                if (omitted > 0) {
+                    append(rtText(R.string.rt_ai_session_omitted_turns, "（更早的 $omitted 轮对话已省略）\n", omitted))
+                }
                 append(toCompress.joinToString("\n\n") { "User: ${it.user}\nAssistant: ${it.assistant}" })
             }
         }
@@ -80,7 +85,11 @@ class AiSessionMemory(
             val maxChars = (maxTokens * 3).coerceAtLeast(600L).toInt()
             if (combined.length > maxChars) {
                 val tail = combined.takeLast(maxChars)
-                toCompress[0] = AiTurn("（单轮内容过长，已截断前文）…$tail", "", null)
+                toCompress[0] = AiTurn(
+                    rtText(R.string.rt_ai_session_turn_truncated, "（单轮内容过长，已截断前文）…$tail", tail),
+                    "",
+                    null
+                )
                 text = render()
             }
         }
@@ -110,7 +119,9 @@ class AiSessionMemory(
     @Synchronized
     fun formatContext(maxTokens: Long = Long.MAX_VALUE): String {
         val parts = mutableListOf<String>()
-        if (summary.isNotBlank()) parts.add("[此前对话摘要]\n$summary")
+        if (summary.isNotBlank()) {
+            parts.add(rtText(R.string.rt_ai_session_prior_summary, "[此前对话摘要]\n$summary", summary))
+        }
         if (turns.isNotEmpty()) {
             parts.add(turns.joinToString("\n\n") { "User: ${it.user}\nAssistant: ${it.assistant}" })
         }
@@ -123,8 +134,13 @@ class AiSessionMemory(
             kept.removeAt(0)
             omitted++
             val candidate = buildList {
-                if (summary.isNotBlank()) add("[此前对话摘要]\n$summary")
-                add("（更早的 $omitted 轮对话已省略）\n" + kept.joinToString("\n\n") { "User: ${it.user}\nAssistant: ${it.assistant}" })
+                if (summary.isNotBlank()) {
+                    add(rtText(R.string.rt_ai_session_prior_summary, "[此前对话摘要]\n$summary", summary))
+                }
+                add(
+                    rtText(R.string.rt_ai_session_omitted_turns, "（更早的 $omitted 轮对话已省略）\n", omitted) +
+                        kept.joinToString("\n\n") { "User: ${it.user}\nAssistant: ${it.assistant}" }
+                )
             }.joinToString("\n\n")
             text = candidate
             if (estimateTokens(candidate) <= maxTokens) break

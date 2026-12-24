@@ -1,6 +1,7 @@
 package com.clickey.launcher.openclaw
 
 import android.content.Context
+import com.clickey.launcher.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -258,6 +259,10 @@ class OpenClawClient(
 ) {
     private val clientScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val http = OpenClawSocket.defaultHttpClient()
+    private val appContext: Context =
+        requireNotNull(context) { "Context required" }.applicationContext
+
+    internal fun str(resId: Int, vararg args: Any?): String = appContext.getString(resId, *args)
 
     var nodeCommandHandler: NodeCommandHandler? = null
     var nodeCommandsProvider: (() -> List<String>)? = null
@@ -273,8 +278,8 @@ class OpenClawClient(
     @Volatile
     private var lastAdvertisedCapabilityFingerprint: String? = null
 
-    private val operatorSocket = OpenClawSocket(deviceStore, http)
-    private val nodeSocket = OpenClawSocket(deviceStore, http)
+    private val operatorSocket = OpenClawSocket(deviceStore, appContext, http)
+    private val nodeSocket = OpenClawSocket(deviceStore, appContext, http)
 
     private val connectMutex = Mutex()
     @Volatile
@@ -764,17 +769,17 @@ class OpenClawClient(
             val context = payload["contextTokens"].long()
                 ?: session?.get("contextTokens").long()
             val detail = buildString {
-                if (total != null) append("累计 ${total} tok")
+                if (total != null) append(str(R.string.core_oc_tokens_total, total))
                 if (context != null) {
                     if (isNotEmpty()) append(" / ")
-                    append("上下文 $context tok")
+                    append(str(R.string.core_oc_tokens_context, context))
                 }
             }
             _sessionUpdates.tryEmit(
                 OcSessionUpdate(
                     sessionKey = sessionKey,
                     kind = "compact",
-                    text = "会话已压缩",
+                    text = str(R.string.core_oc_session_compacted),
                     detail = detail,
                     runId = runId
                 )
@@ -788,7 +793,7 @@ class OpenClawClient(
                 OcSessionUpdate(
                     sessionKey = sessionKey,
                     kind = "reset",
-                    text = "服务器侧已清除或重置该会话",
+                    text = str(R.string.core_oc_session_cleared_by_server),
                     runId = runId
                 )
             )
@@ -808,7 +813,9 @@ class OpenClawClient(
                 OcSessionUpdate(
                     sessionKey = sessionKey,
                     kind = "error",
-                    text = lastRunError?.takeIf { it.isNotBlank() } ?: "会话运行失败${status?.let { "（$it）" } ?: ""}",
+                    text = lastRunError?.takeIf { it.isNotBlank() }
+                        ?: status?.let { str(R.string.core_oc_session_run_failed_status, it) }
+                        ?: str(R.string.core_oc_session_run_failed),
                     runId = runId
                 )
             )
@@ -850,9 +857,9 @@ class OpenClawClient(
             id = id,
             kind = kind,
             title = payload["title"].str() ?: when (kind) {
-                "exec" -> "命令执行审批"
-                "plugin" -> "插件调用审批"
-                else -> "操作审批"
+                "exec" -> str(R.string.core_oc_approval_exec_title)
+                "plugin" -> str(R.string.core_oc_approval_plugin_title)
+                else -> str(R.string.core_oc_approval_operation_title)
             },
             detail = payload["description"].str() ?: payload["warningText"].str().orEmpty(),
             command = command,
@@ -878,7 +885,7 @@ class OpenClawClient(
         val params = OpenClawNodeProtocol.parseInvokeParams(payload)
         clientScope.launch {
             val result = runCatching { handler.invoke(command, params) }.getOrElse {
-                NodeInvokeResult.failure("EXECUTION_FAILED", it.message ?: "节点指令执行异常")
+                NodeInvokeResult.failure("EXECUTION_FAILED", it.message ?: str(R.string.core_oc_node_command_exception))
             }
             val resParams = buildJsonObject {
                 put("id", id)
@@ -889,7 +896,7 @@ class OpenClawClient(
                 } else {
                     put("error", buildJsonObject {
                         put("code", result.errorCode ?: "EXECUTION_FAILED")
-                        put("message", result.errorMessage ?: "执行失败")
+                        put("message", result.errorMessage ?: str(R.string.core_oc_execution_failed))
                     })
                 }
             }
@@ -913,7 +920,12 @@ class OpenClawClient(
                 OcApproval(
                     id = id,
                     kind = kind,
-                    title = obj["title"].str() ?: if (kind == "plugin") "插件调用审批" else "命令执行审批",
+                    title = obj["title"].str()
+                        ?: if (kind == "plugin") {
+                            str(R.string.core_oc_approval_plugin_title)
+                        } else {
+                            str(R.string.core_oc_approval_exec_title)
+                        },
                     detail = obj["description"].str() ?: obj["warningText"].str().orEmpty(),
                     command = obj["command"].str() ?: obj.arr("commandArgv")?.joinToString(" ") { it.str().orEmpty() }.orEmpty(),
                     cwd = obj["cwd"].str(),
@@ -999,7 +1011,7 @@ class OpenClawClient(
             val toolsJob = launch(start = CoroutineStart.UNDISPATCHED) {
                 _toolEvents.collect { ev ->
                     if (ev.sessionKey.isEmpty() || ev.sessionKey == sessionKey) {
-                        val name = ev.toolName.ifBlank { "工具调用" }
+                        val name = ev.toolName.ifBlank { str(R.string.core_oc_tool_call) }
                         val summary = ev.summary.trim().replace(Regex("\\s+"), " ").take(200)
                         val prefix = when (ev.phase.lowercase()) {
                             "end", "finish", "finished", "done", "complete", "completed", "result" -> "✓"
@@ -1034,7 +1046,7 @@ class OpenClawClient(
                                 // accText 不累加 commentary，避免 final_answer 时重复输出 commentary 文本
                                 if (!replyNoticed && commentaryRoundText.isBlank()) {
                                     replyNoticed = true
-                                    reportProgress("· 已收到服务器响应 ${cliTimestamp()}")
+                                    reportProgress(str(R.string.core_oc_received_server_response, cliTimestamp()))
                                 }
                                 commentaryRoundText = if (ev.replace) ev.text else commentaryRoundText + ev.text
                                 if (ev.text.isNotBlank()) {
@@ -1044,13 +1056,13 @@ class OpenClawClient(
                                 accText = if (ev.replace) ev.text else accText + ev.text
                                 if (!replyNoticed && accText.isNotBlank()) {
                                     replyNoticed = true
-                                    reportProgress("· 已收到服务器响应 ${cliTimestamp()}")
+                                    reportProgress(str(R.string.core_oc_received_server_response, cliTimestamp()))
                                 }
                                 if (accText.isNotBlank()) reportLive(accText.trim())
                             }
                         }
                         "error" -> {
-                            throw IllegalStateException(ev.error ?: "Agent 错误")
+                            throw IllegalStateException(ev.error ?: str(R.string.core_oc_agent_error))
                         }
                         "aborted" -> {
                             reportLive("")

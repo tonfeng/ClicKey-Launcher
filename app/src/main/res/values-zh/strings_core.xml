@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OpenClaw 连接状态 -->
+    <string name="core_oc_status_not_connected">未连接</string>
+    <string name="core_oc_status_connecting">连接中…</string>
+    <string name="core_oc_status_node_connecting">节点连接中…</string>
+    <string name="core_oc_status_reconnecting">正在重连…</string>
+    <string name="core_oc_status_node_reconnecting">节点重连中…</string>
+    <string name="core_oc_status_connected">已连接</string>
+    <string name="core_oc_status_node_connected">节点已连接</string>
+    <string name="core_oc_status_disconnected">已断开</string>
+    <string name="core_oc_status_connection_lost">连接已断开</string>
+    <string name="core_oc_status_connection_closed">连接已关闭</string>
+    <string name="core_oc_connection_closed_code">连接已关闭 (%1$d)</string>
+    <string name="core_oc_connection_closed_code_reason">连接已关闭 (%1$d %2$s)</string>
+    <string name="core_oc_status_handshake_failed">握手失败</string>
+    <string name="core_oc_status_pairing_tls_invalid">配对码 TLS 指纹无效</string>
+    <string name="core_oc_status_tls_config_failed">TLS 配置失败</string>
+    <string name="core_oc_status_gateway_unreachable">无法连接 Gateway</string>
+    <string name="core_oc_status_gateway_no_challenge">Gateway 未返回配对挑战</string>
+    <string name="core_oc_status_auth_failed">认证失败 (%1$d)</string>
+    <string name="core_oc_status_connect_failed_http">连接失败 (HTTP %1$d)</string>
+    <string name="core_oc_status_gateway_dns_failed">无法解析 Gateway 地址</string>
+    <string name="core_oc_status_network_failed">网络连接失败</string>
+    <string name="core_oc_status_tls_fingerprint_mismatch">TLS 指纹不匹配</string>
+    <string name="core_oc_status_tls_cert_failed">TLS 证书校验失败</string>
+    <string name="core_oc_status_tls_handshake_failed">TLS 握手失败</string>
+    <string name="core_oc_status_tls_handshake_failed_detail">TLS 握手失败: %1$s</string>
+    <string name="core_oc_status_gateway_shutting_down">Gateway 正在关闭</string>
+    <string name="core_oc_error_request_failed">请求失败</string>
+    <string name="core_oc_error_gateway_not_ready">Gateway 未就绪</string>
+    <string name="core_oc_error_send_failed">发送失败: %1$s</string>
+    <string name="core_oc_error_request_timeout">请求超时: %1$s</string>
+
+    <!-- OpenClaw 会话更新与审批 -->
+    <string name="core_oc_tokens_total">累计 %1$d tok</string>
+    <string name="core_oc_tokens_context">上下文 %1$d tok</string>
+    <string name="core_oc_session_compacted">会话已压缩</string>
+    <string name="core_oc_session_cleared_by_server">服务器侧已清除或重置该会话</string>
+    <string name="core_oc_session_run_failed">会话运行失败</string>
+    <string name="core_oc_session_run_failed_status">会话运行失败（%1$s）</string>
+    <string name="core_oc_approval_exec_title">命令执行审批</string>
+    <string name="core_oc_approval_plugin_title">插件调用审批</string>
+    <string name="core_oc_approval_operation_title">操作审批</string>
+    <string name="core_oc_node_command_exception">节点指令执行异常</string>
+    <string name="core_oc_execution_failed">执行失败</string>
+    <string name="core_oc_tool_call">工具调用</string>
+    <string name="core_oc_received_server_response">· 已收到服务器响应 %1$s</string>
+    <string name="core_oc_agent_error">Agent 错误</string>
+
+    <!-- OpenClaw 配对与消息 -->
+    <string name="core_oc_pairing_code_invalid">无法识别的配对码或 Gateway 地址</string>
+    <string name="core_oc_pairing_failed_hint">连接失败，请检查 Gateway 或等待设备审批</string>
+    <string name="core_oc_offline_message_queued">当前离线，消息已加入发件箱</string>
+    <string name="core_oc_session_error">会话错误</string>
+    <string name="core_oc_attachment_too_large">文件超过 Gateway 附件大小限制</string>
+    <string name="core_oc_attachment_prompt">请查看附件：%1$s</string>
+    <string name="core_oc_send_failed">发送失败</string>
+
+    <!-- 扫码配对 -->
+    <string name="core_qr_pair_title">扫码配对 OpenClaw</string>
+    <string name="core_qr_hint">将 Gateway 生成的二维码对准取景框</string>
+    <string name="core_qr_permission_denied">未授予相机权限，可从相册选择二维码图片或手动输入</string>
+    <string name="core_qr_not_found">未从图片中识别到二维码，请换一张清晰图片</string>
+    <string name="core_qr_no_camera">未找到可用相机</string>
+    <string name="core_qr_camera_failed">无法启动相机: %1$s</string>
+    <string name="core_qr_permission_required">需要相机权限才能扫码\n可点击下方「从相册选择」</string>
+    <string name="core_back">‹ 返回</string>
+    <string name="core_choose_from_gallery">从相册选择</string>
+    <string name="core_grant_camera">授权相机</string>
+    <string name="core_cancel">取消</string>
+
+    <!-- 扩展后台实例通知 -->
+    <string name="core_ext_host_channel_name">扩展后台实例</string>
+    <string name="core_ext_host_channel_desc">保持已允许后台运行的扩展服务实例存活</string>
+    <string name="core_ext_stopped_from_notification">已从通知栏强制停止</string>
+    <string name="core_stopping">正在停止…</string>
+    <string name="core_ext_host_running_title">扩展后台运行中 (%1$d)</string>
+    <string name="core_stop_all">全部强制停止</string>
+    <string name="core_stop_one">强制停止 /%1$s</string>
+
+    <!-- 桌面 CLI 与杂项 -->
+    <string name="core_cli_home_hint">输入 /help 查看指令，直接打字搜索应用</string>
+    <string name="core_oc_status_not_configured">未配置</string>
+    <string name="core_oc_error_line">[OpenClaw] %1$s：%2$s</string>
+    <string name="core_error">错误</string>
+    <string name="core_connection_failed">连接失败</string>
+    <string name="core_pairing_failed">配对失败</string>
+    <string name="core_oc_console_running">OpenClaw · 运行中</string>
+    <string name="core_oc_console_node">OpenClaw · 节点</string>
+    <string name="core_oc_capabilities_updated">手机能力清单已更新，服务端已同步新的能力</string>
+    <string name="core_oc_session_has_update">会话有新的更新</string>
+    <string name="core_oc_cli_mode_disconnected">CLI 模式（OpenClaw 已断开）</string>
+    <string name="core_oc_session_reset">会话已重置</string>
+    <string name="core_oc_line_compacted">· 会话已压缩</string>
+    <string name="core_oc_line_reset">· 会话已重置</string>
+    <string name="core_line_prefixed">· %1$s</string>
+    <string name="core_weather_updated">天气已更新: %1$s %2$s</string>
+    <string name="core_weather_update_failed">天气更新失败: %1$s</string>
+    <string name="core_weather_set">已设置 %1$s: %2$s</string>
+    <string name="core_set_failed">设置失败</string>
+    <string name="core_cli_mode_requires_ext">无法开启 CLI 模式：请先添加支持 AI 的 CLI 扩展（/ext add &lt;别名&gt; cli &lt;命令或桥接地址&gt;）</string>
+    <string name="core_saved_cli_auth_synced">已保存并写入 CLI 登录态 ✓</string>
+    <string name="core_saved_auth_unconfirmed">已保存，登录态未确认</string>
+    <string name="core_saved_to_encrypted_storage">已保存到加密存储 ✓</string>
+    <string name="core_saved">已保存 ✓</string>
+    <string name="core_skill_saved">已保存技能 %1$s ✓</string>
+    <string name="core_save_failed">保存失败: %1$s</string>
+    <string name="core_import_failed">导入失败: %1$s</string>
+    <string name="core_notification_open_failed">无法打开该通知，请手动进入应用查看</string>
+    <string name="core_quick_reply_failed">快捷回复失败，请打开应用回复</string>
+
+    <!-- 联系人 / 电话 -->
+    <string name="core_contact_appended">已追加到 %1$s: %2$s</string>
+    <string name="core_contact_append_failed">追加失败（需 WRITE_CONTACTS 权限）</string>
+    <string name="core_contact_saved">已保存联系人 %1$s (%2$s)</string>
+    <string name="core_contact_save_failed">保存联系人失败（需 WRITE_CONTACTS 权限）</string>
+    <string name="core_contact_write_failed_editor">直接写入失败，已打开系统联系人编辑页，请手动保存 %1$s</string>
+    <string name="core_calling">正在呼叫: %1$s (%2$s)</string>
+    <string name="core_call_failed">无法发起呼叫: %1$s</string>
+
+    <!-- 分享内容 -->
+    <string name="core_share_file">分享文件</string>
+    <string name="core_staged_file_expired">暂存文件已失效，请重新分享</string>
+    <string name="core_command_with_attachment">%1$s（附带: %2$s）</string>
+    <string name="core_task_running_try_later">当前有任务正在执行，请稍后再分享</string>
+    <string name="core_share_prefix">分享: %1$s</string>
+    <string name="core_local_mode_blocks_ai">当前为本地模式，无法调用 AI。请先在 设置 › 模式切换 中开启 AI 集成模式。</string>
+    <string name="core_share_hint">分享提示</string>
+    <string name="core_receive_file">接收文件: %1$s</string>
+    <string name="core_unknown_type">未知类型</string>
+    <string name="core_path">路径: %1$s</string>
+    <string name="core_awaiting_instruction">等待补充指令…</string>
+    <string name="core_no_processable_text">未读取到可处理的文本内容</string>
+    <string name="core_direction_change_requested">已请求修改方向，等待云端响应</string>
+    <string name="core_execution_error">执行出错: %1$s</string>
+    <string name="core_launch_failed">无法启动: %1$s</string>
+    <string name="core_no_network_for_pairing">当前设备无网络连接，请先连接 WiFi 或移动数据后再配对</string>
+    <string name="core_not_selected">未选择</string>
+    <string name="core_cron_every">每 %1$d 秒</string>
+    <string name="core_cron_once">单次: %1$s</string>
+    <string name="core_cron_unknown_schedule">未知</string>
+</resources>

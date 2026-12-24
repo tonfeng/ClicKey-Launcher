@@ -1,5 +1,7 @@
 package com.clickey.launcher.cli
 
+import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -86,7 +88,11 @@ object CliOutputParser {
             return CliParsedReply(tagged.text, mergedThinking, usage)
         }
         if (!thinking.isNullOrBlank()) {
-            return CliParsedReply("(模型仅返回了思考过程，未生成最终回复)", thinking, usage)
+            return CliParsedReply(
+                rtText(R.string.rt_parse_thinking_only, "(模型仅返回了思考过程，未生成最终回复)"),
+                thinking,
+                usage
+            )
         }
         return extractThinkTags(raw).copy(usage = usage)
     }
@@ -222,7 +228,10 @@ object CliOutputParser {
         if (matches.isEmpty()) return CliParsedReply(text)
         val thinking = matches.joinToString("\n\n") { it.groupValues[1].trim() }.ifBlank { null }
         val stripped = text.replace(thinkTagRegex, "").trim()
-        return CliParsedReply(stripped.ifBlank { "(模型仅返回了思考过程，未生成最终回复)" }, thinking)
+        return CliParsedReply(
+            stripped.ifBlank { rtText(R.string.rt_parse_thinking_only, "(模型仅返回了思考过程，未生成最终回复)") },
+            thinking
+        )
     }
 
     private fun asAnswerText(element: JsonElement): String? = when (element) {

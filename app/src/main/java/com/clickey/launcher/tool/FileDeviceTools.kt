@@ -1,6 +1,7 @@
 package com.clickey.launcher.tool
 
 import android.content.Context
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AiCapability
 import com.clickey.launcher.data.SafException
 import com.clickey.launcher.data.SafFileAccess
@@ -19,13 +20,13 @@ object FileDeviceTools {
     private fun listFiles(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "files.list",
-            title = "列出文件",
-            description = "列出已授权文件夹内的文件和子文件夹（相对路径，留空列出根目录）",
+            title = context.getString(R.string.rt_files_list_title),
+            description = context.getString(R.string.rt_files_list_desc),
             capability = AiCapability.FILES,
             inputSchema = objectSchema(
                 mapOf(
-                    "path" to stringParam("可选：授权文件夹内的相对目录路径，留空为根目录"),
-                    "limit" to intParam("返回数量上限", default = 30, minimum = 1, maximum = 100)
+                    "path" to stringParam(context.getString(R.string.rt_files_param_path_list)),
+                    "limit" to intParam(context.getString(R.string.rt_files_param_limit), default = 30, minimum = 1, maximum = 100)
                 )
             )
         )
@@ -45,30 +46,30 @@ object FileDeviceTools {
                     })
                 }
             }
-            val label = if (path.isNullOrBlank()) "根目录" else path
-            DeviceToolResult.success("「$label」返回 ${entries.size} 项", arr)
+            val label = if (path.isNullOrBlank()) context.getString(R.string.rt_files_root) else path
+            DeviceToolResult.success(context.getString(R.string.rt_files_list_success, label, entries.size), arr)
         } catch (e: SafException) {
-            DeviceToolResult.error(e.code, e.message ?: "列出文件失败")
+            DeviceToolResult.error(e.code, e.message ?: context.getString(R.string.rt_files_list_failed))
         }
     }
 
     private fun readFile(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "files.read",
-            title = "读取文件",
-            description = "读取已授权文件夹内的文本文件或 Office/Excel/PPT/PDF 文档内容（自动提取文字，超长自动截断）",
+            title = context.getString(R.string.rt_files_read_title),
+            description = context.getString(R.string.rt_files_read_desc),
             capability = AiCapability.FILES,
             inputSchema = objectSchema(
                 mapOf(
-                    "path" to stringParam("授权文件夹内的相对文件路径"),
-                    "maxChars" to intParam("最多返回字符数", default = 12000, minimum = 200, maximum = 30000)
+                    "path" to stringParam(context.getString(R.string.rt_files_param_path_read)),
+                    "maxChars" to intParam(context.getString(R.string.rt_files_param_max_chars), default = 12000, minimum = 200, maximum = 30000)
                 ),
                 required = listOf("path")
             )
         )
     ) { args, _ ->
         val path = args.optString("path")
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少文件路径 path")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.rt_files_missing_path))
         val maxChars = args.optInt("maxChars", 12000).coerceIn(200, 30000)
         try {
             val result = try {
@@ -84,34 +85,37 @@ object FileDeviceTools {
                 put("truncated", result.truncated)
                 put("content", result.text)
             }
-            val suffix = if (result.truncated) "，内容已截断" else ""
-            DeviceToolResult.success("已读取 ${result.entry.path}（${result.text.length} 字符$suffix）", data)
+            val suffix = if (result.truncated) context.getString(R.string.rt_files_truncated_suffix) else ""
+            DeviceToolResult.success(
+                context.getString(R.string.rt_files_read_success, result.entry.path, result.text.length, suffix),
+                data
+            )
         } catch (e: SafException) {
-            DeviceToolResult.error(e.code, e.message ?: "读取文件失败")
+            DeviceToolResult.error(e.code, e.message ?: context.getString(R.string.rt_files_read_failed))
         }
     }
 
     private fun writeFile(context: Context) = DeviceTool(
         spec = DeviceToolSpec(
             name = "files.write",
-            title = "写入文件",
-            description = "在已授权文件夹内创建或覆盖文本文件（写操作，默认不覆盖已有文件）",
+            title = context.getString(R.string.rt_files_write_title),
+            description = context.getString(R.string.rt_files_write_desc),
             capability = AiCapability.FILES,
             risk = DeviceToolRisk.WRITE,
             inputSchema = objectSchema(
                 mapOf(
-                    "path" to stringParam("授权文件夹内的相对文件路径，如 notes/todo.txt"),
-                    "content" to stringParam("要写入的文本内容"),
-                    "overwrite" to booleanParam("文件已存在时是否覆盖", default = false)
+                    "path" to stringParam(context.getString(R.string.rt_files_param_path_write)),
+                    "content" to stringParam(context.getString(R.string.rt_files_param_content)),
+                    "overwrite" to booleanParam(context.getString(R.string.rt_files_param_overwrite), default = false)
                 ),
                 required = listOf("path", "content")
             )
         )
     ) { args, _ ->
         val path = args.optString("path")
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少文件路径 path")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.rt_files_missing_path))
         val content = (args["content"] as? kotlinx.serialization.json.JsonPrimitive)?.content
-            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", "缺少写入内容 content")
+            ?: return@DeviceTool DeviceToolResult.error("INVALID_ARGS", context.getString(R.string.rt_files_missing_content))
         val overwrite = args.optBoolean("overwrite", false)
         try {
             val result = SafFileAccess.writeText(context, path, content, overwrite)
@@ -120,10 +124,17 @@ object FileDeviceTools {
                 put("bytesWritten", result.bytesWritten)
                 put("overwritten", result.overwritten)
             }
-            val action = if (result.overwritten) "已覆盖" else "已创建"
-            DeviceToolResult.success("$action ${result.entry.path}（${result.bytesWritten} 字节）", data)
+            val action = if (result.overwritten) {
+                context.getString(R.string.rt_files_action_overwritten)
+            } else {
+                context.getString(R.string.rt_files_action_created)
+            }
+            DeviceToolResult.success(
+                context.getString(R.string.rt_files_write_success, action, result.entry.path, result.bytesWritten),
+                data
+            )
         } catch (e: SafException) {
-            DeviceToolResult.error(e.code, e.message ?: "写入文件失败")
+            DeviceToolResult.error(e.code, e.message ?: context.getString(R.string.rt_files_write_failed))
         }
     }
 }

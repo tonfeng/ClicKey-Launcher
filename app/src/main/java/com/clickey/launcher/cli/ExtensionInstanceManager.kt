@@ -2,6 +2,7 @@ package com.clickey.launcher.cli
 
 import android.content.Context
 import android.content.Intent
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AppDatabase
 import com.clickey.launcher.data.SettingsRepository
 import com.clickey.launcher.service.ExtensionHostService
@@ -168,21 +169,21 @@ class ExtensionInstanceManager(
 
     suspend fun start(alias: String, extraArgs: String = ""): String = withContext(Dispatchers.IO) {
         val safe = ExtensionSandbox.sanitizeAlias(alias)
-        val ext = db.extensionDao().get(safe) ?: return@withContext "未找到扩展 /$safe"
+        val ext = db.extensionDao().get(safe) ?: return@withContext context.getString(R.string.rt_ext_not_found, safe)
         if (!ext.backgroundAllowed) {
-            return@withContext "扩展 /$safe 未开启「允许后台运行」，请先在 设置 › CLI 扩展 › /$safe 中开启"
+            return@withContext context.getString(R.string.rt_ext_background_not_allowed, safe, safe)
         }
         synchronized(lock) {
             val existing = processes[safe]
             if (existing != null && existing.isAlive) {
                 val st = get(safe)
-                return@withContext "扩展 /$safe 已在后台运行（${st.statusLabel}）"
+                return@withContext context.getString(R.string.rt_ext_already_running, safe, st.statusLabel)
             }
         }
 
         val manifest = packageManager.readManifest(safe)
         if (manifest == null && ext.type == "http") {
-            return@withContext "HTTP 类型扩展 /$safe 无本地常驻进程，可直接用 ext.invoke 调用"
+            return@withContext context.getString(R.string.rt_ext_http_no_process, safe)
         }
         val auth = settingsRepo.currentSettings().cliAuths[safe] ?: CliExtensionAuth()
         val netMode = ExtensionNetworkMode.from(ext.networkMode)
@@ -190,7 +191,7 @@ class ExtensionInstanceManager(
         val externalPort = when (netMode) {
             ExtensionNetworkMode.NAT -> {
                 if (ext.natExternalPort == internalPort && ext.natExternalPort in 1..65535) {
-                    return@withContext "NAT 外部端口 ($internalPort) 不能与内部回环端口相同，请将固定端口或 NAT 外部端口设为 0 自动分配"
+                    return@withContext context.getString(R.string.rt_ext_nat_port_same, internalPort)
                 }
                 ext.natExternalPort.takeIf { it in 1..65535 } ?: findFreePort(exclude = internalPort)
             }
@@ -204,7 +205,7 @@ class ExtensionInstanceManager(
             } else {
                 listOf("/system/bin/sh", "-c", ext.target)
             }
-        }.getOrElse { return@withContext "启动失败: ${it.message}" }
+        }.getOrElse { return@withContext context.getString(R.string.rt_ext_start_failed, it.message.orEmpty()) }
 
         val dir = packageManager.extensionDir(safe).takeIf { it.isDirectory }
             ?: ExtensionSandbox.workspaceDir(context)
@@ -241,24 +242,29 @@ class ExtensionInstanceManager(
 
         val proc = runCatching { pb.start() }.getOrElse {
             updateState(safe) { cur ->
-                cur.copy(status = InstanceStatus.EXITED, exitCode = -1, message = "启动失败: ${it.message}", networkMode = netMode)
+                cur.copy(
+                    status = InstanceStatus.EXITED,
+                    exitCode = -1,
+                    message = context.getString(R.string.rt_ext_start_failed, it.message.orEmpty()),
+                    networkMode = netMode
+                )
             }
-            return@withContext "启动失败: ${it.message}"
+            return@withContext context.getString(R.string.rt_ext_start_failed, it.message.orEmpty())
         }
 
         var relay: ExtensionNatRelay? = null
         if (netMode == ExtensionNetworkMode.NAT) {
-            val candidate = ExtensionNatRelay(safe, externalPort, internalPort, scope) { line -> appendLog(safe, line) }
+            val candidate = ExtensionNatRelay(context, safe, externalPort, internalPort, scope) { line -> appendLog(safe, line) }
             runCatching { candidate.start() }.onFailure { e ->
                 ProcessTree.killTree(readChildPid(pidFile))
                 runCatching { proc.destroyForcibly() }
                 updateState(safe) { cur ->
                     cur.copy(
                         status = InstanceStatus.EXITED, exitCode = -1, networkMode = netMode,
-                        message = "NAT 外部端口 $externalPort 绑定失败: ${e.message}"
+                        message = context.getString(R.string.rt_ext_nat_bind_failed, externalPort, e.message.orEmpty())
                     )
                 }
-                return@withContext "NAT 外部端口 $externalPort 绑定失败（可能被占用）: ${e.message}"
+                return@withContext context.getString(R.string.rt_ext_nat_bind_in_use, externalPort, e.message.orEmpty())
             }
             relay = candidate
         }
@@ -271,11 +277,11 @@ class ExtensionInstanceManager(
             stopRequested.remove(safe)
         }
         val netDesc = when (netMode) {
-            ExtensionNetworkMode.LOOPBACK -> "内部回环 (127.0.0.1:$internalPort)"
-            ExtensionNetworkMode.NAT -> "NAT 映射 (0.0.0.0:$externalPort → 127.0.0.1:$internalPort)"
-            ExtensionNetworkMode.PASSTHROUGH -> "全接口透传 ($host:$internalPort)"
+            ExtensionNetworkMode.LOOPBACK -> context.getString(R.string.rt_ext_net_loopback, internalPort)
+            ExtensionNetworkMode.NAT -> context.getString(R.string.rt_ext_net_nat, externalPort, internalPort)
+            ExtensionNetworkMode.PASSTHROUGH -> context.getString(R.string.rt_ext_net_passthrough, host, internalPort)
         }
-        appendLog(safe, "── 实例启动 PID=$pid · $netDesc ──")
+        appendLog(safe, context.getString(R.string.rt_ext_instance_started_log, pid, netDesc))
         updateState(safe) {
             ExtensionInstanceState(
                 alias = safe,
@@ -287,9 +293,9 @@ class ExtensionInstanceManager(
                 natExternalPort = if (netMode == ExtensionNetworkMode.NAT) externalPort else 0,
                 localUrl = "http://127.0.0.1:$internalPort",
                 lanUrl = if (netMode != ExtensionNetworkMode.LOOPBACK) {
-                    "http://${ExtensionNetGuard.localLanIpv4() ?: "<局域网IP>"}:$externalPort"
+                    "http://${ExtensionNetGuard.localLanIpv4() ?: context.getString(R.string.rt_ext_lan_ip_placeholder)}:$externalPort"
                 } else "",
-                message = "进程已启动，等待就绪…",
+                message = context.getString(R.string.rt_ext_process_started_waiting),
                 networkMode = netMode
             )
         }
@@ -308,13 +314,13 @@ class ExtensionInstanceManager(
                     if (cur.status == InstanceStatus.STARTING) {
                         cur.copy(
                             status = InstanceStatus.RUNNING,
-                            message = "运行中（未输出监听地址时使用预分配端口 ${cur.internalPort}）"
+                            message = context.getString(R.string.rt_ext_running_prealloc_port, cur.internalPort)
                         )
                     } else cur
                 }
             }
         }
-        "已启动扩展实例 /$safe (PID $pid, $netDesc)"
+        context.getString(R.string.rt_ext_instance_started, safe, pid, netDesc)
     }
 
     private fun readOutput(alias: String, pid: Int, proc: Process, apiKey: String) {
@@ -344,9 +350,9 @@ class ExtensionInstanceManager(
                                 internalPort = detected,
                                 localUrl = "http://127.0.0.1:$detected",
                                 lanUrl = if (cur.networkMode != ExtensionNetworkMode.LOOPBACK) {
-                                    "http://${ExtensionNetGuard.localLanIpv4() ?: "<局域网IP>"}:$extPort"
+                                    "http://${ExtensionNetGuard.localLanIpv4() ?: context.getString(R.string.rt_ext_lan_ip_placeholder)}:$extPort"
                                 } else "",
-                                message = "服务已就绪"
+                                message = context.getString(R.string.rt_ext_service_ready)
                             )
                         }
                     }
@@ -374,19 +380,23 @@ class ExtensionInstanceManager(
             removed to stopRequested.remove(alias)
         }
         relay?.stop()
-        appendLog(alias, "── 进程退出 code=$code ──")
+        appendLog(alias, context.getString(R.string.rt_ext_process_exit_log, code))
         updateState(alias) { cur ->
             if (pid > 0 && cur.pid != pid) cur
             else cur.copy(
                 status = if (expectedStop || code == 0) InstanceStatus.STOPPED else InstanceStatus.EXITED,
                 exitCode = code,
-                message = if (expectedStop) "已手动停止" else if (code == 0) "已正常退出" else "进程异常退出 (code=$code)"
+                message = when {
+                    expectedStop -> context.getString(R.string.rt_ext_stopped_manually)
+                    code == 0 -> context.getString(R.string.rt_ext_exited_normally)
+                    else -> context.getString(R.string.rt_ext_exited_abnormally, code)
+                }
             )
         }
         syncHostService()
     }
 
-    fun stop(alias: String, reason: String = "已强制停止"): String {
+    fun stop(alias: String, reason: String = context.getString(R.string.rt_ext_stop_reason_forced)): String {
         val safe = ExtensionSandbox.sanitizeAlias(alias)
         val (proc, trackedPid, relay) = synchronized(lock) {
             stopRequested.add(safe)
@@ -397,32 +407,36 @@ class ExtensionInstanceManager(
             updateState(safe) { cur ->
                 if (cur.isActive) cur.copy(status = InstanceStatus.STOPPED, message = reason) else cur
             }
-            return "扩展 /$safe 当前未在后台运行"
+            return context.getString(R.string.rt_ext_not_running_background, safe)
         }
         val pid = trackedPid?.takeIf { it > 0 } ?: get(safe).pid
         if (pid > 0) ProcessTree.killTree(pid)
         runCatching { proc.destroyForcibly() }
-        appendLog(safe, "── $reason (PID $pid 及子进程树已终止) ──")
+        appendLog(safe, context.getString(R.string.rt_ext_stop_tree_log, reason, pid))
         updateState(safe) { cur ->
             cur.copy(status = InstanceStatus.STOPPED, exitCode = null, message = reason)
         }
         syncHostService()
-        return "已强制停止扩展实例 /$safe (PID $pid)"
+        return context.getString(R.string.rt_ext_force_stopped_instance, safe, pid)
     }
 
     fun stopAll(): String {
         val aliases = synchronized(lock) { (processes.keys + natRelays.keys).toList() }
-        aliases.forEach { stop(it, "全部强制停止") }
+        aliases.forEach { stop(it, context.getString(R.string.rt_ext_stop_reason_all)) }
         runCatching {
             context.stopService(Intent(context, ExtensionHostService::class.java))
         }
-        return if (aliases.isEmpty()) "当前没有运行中的扩展实例" else "已强制停止 ${aliases.size} 个扩展实例: ${aliases.joinToString(", ") { "/$it" }}"
+        return if (aliases.isEmpty()) {
+            context.getString(R.string.rt_ext_no_running_instance)
+        } else {
+            context.getString(R.string.rt_ext_force_stopped_instances, aliases.size, aliases.joinToString(", ") { "/$it" })
+        }
     }
 
     fun logs(alias: String, maxLines: Int = 80): String {
         val st = get(alias)
         val tail = st.logs.takeLast(maxLines)
-        if (tail.isEmpty()) return "扩展 /${st.alias} 暂无运行日志（${st.statusLabel}）"
+        if (tail.isEmpty()) return context.getString(R.string.rt_ext_no_logs, st.alias, st.statusLabel)
         return buildString {
             appendLine("/${st.alias} · ${st.statusLabel}${if (st.localUrl.isNotBlank() && st.isActive) " · ${st.localUrl}" else ""}")
             append(tail.joinToString("\n"))
@@ -437,9 +451,13 @@ class ExtensionInstanceManager(
         contentType: String = "application/json"
     ): String = withContext(Dispatchers.IO) {
         val st = get(alias)
-        if (!st.isActive) return@withContext "扩展 /${st.alias} 未在运行（${st.statusLabel}），请先用 ext.start 启动实例"
+        if (!st.isActive) {
+            return@withContext context.getString(R.string.rt_ext_instance_not_running, st.alias, st.statusLabel)
+        }
         val targetPort = st.internalPort.takeIf { it in 1..65535 } ?: st.port
-        if (targetPort !in 1..65535) return@withContext "扩展 /${st.alias} 尚未监听 HTTP 端口，无法发起本机请求"
+        if (targetPort !in 1..65535) {
+            return@withContext context.getString(R.string.rt_ext_no_http_port, st.alias)
+        }
         val rel = path.trim().ifBlank { "/" }.let { if (it.startsWith("/")) it else "/$it" }
         val url = "http://127.0.0.1:$targetPort$rel"
         val m = method.uppercase().ifBlank { "GET" }
@@ -449,14 +467,18 @@ class ExtensionInstanceManager(
             else -> body.toRequestBody(contentType.toMediaType())
         }
         val req = runCatching { Request.Builder().url(url).method(m, reqBody).build() }
-            .getOrElse { return@withContext "请求参数无效: ${it.message}" }
+            .getOrElse { return@withContext context.getString(R.string.rt_ext_invalid_request, it.message.orEmpty()) }
         runCatching {
             http.newCall(req).execute().use { resp ->
                 val text = resp.body?.string().orEmpty()
-                val clipped = if (text.length > 12_000) text.take(12_000) + "\n...（响应已截断）" else text
+                val clipped = if (text.length > 12_000) {
+                    text.take(12_000) + context.getString(R.string.rt_ext_response_truncated)
+                } else {
+                    text
+                }
                 "HTTP ${resp.code} $url\n$clipped"
             }
-        }.getOrElse { "请求 $url 失败: ${it.message}" }
+        }.getOrElse { context.getString(R.string.rt_ext_request_failed, url, it.message.orEmpty()) }
     }
 
     private fun appendLog(alias: String, line: String) {

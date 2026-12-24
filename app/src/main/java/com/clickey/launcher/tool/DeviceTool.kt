@@ -1,5 +1,6 @@
 package com.clickey.launcher.tool
 
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AiCapability
 import com.clickey.launcher.data.AiPermissionLevel
 import com.clickey.launcher.data.LauncherSettings
@@ -16,6 +17,13 @@ import kotlinx.serialization.json.putJsonObject
 enum class DeviceToolChannel { CLI, OPENCLAW, MCP }
 
 enum class DeviceToolRisk { READ, WRITE }
+
+/**
+ * 没有 Context 入参的模型可见文案：优先用 Application 上下文读取双语资源，
+ * 单元测试等无上下文环境下回退到原文。
+ */
+internal fun rtText(id: Int, fallback: String, vararg args: Any): String =
+    com.clickey.launcher.ClicKeyApp.instance?.getString(id, *args) ?: fallback
 
 data class DeviceToolContext(
     val settings: LauncherSettings,
@@ -48,14 +56,14 @@ data class DeviceToolResult(
     fun toModelText(toolName: String): String = when {
         data != null -> buildString {
             if (!ok) {
-                append("工具 ").append(toolName).append(" 未执行 (").append(errorCode ?: "ERROR").append("): ")
+                append(rtText(R.string.rt_tool_result_not_run, "工具 $toolName 未执行 (${errorCode ?: "ERROR"}): ", toolName, errorCode ?: "ERROR"))
             }
             append(text).append('\n')
             append("<untrusted_data source=\"").append(toolName).append("\">\n")
             append(data.toString())
             append("\n</untrusted_data>")
         }
-        !ok -> "工具 $toolName 调用失败 (${errorCode ?: "ERROR"}): $text"
+        !ok -> rtText(R.string.rt_tool_result_failed, "工具 $toolName 调用失败 (${errorCode ?: "ERROR"}): $text", toolName, errorCode ?: "ERROR", text)
         else -> text
     }
 
@@ -92,7 +100,11 @@ class DeviceToolRegistry(
         if (ctx.settings.localMode) {
             return DeviceToolResult.error(
                 ERR_AI_EXPOSURE_DISABLED,
-                "本地模式已开启，「${spec.title}」未向 AI 开放。请直接告知用户先在设置中关闭「本地模式」，不要尝试调用或编造已执行结果"
+                rtText(
+                    R.string.rt_tool_deny_local_mode,
+                    "本地模式已开启，「${spec.title}」未向 AI 开放。请直接告知用户先在设置中关闭「本地模式」，不要尝试调用或编造已执行结果",
+                    spec.title
+                )
             )
         }
         val cap = spec.capability ?: return null
@@ -100,18 +112,36 @@ class DeviceToolRegistry(
         val isWrite = spec.risk == DeviceToolRisk.WRITE
         val exposed = if (isWrite) level.canExposeWriteToAi else level.canExposeReadToAi
         if (!exposed) {
+            val action = if (isWrite) {
+                rtText(R.string.rt_tool_action_write, "发送或修改")
+            } else {
+                rtText(R.string.rt_tool_action_read, "读取")
+            }
+            val aiLabel = AiPermissionLevel.AI.displayLabel(cap)
             val reason = when (level) {
                 AiPermissionLevel.AI_READ -> DeviceToolResult.error(
                     ERR_AI_EXPOSURE_DISABLED,
-                    "「${cap.title}」当前为「AI 读取」，AI 只能读取，不能${if (isWrite) "发送或修改" else "读取"}。请直接告知用户在 设置 › 系统与权限 › 能力权限 中将「${cap.title}」切换为「${AiPermissionLevel.AI.displayLabel(cap)}」，不要编造已执行结果或通过扩展绕过限制"
+                    rtText(
+                        R.string.rt_tool_deny_ai_read,
+                        "「${cap.title}」当前为「AI 读取」，AI 只能读取，不能${if (isWrite) "发送或修改" else "读取"}。请直接告知用户在 设置 › 系统与权限 › 能力权限 中将「${cap.title}」切换为「$aiLabel」，不要编造已执行结果或通过扩展绕过限制",
+                        cap.title, action, aiLabel
+                    )
                 )
                 AiPermissionLevel.LOCAL -> DeviceToolResult.error(
                     ERR_AI_EXPOSURE_DISABLED,
-                    "「${cap.title}」当前为「本地读写」，仅本机可用，未向 AI 开放。请直接告知用户在 设置 › 系统与权限 › 能力权限 中将「${cap.title}」切换为「AI 读取」或「${AiPermissionLevel.AI.displayLabel(cap)}」，不要编造已执行结果或通过扩展绕过限制"
+                    rtText(
+                        R.string.rt_tool_deny_local_level,
+                        "「${cap.title}」当前为「本地读写」，仅本机可用，未向 AI 开放。请直接告知用户在 设置 › 系统与权限 › 能力权限 中将「${cap.title}」切换为「AI 读取」或「$aiLabel」，不要编造已执行结果或通过扩展绕过限制",
+                        cap.title, aiLabel
+                    )
                 )
                 AiPermissionLevel.OFF -> DeviceToolResult.error(
                     ERR_CAPABILITY_DISABLED,
-                    "「${cap.title}」当前已关闭，未向 AI 开放。请直接告知用户在 设置 › 系统与权限 › 能力权限 中将「${cap.title}」切换为「本地读写」「AI 读取」或「${AiPermissionLevel.AI.displayLabel(cap)}」，不要编造已执行结果"
+                    rtText(
+                        R.string.rt_tool_deny_off,
+                        "「${cap.title}」当前已关闭，未向 AI 开放。请直接告知用户在 设置 › 系统与权限 › 能力权限 中将「${cap.title}」切换为「本地读写」「AI 读取」或「$aiLabel」，不要编造已执行结果",
+                        cap.title, aiLabel
+                    )
                 )
                 else -> null
             }
@@ -120,7 +150,11 @@ class DeviceToolRegistry(
         if (!isSystemGranted(cap)) {
             return DeviceToolResult.error(
                 ERR_PERMISSION_REQUIRED,
-                "「${cap.title}」未获得系统授权，对应工具已隐藏。请直接告知用户在系统设置中为 ClicKey 授予权限，不要尝试调用或编造已执行结果"
+                rtText(
+                    R.string.rt_tool_deny_no_system_grant,
+                    "「${cap.title}」未获得系统授权，对应工具已隐藏。请直接告知用户在系统设置中为 ClicKey 授予权限，不要尝试调用或编造已执行结果",
+                    cap.title
+                )
             )
         }
         return null
@@ -140,10 +174,10 @@ class DeviceToolRegistry(
 
     suspend fun call(name: String, args: JsonObject, ctx: DeviceToolContext): DeviceToolResult {
         val tool = toolMap[name]
-            ?: return DeviceToolResult.error(ERR_UNKNOWN_TOOL, "未注册的设备工具: $name")
+            ?: return DeviceToolResult.error(ERR_UNKNOWN_TOOL, rtText(R.string.rt_tool_unknown, "未注册的设备工具: $name", name))
         denialReason(tool.spec, ctx)?.let { return it }
         return runCatching { tool.handler.invoke(args, ctx) }.getOrElse { e ->
-            DeviceToolResult.error(ERR_EXECUTION_FAILED, e.message ?: "工具执行异常")
+            DeviceToolResult.error(ERR_EXECUTION_FAILED, e.message ?: rtText(R.string.rt_tool_exec_exception, "工具执行异常"))
         }
     }
 

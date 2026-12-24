@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import com.clickey.launcher.R
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -75,7 +76,7 @@ object CliJsSandbox {
                     fun done() {
                         mainHandler.post {
                             val text = synchronized(output) { output.toString().trim() }
-                            finish(text.ifBlank { "(无输出)" })
+                            finish(text.ifBlank { context.getString(R.string.rt_js_no_output) })
                         }
                     }
 
@@ -128,7 +129,7 @@ object CliJsSandbox {
                     }
                 }
 
-                cont.invokeOnCancellation { mainHandler.post { finish("已取消") } }
+                cont.invokeOnCancellation { mainHandler.post { finish(context.getString(R.string.rt_js_cancelled)) } }
 
                 webView.settings.javaScriptEnabled = true
                 webView.settings.domStorageEnabled = true
@@ -184,12 +185,17 @@ object CliJsSandbox {
                     })();
                 """.trimIndent()
 
-                mainHandler.postDelayed({ finish(synchronized(output) { output.toString().trim() }.ifBlank { "JS 执行超时 (30s)" }) }, 30_000)
+                mainHandler.postDelayed({
+                    finish(
+                        synchronized(output) { output.toString().trim() }
+                            .ifBlank { context.getString(R.string.rt_js_timeout_30) }
+                    )
+                }, 30_000)
                 webView.loadDataWithBaseURL("https://localhost/", "<html><head><meta name='viewport' content='width=device-width'></head><body></body></html>", "text/html", "utf-8", null)
                 webView.evaluateJavascript(bootstrap) {
                     webView.evaluateJavascript(runner, null)
                 }
             }
-        } ?: "JS 执行超时 (35s)"
+        } ?: context.getString(R.string.rt_js_timeout_35)
     }
 }

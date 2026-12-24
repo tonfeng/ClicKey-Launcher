@@ -1,6 +1,8 @@
 package com.clickey.launcher.cli
 
 import android.content.Context
+import com.clickey.launcher.R
+import com.clickey.launcher.tool.rtText
 import java.io.File
 
 object ExtensionSandbox {
@@ -55,12 +57,12 @@ object ExtensionSandbox {
 
     fun resolveInside(base: File, relPath: String): File {
         val clean = relPath.trim().removePrefix("./")
-        require(clean.isNotBlank() && !clean.contains('\u0000')) { "路径不能为空" }
-        require(!File(clean).isAbsolute) { "仅允许访问扩展目录内的相对路径" }
+        require(clean.isNotBlank() && !clean.contains('\u0000')) { rtText(R.string.rt_sandbox_path_empty, "路径不能为空") }
+        require(!File(clean).isAbsolute) { rtText(R.string.rt_sandbox_relative_only, "仅允许访问扩展目录内的相对路径") }
         val baseCanon = base.canonicalFile
         val target = File(baseCanon, clean).canonicalFile
         require(target.path == baseCanon.path || target.path.startsWith(baseCanon.path + File.separator)) {
-            "禁止访问扩展目录以外的路径: $relPath"
+            rtText(R.string.rt_sandbox_outside_path, "禁止访问扩展目录以外的路径: $relPath", relPath)
         }
         return target
     }
@@ -69,7 +71,7 @@ object ExtensionSandbox {
         val base = baseDir(context, alias)
         val dir = if (relDir.isBlank()) base else resolveInside(base, relDir)
         if (!dir.exists()) return emptyList()
-        require(dir.isDirectory) { "不是目录: $relDir" }
+        require(dir.isDirectory) { context.getString(R.string.rt_sandbox_not_directory, relDir) }
         return dir.walkTopDown()
             .filter { f -> f != base && !isSecretPath(f) && !f.path.contains("${File.separator}node_modules${File.separator}") }
             .take(maxEntries)
@@ -82,8 +84,8 @@ object ExtensionSandbox {
 
     fun readText(context: Context, alias: String, relPath: String, maxChars: Int = 60_000): String {
         val file = resolveInside(baseDir(context, alias), relPath)
-        require(file.isFile) { "文件不存在: $relPath" }
-        require(!isSecretPath(file)) { "出于安全考虑，禁止读取凭证/密钥文件: $relPath" }
+        require(file.isFile) { context.getString(R.string.rt_sandbox_file_not_found, relPath) }
+        require(!isSecretPath(file)) { context.getString(R.string.rt_sandbox_secret_read, relPath) }
         val bytes = file.inputStream().use { input ->
             val buf = ByteArray(MAX_READ_BYTES + 1)
             var total = 0
@@ -94,18 +96,24 @@ object ExtensionSandbox {
             }
             buf.copyOf(total)
         }
-        require(!bytes.take(4096).contains(0)) { "仅支持读取文本文件: $relPath" }
+        require(!bytes.take(4096).contains(0)) { context.getString(R.string.rt_sandbox_text_only, relPath) }
         val text = String(bytes, Charsets.UTF_8)
         val redacted = redactSecrets(text)
-        return if (redacted.length > maxChars) redacted.take(maxChars) + "\n...（已截断）" else redacted
+        return if (redacted.length > maxChars) {
+            redacted.take(maxChars) + context.getString(R.string.rt_sandbox_truncated)
+        } else {
+            redacted
+        }
     }
 
     @Synchronized
     fun writeText(context: Context, alias: String, relPath: String, content: String): File {
-        require(content.toByteArray(Charsets.UTF_8).size <= MAX_WRITE_BYTES) { "写入内容超过 256 KB 上限" }
+        require(content.toByteArray(Charsets.UTF_8).size <= MAX_WRITE_BYTES) {
+            context.getString(R.string.rt_sandbox_write_too_large)
+        }
         val file = resolveInside(baseDir(context, alias), relPath)
-        require(!isSecretPath(file)) { "出于安全考虑，禁止修改凭证/密钥文件: $relPath" }
-        require(!file.isDirectory) { "目标是目录: $relPath" }
+        require(!isSecretPath(file)) { context.getString(R.string.rt_sandbox_secret_write, relPath) }
+        require(!file.isDirectory) { context.getString(R.string.rt_sandbox_target_is_dir, relPath) }
         if (file.exists()) backupFile(context, alias, file)
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, ".${file.name}.tmp")

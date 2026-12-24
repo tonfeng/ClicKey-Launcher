@@ -41,11 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.clickey.launcher.R
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
@@ -79,16 +81,21 @@ fun decodeQrFromUri(context: android.content.Context, uri: Uri): String? = runCa
 fun QrScannerOverlay(
     onDismiss: () -> Unit,
     onScanned: (String) -> Unit,
-    title: String = "扫码配对 OpenClaw"
+    title: String = stringResource(R.string.core_qr_pair_title)
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val hintText = stringResource(R.string.core_qr_hint)
+    val permissionDeniedText = stringResource(R.string.core_qr_permission_denied)
+    val notFoundText = stringResource(R.string.core_qr_not_found)
+    val noCameraText = stringResource(R.string.core_qr_no_camera)
+    val cameraFailedTemplate = stringResource(R.string.core_qr_camera_failed)
     var hasPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         )
     }
-    var status by remember { mutableStateOf("将 Gateway 生成的二维码对准取景框") }
+    var status by remember { mutableStateOf(hintText) }
     val previewView = remember {
         PreviewView(context).apply {
             scaleType = PreviewView.ScaleType.FILL_CENTER
@@ -100,12 +107,12 @@ fun QrScannerOverlay(
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasPermission = granted
-        if (!granted) status = "未授予相机权限，可从相册选择二维码图片或手动输入"
+        if (!granted) status = permissionDeniedText
     }
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         if (uri != null) {
             val text = decodeQrFromUri(context, uri)
-            if (text != null) onScanned(text) else status = "未从图片中识别到二维码，请换一张清晰图片"
+            if (text != null) onScanned(text) else status = notFoundText
         }
     }
 
@@ -132,7 +139,7 @@ fun QrScannerOverlay(
                         provider.hasCamera(CameraSelector.DEFAULT_FRONT_CAMERA) -> CameraSelector.DEFAULT_FRONT_CAMERA
                         else -> null
                     } ?: run {
-                        status = "未找到可用相机"
+                        status = noCameraText
                         return@Runnable
                     }
                     val preview = Preview.Builder().build().also {
@@ -171,7 +178,7 @@ fun QrScannerOverlay(
                     provider.unbindAll()
                     provider.bindToLifecycle(lifecycleOwner, selector, preview, analysisUseCase)
                 }.onFailure {
-                    status = "无法启动相机: ${it.message}"
+                    status = cameraFailedTemplate.format(it.message)
                 }
             }
             cameraProviderFuture.addListener(listener, ContextCompat.getMainExecutor(context))
@@ -195,7 +202,7 @@ fun QrScannerOverlay(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text(
-                "‹ 返回",
+                stringResource(R.string.core_back),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp,
                 modifier = Modifier.clickable(onClick = onDismiss).padding(vertical = 4.dp)
@@ -232,7 +239,7 @@ fun QrScannerOverlay(
                     )
                 } else {
                     Text(
-                        "需要相机权限才能扫码\n可点击下方「从相册选择」",
+                        stringResource(R.string.core_qr_permission_required),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp
                     )
@@ -250,20 +257,20 @@ fun QrScannerOverlay(
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             com.clickey.launcher.ui.MinimalButton(
-                "从相册选择",
+                stringResource(R.string.core_choose_from_gallery),
                 { galleryLauncher.launch("image/*") },
                 outlined = true,
                 modifier = Modifier.weight(1f)
             )
             if (!hasPermission) {
                 com.clickey.launcher.ui.MinimalButton(
-                    "授权相机",
+                    stringResource(R.string.core_grant_camera),
                     { permissionLauncher.launch(Manifest.permission.CAMERA) },
                     modifier = Modifier.weight(1f)
                 )
             } else {
                 com.clickey.launcher.ui.MinimalButton(
-                    "取消",
+                    stringResource(R.string.core_cancel),
                     onDismiss,
                     outlined = true,
                     modifier = Modifier.weight(1f)

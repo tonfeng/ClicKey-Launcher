@@ -1,6 +1,8 @@
 package com.clickey.launcher.openclaw
 
+import android.content.Context
 import android.os.Build
+import com.clickey.launcher.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -77,8 +79,11 @@ data class OcSocketConfig(
 
 class OpenClawSocket(
     private val deviceStore: OpenClawDeviceStore,
+    private val appContext: Context,
     private val baseHttp: OkHttpClient = defaultHttpClient()
 ) {
+    private fun str(resId: Int, vararg args: Any?): String = appContext.getString(resId, *args)
+
     private var activeHttp: OkHttpClient = baseHttp
     private var activeHttpFingerprint: String? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -100,7 +105,7 @@ class OpenClawSocket(
     private val _state = MutableStateFlow(OcConnectionState.DISCONNECTED)
     val state: StateFlow<OcConnectionState> = _state
 
-    private val _statusText = MutableStateFlow("未连接")
+    private val _statusText = MutableStateFlow(str(R.string.core_oc_status_not_connected))
     val statusText: StateFlow<String> = _statusText
 
     private val _lastError = MutableStateFlow<String?>(null)
@@ -129,7 +134,11 @@ class OpenClawSocket(
     private suspend fun doConnect(cfg: OcSocketConfig, isReconnect: Boolean = false): Boolean {
         _state.value = OcConnectionState.CONNECTING
         if (!isReconnect) {
-            _statusText.value = if (cfg.role == "node") "节点连接中…" else "连接中…"
+            _statusText.value = if (cfg.role == "node") {
+                str(R.string.core_oc_status_node_connecting)
+            } else {
+                str(R.string.core_oc_status_connecting)
+            }
         }
         connectDeferred = CompletableDeferred()
         connectRpcDeferred = CompletableDeferred()
@@ -146,7 +155,7 @@ class OpenClawSocket(
                 if (err != null && reconnectJob?.isActive != true) {
                     val msg = (err as? OcGatewayError)?.message?.take(60)
                         ?: err.message?.take(80)
-                        ?: "握手失败"
+                        ?: str(R.string.core_oc_status_handshake_failed)
                     _statusText.value = msg
                     _lastError.value = msg
                 }
@@ -157,7 +166,7 @@ class OpenClawSocket(
         if (fingerprintRaw != null) {
             val normalizedFingerprint = OpenClawTls.normalizeFingerprint(fingerprintRaw)
             if (normalizedFingerprint == null) {
-                val msg = "配对码 TLS 指纹无效"
+                val msg = str(R.string.core_oc_status_pairing_tls_invalid)
                 _state.value = OcConnectionState.ERROR
                 _statusText.value = msg
                 _lastError.value = msg
@@ -165,7 +174,7 @@ class OpenClawSocket(
             }
             if (activeHttpFingerprint != normalizedFingerprint) {
                 val pinned = runCatching { OpenClawTls.pinnedClient(baseHttp, normalizedFingerprint) }.getOrElse { error ->
-                    val msg = "TLS 配置失败"
+                    val msg = str(R.string.core_oc_status_tls_config_failed)
                     _state.value = OcConnectionState.ERROR
                     _statusText.value = msg
                     _lastError.value = error.message?.take(120) ?: msg
@@ -185,10 +194,12 @@ class OpenClawSocket(
             closeSocket("connect timeout")
             if (_state.value != OcConnectionState.CONNECTED) {
                 _state.value = OcConnectionState.ERROR
-                if (!isReconnect && (_statusText.value == "连接中…" || _statusText.value == "节点连接中…")) {
-                    _statusText.value = "无法连接 Gateway"
+                val connecting = str(R.string.core_oc_status_connecting)
+                val nodeConnecting = str(R.string.core_oc_status_node_connecting)
+                if (!isReconnect && (_statusText.value == connecting || _statusText.value == nodeConnecting)) {
+                    _statusText.value = str(R.string.core_oc_status_gateway_unreachable)
                 }
-                if (!isReconnect) _lastError.value = "无法连接 Gateway"
+                if (!isReconnect) _lastError.value = str(R.string.core_oc_status_gateway_unreachable)
             }
         }
         return ok
@@ -200,7 +211,7 @@ class OpenClawSocket(
         reconnectJob = null
         closeSocket("disconnect")
         _state.value = OcConnectionState.DISCONNECTED
-        _statusText.value = "已断开"
+        _statusText.value = str(R.string.core_oc_status_disconnected)
         _lastError.value = null
         _hello.value = null
     }
@@ -211,7 +222,7 @@ class OpenClawSocket(
         connectRequestId = null
         challengeReceived = false
         if (!connectDeferred.isCompleted) connectDeferred.complete(false)
-        failAllPending("连接已关闭")
+        failAllPending(str(R.string.core_oc_status_connection_closed))
     }
 
     private val listener = object : WebSocketListener() {
@@ -223,7 +234,7 @@ class OpenClawSocket(
                     // challenge 未到达时签名帧必然校验失败，放弃本次握手并进入退避重连
                     closeSocket("challenge timeout")
                     _state.value = OcConnectionState.ERROR
-                    _lastError.value = "Gateway 未返回配对挑战"
+                    _lastError.value = str(R.string.core_oc_status_gateway_no_challenge)
                     scheduleReconnect()
                 }
             }
@@ -256,11 +267,15 @@ class OpenClawSocket(
         override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
             if (ws !== webSocket) return
             if (_state.value == OcConnectionState.CONNECTED) {
-                _statusText.value = "连接已断开"
-                _lastError.value = "连接已断开"
+                _statusText.value = str(R.string.core_oc_status_connection_lost)
+                _lastError.value = str(R.string.core_oc_status_connection_lost)
             }
             if (!connectDeferred.isCompleted) connectDeferred.complete(false)
-            val closeDetail = if (reason.isNotBlank()) "连接已关闭 ($code $reason)" else "连接已关闭 ($code)"
+            val closeDetail = if (reason.isNotBlank()) {
+                str(R.string.core_oc_connection_closed_code_reason, code, reason)
+            } else {
+                str(R.string.core_oc_connection_closed_code, code)
+            }
             failAllPending(closeDetail)
             scheduleReconnect()
         }
@@ -276,7 +291,11 @@ class OpenClawSocket(
             _state.value = OcConnectionState.CONNECTING
         }
         if (reconnectJob?.isActive == true) return
-        _statusText.value = if (cfg.role == "node") "节点重连中…" else "正在重连…"
+        _statusText.value = if (cfg.role == "node") {
+            str(R.string.core_oc_status_node_reconnecting)
+        } else {
+            str(R.string.core_oc_status_reconnecting)
+        }
         reconnectJob = scope.launch {
             while (isActive && !manualClose) {
                 val attempt = reconnectAttempt.getAndIncrement().toInt().coerceAtMost(MAX_RECONNECT_ATTEMPT)
@@ -298,22 +317,31 @@ class OpenClawSocket(
     }
 
     private fun friendlyFailure(t: Throwable, response: Response?): String = when {
-        response?.code == 401 || response?.code == 403 -> "认证失败 (${response.code})"
-        response != null -> "连接失败 (HTTP ${response.code})"
-        t is UnknownHostException -> "无法解析 Gateway 地址"
-        t is ConnectException || t is NoRouteToHostException || t is SocketTimeoutException -> "无法连接 Gateway"
+        response?.code == 401 || response?.code == 403 ->
+            str(R.string.core_oc_status_auth_failed, response.code)
+        response != null -> str(R.string.core_oc_status_connect_failed_http, response.code)
+        t is UnknownHostException -> str(R.string.core_oc_status_gateway_dns_failed)
+        t is ConnectException || t is NoRouteToHostException || t is SocketTimeoutException ->
+            str(R.string.core_oc_status_gateway_unreachable)
         else -> run {
             val chain = generateSequence<Throwable>(t) { it.cause }.toList()
             val messages = chain.mapNotNull { it.message }.joinToString(" ")
             val hasSsl = chain.any { it is CertificateException || it is SSLException }
             when {
-                !hasSsl -> "网络连接失败"
+                !hasSsl -> str(R.string.core_oc_status_network_failed)
                 messages.contains("fingerprint", ignoreCase = true) || messages.contains("TLS 指纹", ignoreCase = true) ->
-                    "TLS 指纹不匹配"
+                    str(R.string.core_oc_status_tls_fingerprint_mismatch)
                 chain.any { it is CertificateException } ||
                     listOf("certificate", "trust", "PKIX", "certpath").any { messages.contains(it, ignoreCase = true) } ->
-                    "TLS 证书校验失败"
-                else -> "TLS 握手失败" + (chain.lastOrNull()?.message?.take(50)?.let { ": $it" } ?: "")
+                    str(R.string.core_oc_status_tls_cert_failed)
+                else -> {
+                    val detail = chain.lastOrNull()?.message?.take(50)
+                    if (detail != null) {
+                        str(R.string.core_oc_status_tls_handshake_failed_detail, detail)
+                    } else {
+                        str(R.string.core_oc_status_tls_handshake_failed)
+                    }
+                }
             }
         }
     }
@@ -333,7 +361,7 @@ class OpenClawSocket(
                 _lastTickAt.value = payload["ts"].long() ?: System.currentTimeMillis()
             }
             "shutdown" -> {
-                _statusText.value = payload["reason"].str() ?: "Gateway 正在关闭"
+                _statusText.value = payload["reason"].str() ?: str(R.string.core_oc_status_gateway_shutting_down)
             }
         }
         _events.tryEmit(event to payload)
@@ -364,7 +392,7 @@ class OpenClawSocket(
         val nonce = challengeNonce.orEmpty()
         // 缺少 challenge nonce 时签名必然被服务端拒绝，直接放弃本次握手
         if (nonce.isEmpty()) {
-            _lastError.value = "Gateway 未返回配对挑战"
+            _lastError.value = str(R.string.core_oc_status_gateway_no_challenge)
             return
         }
         val signedAt = challengeTs ?: System.currentTimeMillis()
@@ -458,7 +486,7 @@ class OpenClawSocket(
             val details = errObj.obj("details")
             val err = OcGatewayError(
                 code = errObj?.get("code").str() ?: "ERROR",
-                message = errObj?.get("message").str() ?: "请求失败",
+                message = errObj?.get("message").str() ?: str(R.string.core_oc_error_request_failed),
                 canRetryWithDeviceToken = details?.get("canRetryWithDeviceToken").bool() == true,
                 recommendedNextStep = details?.get("recommendedNextStep").str(),
                 reason = details?.get("reason").str() ?: details?.get("authReason").str()
@@ -517,7 +545,11 @@ class OpenClawSocket(
         _lastTickAt.value = System.currentTimeMillis()
         _lastError.value = null
         _state.value = OcConnectionState.CONNECTED
-        _statusText.value = if (cfg.role == "node") "节点已连接" else "已连接"
+        _statusText.value = if (cfg.role == "node") {
+            str(R.string.core_oc_status_node_connected)
+        } else {
+            str(R.string.core_oc_status_connected)
+        }
         // 与官方一致：仅在握手成功且连接稳定存活后才归零退避，
         // 避免服务端拒绝握手时退避停在最短间隔形成重连风暴
         scope.launch {
@@ -534,8 +566,10 @@ class OpenClawSocket(
         params: JsonObject = JsonObject(emptyMap()),
         timeoutMs: Long = DEFAULT_RPC_TIMEOUT_MS
     ): JsonObject {
-        val socket = ws ?: throw IllegalStateException("未连接")
-        if (_state.value != OcConnectionState.CONNECTED) throw IllegalStateException("Gateway 未就绪")
+        val socket = ws ?: throw IllegalStateException(str(R.string.core_oc_status_not_connected))
+        if (_state.value != OcConnectionState.CONNECTED) {
+            throw IllegalStateException(str(R.string.core_oc_error_gateway_not_ready))
+        }
         val id = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<JsonObject>()
         pending[id] = deferred
@@ -547,11 +581,11 @@ class OpenClawSocket(
         }
         if (!socket.send(frame.toString())) {
             pending.remove(id)
-            throw IllegalStateException("发送失败: $method")
+            throw IllegalStateException(str(R.string.core_oc_error_send_failed, method))
         }
         return try {
             withTimeoutOrNull(timeoutMs) { deferred.await() }
-                ?: throw IllegalStateException("请求超时: $method")
+                ?: throw IllegalStateException(str(R.string.core_oc_error_request_timeout, method))
         } catch (e: CancellationException) {
             pending.remove(id)
             throw e

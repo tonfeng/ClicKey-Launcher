@@ -3,8 +3,10 @@ package com.clickey.launcher.cli
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import com.clickey.launcher.R
 import com.clickey.launcher.data.AppDatabase
 import com.clickey.launcher.data.SkillEntity
+import com.clickey.launcher.tool.rtText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -41,7 +43,9 @@ object SkillManager {
         val heading = body.lines().firstOrNull { it.startsWith("# ") }?.removePrefix("# ")?.trim().orEmpty()
         return ParsedSkill(
             name = sanitizeName(field("name").ifBlank { fallbackName }),
-            description = field("description").ifBlank { heading.ifBlank { "自定义技能 $fallbackName" } }.take(300),
+            description = field("description")
+                .ifBlank { heading.ifBlank { rtText(R.string.rt_skill_custom_description, "自定义技能 $fallbackName", fallbackName) } }
+                .take(300),
             body = body
         )
     }
@@ -73,7 +77,9 @@ object SkillManager {
         }
         val entity = SkillEntity(
             name = safeName,
-            description = description.trim().ifBlank { "自定义技能 $safeName" }.take(300),
+            description = description.trim()
+                .ifBlank { context.getString(R.string.rt_skill_custom_description, safeName) }
+                .take(300),
             enabled = enabled,
             createdAt = existing?.createdAt ?: System.currentTimeMillis(),
             updatedAt = System.currentTimeMillis()
@@ -97,8 +103,8 @@ object SkillManager {
     fun readContent(context: Context, name: String, resource: String? = null, maxChars: Int = 40_000): String {
         val dir = skillDir(context, name)
         val target = if (resource.isNullOrBlank()) File(dir, "SKILL.md") else ExtensionSandbox.resolveInside(dir, resource)
-        require(target.isFile) { "技能文件不存在: ${resource ?: "SKILL.md"}" }
-        require(!ExtensionSandbox.isSecretPath(target)) { "禁止读取密钥文件" }
+        require(target.isFile) { context.getString(R.string.rt_skill_file_not_found, resource ?: "SKILL.md") }
+        require(!ExtensionSandbox.isSecretPath(target)) { context.getString(R.string.rt_skill_secret_forbidden) }
         val text = target.readText(Charsets.UTF_8)
         return if (resource.isNullOrBlank()) parseSkillMarkdown(text, name).body.take(maxChars) else text.take(maxChars)
     }
@@ -116,11 +122,11 @@ object SkillManager {
             displayName.endsWith(".zip", true) -> importZip(context, db, uri, displayName)
             else -> {
                 val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: error("无法读取文件")
-                require(raw.length <= 512 * 1024) { "技能文件过大" }
+                    ?: error(context.getString(R.string.rt_skill_read_failed))
+                require(raw.length <= 512 * 1024) { context.getString(R.string.rt_skill_too_large) }
                 val parsed = parseSkillMarkdown(raw, displayName.substringBeforeLast('.'))
                 save(context, db, parsed.name, parsed.description, parsed.body, enabled = true)
-                "已导入技能 ${parsed.name} ✓"
+                context.getString(R.string.rt_skill_imported, parsed.name)
             }
         }
     }
@@ -138,14 +144,14 @@ object SkillManager {
                             out.parentFile?.mkdirs()
                             out.outputStream().use { zip.copyTo(it) }
                             total += out.length()
-                            require(total <= 5 * 1024 * 1024) { "技能压缩包超过 5 MB" }
+                            require(total <= 5 * 1024 * 1024) { context.getString(R.string.rt_skill_zip_too_large) }
                         }
                         zip.closeEntry()
                     }
                 }
-            } ?: error("无法读取压缩包")
+            } ?: error(context.getString(R.string.rt_skill_zip_read_failed))
             val mdFile = staging.walkTopDown().firstOrNull { it.isFile && it.name.equals("SKILL.md", true) }
-                ?: error("压缩包内未找到 SKILL.md")
+                ?: error(context.getString(R.string.rt_skill_md_missing))
             val rootDir = mdFile.parentFile!!
             val parsed = parseSkillMarkdown(mdFile.readText(Charsets.UTF_8), displayName.substringBeforeLast('.'))
             val dest = skillDir(context, parsed.name)
@@ -160,7 +166,8 @@ object SkillManager {
                 updatedAt = System.currentTimeMillis()
             )
             kotlinx.coroutines.runBlocking { db.skillDao().upsert(entity) }
-            return "已导入技能 ${parsed.name}（含 ${dest.walkTopDown().filter { it.isFile }.count()} 个文件）✓"
+            val fileCount = dest.walkTopDown().filter { it.isFile }.count()
+            return context.getString(R.string.rt_skill_imported_with_files, parsed.name, fileCount)
         } finally {
             staging.deleteRecursively()
         }

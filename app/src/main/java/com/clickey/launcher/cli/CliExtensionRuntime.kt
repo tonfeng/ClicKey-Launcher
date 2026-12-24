@@ -1,6 +1,8 @@
 package com.clickey.launcher.cli
 
+import com.clickey.launcher.R
 import com.clickey.launcher.data.ExtensionEntity
+import com.clickey.launcher.tool.rtText
 import java.net.URLEncoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -162,20 +164,44 @@ object CliExtensionRuntime {
         auth: CliExtensionAuth,
         aiAllowed: Boolean
     ): String = withContext(Dispatchers.IO) {
-        if (!aiAllowed) return@withContext "CLI 扩展仅在 AI 集成模式的 CLI 模式下可用"
-        if (!auth.isReady) return@withContext "扩展 /${ext.alias} 尚未完成登录验证：${auth.statusLabel}"
+        if (!aiAllowed) return@withContext rtText(R.string.rt_cli_ext_ai_mode_only, "CLI 扩展仅在 AI 集成模式的 CLI 模式下可用")
+        if (!auth.isReady) {
+            return@withContext rtText(
+                R.string.rt_cli_ext_auth_incomplete,
+                "扩展 /${ext.alias} 尚未完成登录验证：${auth.statusLabel}",
+                ext.alias, auth.statusLabel
+            )
+        }
         val url = resolveHttpUrl(ext, args, auth)
-            ?: return@withContext "命令 '${ext.target}' 需要配置 CLI 桥接地址（Bridge URL）才能在本机调用"
+            ?: return@withContext rtText(
+                R.string.rt_cli_ext_bridge_required,
+                "命令 '${ext.target}' 需要配置 CLI 桥接地址（Bridge URL）才能在本机调用",
+                ext.target
+            )
         runCatching {
             http.newCall(buildRequest(url, args, auth)).execute().use { resp ->
                 val text = resp.body?.string().orEmpty().take(2000)
                 if (resp.code == 401 || resp.code == 403) {
-                    "认证失败 (${resp.code})：请检查 /${ext.alias} 的 API 密钥或重新登录"
+                    rtText(
+                        R.string.rt_cli_ext_auth_failed,
+                        "认证失败 (${resp.code})：请检查 /${ext.alias} 的 API 密钥或重新登录",
+                        resp.code, ext.alias
+                    )
                 } else {
-                    "/${ext.alias} [${resp.code}]: ${text.ifBlank { "(空响应)" }}"
+                    rtText(
+                        R.string.rt_cli_ext_response,
+                        "/${ext.alias} [${resp.code}]: ${text.ifBlank { "(空响应)" }}",
+                        ext.alias, resp.code, text.ifBlank { rtText(R.string.rt_cli_ext_empty_response, "(空响应)") }
+                    )
                 }
             }
-        }.getOrElse { "CLI 扩展 /${ext.alias} 调用失败: ${it.message}" }
+        }.getOrElse {
+            rtText(
+                R.string.rt_cli_ext_call_failed,
+                "CLI 扩展 /${ext.alias} 调用失败: ${it.message}",
+                ext.alias, it.message.orEmpty()
+            )
+        }
     }
 
     fun startOAuthLogin(ext: ExtensionEntity, auth: CliExtensionAuth): CliOAuthStart {
@@ -187,10 +213,16 @@ object CliExtensionRuntime {
             else -> ""
         }
         val instructions = if ("kimi" in target) {
-            "Kimi Code CLI 登录：在已安装 kimi 的终端运行 kimi 并输入 /login，选择 Kimi Code (OAuth) 获取验证码完成授权；" +
-                "若通过桥接主机调用，也可在桥接地址完成授权后在此粘贴访问令牌。"
+            rtText(
+                R.string.rt_cli_oauth_kimi_instructions,
+                "Kimi Code CLI 登录：在已安装 kimi 的终端运行 kimi 并输入 /login，选择 Kimi Code (OAuth) 获取验证码完成授权；" +
+                    "若通过桥接主机调用，也可在桥接地址完成授权后在此粘贴访问令牌。"
+            )
         } else {
-            "在浏览器打开授权页面完成登录后，将颁发的访问令牌粘贴到下方完成绑定。"
+            rtText(
+                R.string.rt_cli_oauth_generic_instructions,
+                "在浏览器打开授权页面完成登录后，将颁发的访问令牌粘贴到下方完成绑定。"
+            )
         }
         return CliOAuthStart(authUrl = providerUrl, instructions = instructions)
     }

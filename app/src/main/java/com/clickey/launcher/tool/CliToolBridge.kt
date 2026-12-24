@@ -1,5 +1,6 @@
 package com.clickey.launcher.tool
 
+import com.clickey.launcher.R
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -26,18 +27,33 @@ object CliToolBridge {
         if (specs.isEmpty() && unavailable.isEmpty()) return ""
         val toolsDoc = specs.joinToString("\n") { spec ->
             val params = spec.inputSchema["properties"]?.toString() ?: "{}"
-            "- ${spec.name}: ${spec.description} | 参数 JSON Schema: $params"
-        }.ifBlank { "（当前无可用工具）" }
+            rtText(
+                R.string.rt_tool_prompt_tool_line,
+                "- ${spec.name}: ${spec.description} | 参数 JSON Schema: $params",
+                spec.name, spec.description, params
+            )
+        }.ifBlank { rtText(R.string.rt_tool_prompt_no_tools, "（当前无可用工具）") }
+        val commandSeparator = rtText(R.string.rt_tool_prompt_command_separator, "、")
         val unavailableDoc = if (unavailable.isEmpty()) "" else buildString {
-            append("\n[未向 AI 开放的设备能力]\n")
-            append("以下能力未开放，对应工具已隐藏。禁止调用这些工具、禁止编造已执行的结果，也禁止通过创建或调用扩展绕过限制；若用户请求依赖这些能力，请直接说明原因并引导用户开启：\n")
+            append(rtText(R.string.rt_tool_prompt_unavailable_header, "\n[未向 AI 开放的设备能力]\n"))
+            append(
+                rtText(
+                    R.string.rt_tool_prompt_unavailable_intro,
+                    "以下能力未开放，对应工具已隐藏。禁止调用这些工具、禁止编造已执行的结果，也禁止通过创建或调用扩展绕过限制；若用户请求依赖这些能力，请直接说明原因并引导用户开启：\n"
+                )
+            )
             unavailable.forEach { item ->
                 append("- ").append(item.title)
-                if (item.commands.isNotEmpty()) append("（").append(item.commands.joinToString("、")).append("）")
-                append("：").append(item.reason).append('\n')
+                if (item.commands.isNotEmpty()) {
+                    val joined = item.commands.joinToString(commandSeparator)
+                    append(rtText(R.string.rt_tool_prompt_command_wrap, "（$joined）", joined))
+                }
+                append(rtText(R.string.rt_tool_prompt_colon, "：")).append(item.reason).append('\n')
             }
         }
-        return """
+        return rtText(
+            R.string.rt_tool_prompt_body,
+            """
 [$deviceSummary]
 你可以通过宿主 ClicKey 调用以下手机设备工具来获取真实数据或执行操作。当且仅当需要设备数据时，单独输出一行工具调用，格式为：
 <tool_call>{"name":"工具名","arguments":{...}}</tool_call>
@@ -49,7 +65,9 @@ object CliToolBridge {
 $unavailableDoc
 可用工具：
 $toolsDoc
-""".trim()
+""",
+            deviceSummary, unavailableDoc, toolsDoc
+        ).trim()
     }
 
     fun parseToolCalls(text: String): List<CliToolCall> {
@@ -109,7 +127,12 @@ $toolsDoc
         if (!systemNotice.isNullOrBlank()) {
             sb.append("\n").append(systemNotice).append('\n')
         }
-        sb.append("\n请根据以上工具返回的真实结果继续回答用户；如仍需调用工具，请单独输出 <tool_call>{\"name\":\"工具名\",\"arguments\":{...}}</tool_call>，否则直接给出最终回答。")
+        sb.append(
+            rtText(
+                R.string.rt_tool_prompt_continue,
+                "\n请根据以上工具返回的真实结果继续回答用户；如仍需调用工具，请单独输出 <tool_call>{\"name\":\"工具名\",\"arguments\":{...}}</tool_call>，否则直接给出最终回答。"
+            )
+        )
         return sb.toString()
     }
 }

@@ -1,7 +1,9 @@
 package com.clickey.launcher.cli
 
+import com.clickey.launcher.R
 import com.clickey.launcher.tool.CliToolCall
 import com.clickey.launcher.tool.DeviceToolResult
+import com.clickey.launcher.tool.rtText
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -72,7 +74,11 @@ object AiContextPolicy {
                 if (resultTokens(res) > 400L) {
                     val size = res.data?.toString()?.length ?: res.text.length
                     res.copy(
-                        text = "[较早的工具结果已折叠以节省上下文，原长度约 $size 字符]",
+                        text = rtText(
+                            R.string.rt_ai_ctx_folded_result,
+                            "[较早的工具结果已折叠以节省上下文，原长度约 $size 字符]",
+                            size
+                        ),
                         data = null
                     )
                 } else res
@@ -91,10 +97,28 @@ object AiContextPolicy {
             val markerCall = CliToolCall(
                 "history",
                 buildJsonObject {
-                    put("note", "此前已调用 $omittedNames（较早 $startIdx 轮已折叠，已成功的写操作请勿重复执行）")
+                    put(
+                        "note",
+                        rtText(
+                            R.string.rt_ai_ctx_folded_note,
+                            "此前已调用 $omittedNames（较早 $startIdx 轮已折叠，已成功的写操作请勿重复执行）",
+                            omittedNames, startIdx
+                        )
+                    )
                 }
             )
-            kept.add(0, listOf(markerCall) to listOf(DeviceToolResult.success("已折叠较早的 $startIdx 轮工具调用")))
+            kept.add(
+                0,
+                listOf(markerCall) to listOf(
+                    DeviceToolResult.success(
+                        rtText(
+                            R.string.rt_ai_ctx_folded_rounds,
+                            "已折叠较早的 $startIdx 轮工具调用",
+                            startIdx
+                        )
+                    )
+                )
+            )
         }
         return kept
     }

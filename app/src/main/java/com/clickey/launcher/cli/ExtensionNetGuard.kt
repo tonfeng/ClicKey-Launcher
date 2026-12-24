@@ -1,7 +1,9 @@
 package com.clickey.launcher.cli
 
 import android.content.Context
+import com.clickey.launcher.R
 import java.io.File
+import kotlinx.serialization.json.Json
 
 /**
  * 扩展网络暴露门控：通过 NODE_OPTIONS 预加载脚本接管 Node 的 net/dgram 监听。
@@ -27,7 +29,7 @@ object ExtensionNetGuard {
     fun guardFile(context: Context): File {
         val dir = File(context.filesDir, "guard").apply { mkdirs() }
         val file = File(dir, GUARD_FILE_NAME)
-        val content = script()
+        val content = script(context)
         if (!file.isFile || runCatching { file.readText() != content }.getOrDefault(true)) {
             file.writeText(content, Charsets.UTF_8)
         }
@@ -53,11 +55,27 @@ object ExtensionNetGuard {
     private fun quoteIfNeeded(path: String): String =
         if (path.any { it.isWhitespace() }) "\"${path.replace("\"", "\\\"")}\"" else path
 
-    internal fun script(): String = """
+    private val json = Json
+
+    private fun jsLiteral(text: String): String =
+        json.encodeToString(kotlinx.serialization.serializer<String>(), text)
+
+    internal fun script(context: Context? = null): String {
+        val clampPrefix = jsLiteral(
+            context?.getString(R.string.rt_net_guard_clamp_prefix)
+                ?: "[clickey-net-guard] 未开启「网络暴露」，监听地址 "
+        )
+        val clampSuffix = jsLiteral(
+            context?.getString(R.string.rt_net_guard_clamp_suffix)
+                ?: " 已限制为 127.0.0.1（仅本机可访问）\n"
+        )
+        return """
 'use strict';
 if (!global.__clickeyNetGuardInstalled) {
   global.__clickeyNetGuardInstalled = true;
   const exposed = process.env.CLICKEY_NETWORK_EXPOSED === '1';
+  const clampPrefix = $clampPrefix;
+  const clampSuffix = $clampSuffix;
   if (!exposed) {
     const net = require('net');
     const os = require('os');
@@ -72,7 +90,7 @@ if (!global.__clickeyNetGuardInstalled) {
     const clampHost = (host) => {
       if (isLoopback(host)) return host;
       try {
-        process.stderr.write('[clickey-net-guard] 未开启「网络暴露」，监听地址 ' + String(host) + ' 已限制为 127.0.0.1（仅本机可访问）\n');
+        process.stderr.write(clampPrefix + String(host) + clampSuffix);
       } catch (_) {}
       return '127.0.0.1';
     };
@@ -111,6 +129,7 @@ if (!global.__clickeyNetGuardInstalled) {
   }
 }
 """.trimIndent() + "\n"
+    }
 
     /** 获取本机局域网 IPv4 地址（用于展示网络暴露后的访问 URL）。 */
     fun localLanIpv4(): String? = runCatching {

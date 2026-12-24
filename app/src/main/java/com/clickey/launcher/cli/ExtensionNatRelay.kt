@@ -1,5 +1,7 @@
 package com.clickey.launcher.cli
 
+import android.content.Context
+import com.clickey.launcher.R
 import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -18,6 +20,7 @@ import kotlinx.coroutines.launch
  * 转发至扩展进程所在的 127.0.0.1:internalPort，无需 root 即可实现受控端口暴露。
  */
 class ExtensionNatRelay(
+    private val context: Context,
     private val alias: String,
     private val externalPort: Int,
     initialInternalPort: Int,
@@ -47,13 +50,13 @@ class ExtensionNatRelay(
             throw e
         }
         serverSocket = server
-        onLog("[nat] 已监听 0.0.0.0:$externalPort → 127.0.0.1:$internalPort")
+        onLog(context.getString(R.string.rt_nat_listening, externalPort, internalPort))
         acceptJob = scope.launch(Dispatchers.IO) {
             while (isActive && running.get()) {
                 val client = try {
                     server.accept()
                 } catch (e: IOException) {
-                    if (running.get()) onLog("[nat] accept 异常: ${e.message}")
+                    if (running.get()) onLog(context.getString(R.string.rt_nat_accept_failed, e.message.orEmpty()))
                     null
                 } ?: break
                 launch(Dispatchers.IO) { forward(client) }
@@ -64,7 +67,7 @@ class ExtensionNatRelay(
     fun updateInternalPort(port: Int) {
         if (port in 1..65535 && port != internalPort) {
             internalPort = port
-            onLog("[nat] 目标回环端口已更新为 127.0.0.1:$port")
+            onLog(context.getString(R.string.rt_nat_target_updated, port))
         }
     }
 
@@ -81,7 +84,7 @@ class ExtensionNatRelay(
                 }.onFailure { delay(150L) }
             }
             if (!connected) {
-                onLog("[nat] 无法连接回环端口 $internalPort，拒绝来自 ${client.inetAddress?.hostAddress} 的连接")
+                onLog(context.getString(R.string.rt_nat_connect_failed, internalPort, client.inetAddress?.hostAddress.orEmpty()))
                 runCatching { client.close() }
                 return
             }
@@ -107,6 +110,6 @@ class ExtensionNatRelay(
         acceptJob?.cancel()
         runCatching { serverSocket?.close() }
         serverSocket = null
-        onLog("[nat] 已停止外部端口 $externalPort 映射")
+        onLog(context.getString(R.string.rt_nat_stopped, externalPort))
     }
 }

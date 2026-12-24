@@ -13,6 +13,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.clickey.launcher.ClicKeyApp
+import com.clickey.launcher.R
 
 /**
  * 扩展后台实例保活前台服务：仅在有扩展实例运行时驻留，通知栏提供强制停止入口。
@@ -24,8 +25,12 @@ class ExtensionHostService : Service() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "扩展后台实例", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "保持已允许后台运行的扩展服务实例存活"
+            NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.core_ext_host_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = getString(R.string.core_ext_host_channel_desc)
             }
         )
     }
@@ -41,12 +46,18 @@ class ExtensionHostService : Service() {
             }
             ACTION_STOP_ONE -> {
                 val alias = intent.getStringExtra(EXTRA_ALIAS).orEmpty()
-                if (alias.isNotBlank()) app?.extensionInstanceManager?.stop(alias, "已从通知栏强制停止")
+                if (alias.isNotBlank()) {
+                    app?.extensionInstanceManager?.stop(alias, getString(R.string.core_ext_stopped_from_notification))
+                }
             }
         }
         val active = app?.extensionInstanceManager?.instances?.value
             ?.values?.filter { it.isActive }.orEmpty()
-        val items = if (active.isEmpty()) listOf("ext" to "正在停止…") else active.map { it.alias to it.statusLabel }
+        val items = if (active.isEmpty()) {
+            listOf("ext" to getString(R.string.core_stopping))
+        } else {
+            active.map { it.alias to it.statusLabel }
+        }
         val notif = buildNotification(items, active.size)
         val fgStarted = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -76,7 +87,7 @@ class ExtensionHostService : Service() {
         )
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("扩展后台运行中 ($count)")
+            .setContentTitle(getString(R.string.core_ext_host_running_title, count))
             .setContentText(items.joinToString(" · ") { "/${it.first} ${it.second}" }.take(120))
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
@@ -86,7 +97,7 @@ class ExtensionHostService : Service() {
             .setContentIntent(openIntent)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
-            .addAction(0, "全部强制停止", stopAllIntent)
+            .addAction(0, getString(R.string.core_stop_all), stopAllIntent)
         if (count == 1) {
             val singleStop = PendingIntent.getService(
                 this, 11,
@@ -95,7 +106,7 @@ class ExtensionHostService : Service() {
                     .putExtra(EXTRA_ALIAS, items.first().first),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            builder.addAction(0, "强制停止 /${items.first().first}", singleStop)
+            builder.addAction(0, getString(R.string.core_stop_one, items.first().first), singleStop)
         }
         return builder.build()
     }
