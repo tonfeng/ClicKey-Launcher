@@ -883,6 +883,19 @@ fun SettingsScreen(
                     onSetLocationServiceEnabled = onSetLocationServiceEnabled,
                     onSetLocationPlugin = onSetLocationPlugin
                 )
+                Spacer(Modifier.height(16.dp))
+                var showLicenses by remember { mutableStateOf(false) }
+                Text(
+                    "开源许可",
+                    fontSize = 13.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showLicenses = true }
+                        .padding(vertical = 10.dp)
+                )
+                if (showLicenses) {
+                    OpenSourceLicensesDialog(onDismiss = { showLicenses = false })
+                }
             }
             val visibleExtensions = extensions.filter {
                 !(state.settings.localMode && it.type == "oc") &&

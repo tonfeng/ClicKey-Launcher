@@ -65,4 +65,7 @@ design/             图标等设计脚本
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)。
+本仓库源代码以 MIT 许可发布，见 [LICENSE](LICENSE)。
+
+`app/src/main/jniLibs/**` 内的 Node.js 运行时、高德定位 SDK（`com.amap.api:location`）等第三方组件
+遵循各自许可，**不在 MIT 许可范围内**；应用内「设置 → 系统与权限 → 开源许可」列出了这些声明。
