@@ -15,7 +15,7 @@ a launcher you can drive without the touchscreen.
 - **Built-in English keyboard**: a simple full keyboard for devices without one, with long-press shortcuts for symbols
 - **Custom personal modules**: a deliberately simplified todo list and calendar, so everyday use stays simple
 - **AI assistant**: works with OpenClaw or a local CLI runtime; sessions, reminders and voice input; the model can call the device tools below
-- **Device tools**: device status/health, contact creation, SMS search and send, location, photo and video capture, notification actions, system notifications, photo library, personal-module management
+- **Device tools**: device status/health, contact creation, SMS search and send, location, photo and video capture, notification actions, system notifications, photo library, personal modules
 - **Notification forwarding**: forward system notifications to the AI assistant, per session
 - **Voice input**: speech through the digital-assistant service, handed to the AI assistant; on Unihertz Titan 2 the side PTT key is supported for quick voice capture
 - **Location cache**: a foreground service refreshes the location periodically and stores it locally, so tools can read it directly
@@ -38,7 +38,7 @@ Permissions are requested as needed. Each of them can be limited to on-device us
 revoked in the system settings at any time:
 
 - Location: used by the `location.get` tool and the location cache; with the persistent notification enabled, location is refreshed in the background
-- Camera and microphone: photo/video capture and voice notes
+- Camera and microphone: photo/video capture and voice input
 - Contacts and SMS: read and written only when an AI tool is invoked
 - Notification access: forwarding notifications to the AI assistant
 
