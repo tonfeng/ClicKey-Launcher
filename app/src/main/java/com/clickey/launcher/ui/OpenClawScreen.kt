@@ -57,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.clickey.launcher.LauncherUiState
+import com.clickey.launcher.R
 import com.clickey.launcher.openclaw.OcAgent
 import com.clickey.launcher.openclaw.OcApproval
 import com.clickey.launcher.openclaw.OcConnectionState
@@ -113,6 +115,21 @@ private const val OC_CHAT_COLLAPSED_LINES = 8
 private const val OC_STREAM_VISIBLE_LINES = 24
 /** 自动化提示词在列表里折叠后显示的行数 */
 private const val OC_CRON_PROMPT_COLLAPSED_LINES = 3
+
+/** 标签页内部 key 为中文常量，展示时映射到本地化文案 */
+@Composable
+private fun ocTabLabel(tab: String): String = when (tab) {
+    "聊天" -> stringResource(R.string.openclaw_tab_chat)
+    "状态" -> stringResource(R.string.openclaw_tab_status)
+    "审批" -> stringResource(R.string.openclaw_tab_approvals)
+    "用量" -> stringResource(R.string.openclaw_tab_usage)
+    "技能" -> stringResource(R.string.openclaw_tab_skills)
+    "自动化" -> stringResource(R.string.openclaw_tab_automation)
+    "文件" -> stringResource(R.string.openclaw_tab_files)
+    "终端" -> stringResource(R.string.openclaw_tab_terminal)
+    "语音" -> stringResource(R.string.openclaw_tab_voice)
+    else -> tab
+}
 
 @Composable
 fun OpenClawScreen(
@@ -216,7 +233,7 @@ fun OpenClawScreen(
                     val selected = tab == name
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { tab = name }) {
                         Text(
-                            text = name + if (name == "审批" && state.ocApprovals.isNotEmpty()) " ${state.ocApprovals.size}" else "",
+                            text = if (name == "审批" && state.ocApprovals.isNotEmpty()) stringResource(R.string.openclaw_tab_with_count, ocTabLabel(name), state.ocApprovals.size) else ocTabLabel(name),
                             fontSize = 12.sp,
                             color = if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -346,19 +363,19 @@ private fun OpenClawOnboarding(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Spacer(Modifier.height(18.dp))
-        Text("连接 OpenClaw Gateway", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        Text(stringResource(R.string.openclaw_connect_gateway_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
         Text(
-            "使用 Gateway 生成的 Setup Code 二维码快捷配对，或手动填写地址与令牌。",
+            stringResource(R.string.openclaw_connect_gateway_desc),
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        MinimalButton("扫码配对", onScan, modifier = Modifier.fillMaxWidth())
+        MinimalButton(stringResource(R.string.openclaw_scan_to_pair), onScan, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(6.dp))
-        Text("手动连接", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MinimalInput(url, { url = it }, "Gateway 地址，如 ws://192.168.1.5:18789 或粘贴配对码")
-        MinimalInput(token, { token = it }, "Gateway Token / Password（可留空）", password = true)
-        MinimalInput(session, { session = it }, "默认会话 Key（如 main）")
-        MinimalButton("保存并连接", { onSave(url, token, session) }, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.openclaw_manual_connect), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        MinimalInput(url, { url = it }, stringResource(R.string.openclaw_gateway_url_hint))
+        MinimalInput(token, { token = it }, stringResource(R.string.openclaw_gateway_token_hint), password = true)
+        MinimalInput(session, { session = it }, stringResource(R.string.openclaw_default_session_hint))
+        MinimalButton(stringResource(R.string.openclaw_save_and_connect), { onSave(url, token, session) }, modifier = Modifier.fillMaxWidth())
         if (state.ocError != null) {
             Text(
                 state.ocError,
@@ -394,21 +411,21 @@ private fun ManualOcSetupPanel(
             .verticalScroll(rememberScrollState())
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text("‹ 返回", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable(onClick = onClose).padding(vertical = 4.dp))
+            Text(stringResource(R.string.openclaw_back), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable(onClick = onClose).padding(vertical = 4.dp))
             Spacer(Modifier.width(12.dp))
-            Text("连接设置", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+            Text(stringResource(R.string.openclaw_connection_settings), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
         }
         Spacer(Modifier.height(10.dp))
-        MinimalInput(url, { url = it }, "Gateway 地址")
+        MinimalInput(url, { url = it }, stringResource(R.string.openclaw_gateway_url))
         Spacer(Modifier.height(8.dp))
-        MinimalInput(token, { token = it }, "Gateway Token / Password", password = true)
+        MinimalInput(token, { token = it }, stringResource(R.string.openclaw_gateway_token), password = true)
         Spacer(Modifier.height(8.dp))
-        MinimalInput(session, { session = it }, "默认会话 Key")
+        MinimalInput(session, { session = it }, stringResource(R.string.openclaw_default_session_key))
         Spacer(Modifier.height(12.dp))
-        MinimalButton("保存并连接", { onSave(url, token, session) }, modifier = Modifier.fillMaxWidth())
+        MinimalButton(stringResource(R.string.openclaw_save_and_connect), { onSave(url, token, session) }, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
         MinimalButton(
-            if (connected) "断开连接（Gateway 与节点）" else "重新连接（Gateway 与节点）",
+            if (connected) stringResource(R.string.openclaw_disconnect_gateway_node) else stringResource(R.string.openclaw_reconnect_gateway_node),
             onDisconnect,
             outlined = true,
             modifier = Modifier.fillMaxWidth()
@@ -458,7 +475,7 @@ private fun OpenClawChatTab(
                 Spacer(Modifier.width(4.dp))
             }
             Text(
-                text = "会话 · $sessionKey",
+                text = stringResource(R.string.openclaw_session_prefix, sessionKey),
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -470,19 +487,19 @@ private fun OpenClawChatTab(
                 }.padding(vertical = 1.dp)
             )
             Text(
-                "刷新",
+                stringResource(R.string.openclaw_refresh),
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable(onClick = onRefresh).padding(horizontal = 4.dp, vertical = 1.dp)
             )
             Text(
-                "新建",
+                stringResource(R.string.openclaw_new),
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable { showNewSession = !showNewSession }.padding(horizontal = 4.dp, vertical = 1.dp)
             )
             Text(
-                "列表",
+                stringResource(R.string.openclaw_list),
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clickable {
@@ -496,12 +513,16 @@ private fun OpenClawChatTab(
         val modelLocked = currentSession?.modelSelectionLocked == true
         val modelRef = inferOcSessionModelRef(currentSession)
         val selectedModel = state.ocModels.firstOrNull { it.ref == modelRef }
+        val thinkingOffLabel = stringResource(R.string.openclaw_thinking_off)
+        val thinkingLowLabel = stringResource(R.string.openclaw_thinking_low)
+        val thinkingMediumLabel = stringResource(R.string.openclaw_thinking_medium)
+        val thinkingHighLabel = stringResource(R.string.openclaw_thinking_high)
         val thinkingOptions = ocThinkingOptions(currentSession, selectedModel).ifEmpty {
             listOf(
-                com.clickey.launcher.openclaw.OcThinkingLevel("off", "关闭"),
-                com.clickey.launcher.openclaw.OcThinkingLevel("low", "低"),
-                com.clickey.launcher.openclaw.OcThinkingLevel("medium", "中"),
-                com.clickey.launcher.openclaw.OcThinkingLevel("high", "高")
+                com.clickey.launcher.openclaw.OcThinkingLevel("off", thinkingOffLabel),
+                com.clickey.launcher.openclaw.OcThinkingLevel("low", thinkingLowLabel),
+                com.clickey.launcher.openclaw.OcThinkingLevel("medium", thinkingMediumLabel),
+                com.clickey.launcher.openclaw.OcThinkingLevel("high", thinkingHighLabel)
             )
         }
         val currentThinking = resolveOcThinkingLevel(currentSession, selectedModel)
@@ -514,7 +535,7 @@ private fun OpenClawChatTab(
         ) {
             Box(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (modelLocked) "模型：已锁定" else "模型：${inferOcSessionModelName(currentSession, state.ocModels)} ▾",
+                    text = if (modelLocked) stringResource(R.string.openclaw_model_locked) else stringResource(R.string.openclaw_model_label, inferOcSessionModelName(currentSession, state.ocModels)),
                     fontSize = 10.sp,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -527,7 +548,7 @@ private fun OpenClawChatTab(
                 )
                 DropdownMenu(expanded = showModelMenu, onDismissRequest = { showModelMenu = false }) {
                     DropdownMenuItem(
-                        text = { Text("跟随默认", fontSize = 12.sp) },
+                        text = { Text(stringResource(R.string.openclaw_follow_default), fontSize = 12.sp) },
                         onClick = {
                             showModelMenu = false
                             onSetSessionModel(sessionKey, null)
@@ -555,7 +576,7 @@ private fun OpenClawChatTab(
             }
             Box(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "思考：${ocThinkingDisplayLabel(currentThinking, thinkingOptions.firstOrNull { it.id == currentThinking }?.label.orEmpty())} ▾",
+                    text = stringResource(R.string.openclaw_thinking_label, ocThinkingDisplayLabel(currentThinking, thinkingOptions.firstOrNull { it.id == currentThinking }?.label.orEmpty())),
                     fontSize = 10.sp,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -628,14 +649,14 @@ private fun OpenClawChatTab(
                                     color = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.weight(1f, fill = false)
                                 )
-                                if (pinned) SessionTag("置顶")
-                                if (s.key == state.settings.openClawDefaultSession) SessionTag("默认")
-                                if (s.key == state.settings.openClawReminderSession) SessionTag("提醒")
-                                if (muted) SessionTag("静音")
+                                if (pinned) SessionTag(stringResource(R.string.openclaw_tag_pinned))
+                                if (s.key == state.settings.openClawDefaultSession) SessionTag(stringResource(R.string.openclaw_tag_default))
+                                if (s.key == state.settings.openClawReminderSession) SessionTag(stringResource(R.string.openclaw_tag_reminder))
+                                if (muted) SessionTag(stringResource(R.string.openclaw_tag_muted))
                             }
                             if (summary.isNotEmpty()) {
                                 Text(
-                                    "总结：$summary",
+                                    stringResource(R.string.openclaw_session_summary, summary),
                                     fontSize = 10.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -651,13 +672,13 @@ private fun OpenClawChatTab(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
-                            if (pinned) "取消置顶" else "置顶",
+                            if (pinned) stringResource(R.string.openclaw_unpin) else stringResource(R.string.openclaw_pin),
                             fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clickable { onTogglePinSession(s.key) }.padding(horizontal = 4.dp)
                         )
                         Text(
-                            if (muted) "取消静音" else "静音",
+                            if (muted) stringResource(R.string.openclaw_unmute) else stringResource(R.string.openclaw_mute),
                             fontSize = 10.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.clickable { onToggleMuteSession(s.key) }.padding(horizontal = 4.dp)
@@ -665,14 +686,19 @@ private fun OpenClawChatTab(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MinimalButton("刷新列表", { onRefreshSessions() }, outlined = true, compact = true)
-                    MinimalButton("压缩当前会话", { onCompactSession(sessionKey) }, outlined = true, compact = true)
-                    MinimalButton("删除当前会话", { onDeleteSession(sessionKey) }, outlined = true, compact = true)
+                    MinimalButton(stringResource(R.string.openclaw_refresh_list), { onRefreshSessions() }, outlined = true, compact = true)
+                    MinimalButton(stringResource(R.string.openclaw_compact_session), { onCompactSession(sessionKey) }, outlined = true, compact = true)
+                    MinimalButton(stringResource(R.string.openclaw_delete_session), { onDeleteSession(sessionKey) }, outlined = true, compact = true)
                 }
                 Spacer(Modifier.height(4.dp))
-                Text("权限模式", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.openclaw_permission_mode), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    listOf("read-only" to "只读", "guarded" to "受保护", "workspace" to "工作区", "full" to "完全").forEach { (mode, label) ->
+                    listOf(
+                        "read-only" to stringResource(R.string.openclaw_permission_readonly),
+                        "guarded" to stringResource(R.string.openclaw_permission_guarded),
+                        "workspace" to stringResource(R.string.openclaw_permission_workspace),
+                        "full" to stringResource(R.string.openclaw_permission_full)
+                    ).forEach { (mode, label) ->
                         val current = state.ocSessions.firstOrNull { it.key == sessionKey }?.permissionMode
                         MinimalButton(
                             label,
@@ -687,24 +713,24 @@ private fun OpenClawChatTab(
 
         if (showNewSession) {
             Column(modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                MinimalInput(newKey, { newKey = it }, "会话 Key（留空自动生成）")
-                MinimalInput(newAgent, { newAgent = it }, "Agent ID（可选）")
-                MinimalInput(newLabel, { newLabel = it }, "显示名称（可选）")
+                MinimalInput(newKey, { newKey = it }, stringResource(R.string.openclaw_new_session_key_hint))
+                MinimalInput(newAgent, { newAgent = it }, stringResource(R.string.openclaw_agent_id_optional))
+                MinimalInput(newLabel, { newLabel = it }, stringResource(R.string.openclaw_display_name_optional))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MinimalButton("创建会话", {
+                    MinimalButton(stringResource(R.string.openclaw_create_session), {
                         onCreateSession(newKey.takeIf { it.isNotBlank() }, newAgent.takeIf { it.isNotBlank() }, newLabel.takeIf { it.isNotBlank() })
                         newKey = ""; newAgent = ""; newLabel = ""
                         showNewSession = false
                     }, compact = true)
-                    MinimalButton("取消", { showNewSession = false }, outlined = true, compact = true)
+                    MinimalButton(stringResource(R.string.openclaw_cancel), { showNewSession = false }, outlined = true, compact = true)
                 }
             }
         }
 
         if (state.ocOutboxCount > 0) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Text("离线发件箱 ${state.ocOutboxCount} 条待发送", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                Text("重发", fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.clickable(onClick = onRetryOutbox).padding(4.dp))
+                Text(stringResource(R.string.openclaw_outbox_pending, state.ocOutboxCount), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.openclaw_resend), fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.clickable(onClick = onRetryOutbox).padding(4.dp))
             }
         }
 
@@ -726,7 +752,7 @@ private fun OpenClawChatTab(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = when {
-                                isUser -> "你"
+                                isUser -> stringResource(R.string.openclaw_role_you)
                                 msg.role == "assistant" -> "Agent"
                                 else -> msg.role
                             },
@@ -735,11 +761,11 @@ private fun OpenClawChatTab(
                         )
                         if (msg.pending) {
                             Spacer(Modifier.width(6.dp))
-                            Text("发送中…", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.openclaw_sending), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (msg.failed) {
                             Spacer(Modifier.width(6.dp))
-                            Text("发送失败", fontSize = 10.sp, color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.openclaw_send_failed), fontSize = 10.sp, color = MaterialTheme.colorScheme.error)
                         }
                     }
                     Spacer(Modifier.height(1.dp))
@@ -762,13 +788,13 @@ private fun OpenClawChatTab(
                     Column(
                         modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(horizontal = 8.dp, vertical = 6.dp)
                     ) {
-                        Text("Agent · 生成中", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.openclaw_agent_generating), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(3.dp))
                         val streamText = streaming.ifEmpty { "…" }
                         val streamLines = streamText.lines()
                         if (streamLines.size > OC_STREAM_VISIBLE_LINES) {
                             Text(
-                                "… 前面还有 ${streamLines.size - OC_STREAM_VISIBLE_LINES} 行",
+                                stringResource(R.string.openclaw_stream_more_lines, streamLines.size - OC_STREAM_VISIBLE_LINES),
                                 fontFamily = JetBrainsMono,
                                 fontSize = 10.sp,
                                 lineHeight = 13.sp,
@@ -821,7 +847,7 @@ private fun OpenClawChatTab(
             if (state.ocLoading) {
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = "■ 停止",
+                    text = stringResource(R.string.openclaw_stop),
                     fontFamily = JetBrainsMono,
                     fontSize = 10.sp,
                     lineHeight = 14.sp,
@@ -847,15 +873,15 @@ private fun OpenClawStatusTab(
     val scroll = rememberScrollState()
     Column(modifier = Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         InfoLine("Gateway", state.ocStatusText)
-        InfoLine("Node 节点", "${state.ocNodeStatusText} (${state.ocNodeState.name})")
+        InfoLine(stringResource(R.string.openclaw_node), "${state.ocNodeStatusText} (${state.ocNodeState.name})")
         state.ocHello?.let { hello ->
-            InfoLine("服务端版本", hello.serverVersion ?: "-")
-            InfoLine("服务端名称", hello.serverName ?: "-")
-            InfoLine("角色 / 权限", "${hello.role} · ${hello.scopes.joinToString(", ")}")
-            InfoLine("可用方法", hello.methods.size.toString())
-            InfoLine("能力", hello.capabilities.joinToString(", ").ifBlank { "-" })
-            InfoLine("主会话", hello.mainSessionKey ?: "-")
-            InfoLine("附件上限", hello.maxAttachmentBytes?.let { "${it / 1024 / 1024} MB" } ?: "-")
+            InfoLine(stringResource(R.string.openclaw_server_version), hello.serverVersion ?: "-")
+            InfoLine(stringResource(R.string.openclaw_server_name), hello.serverName ?: "-")
+            InfoLine(stringResource(R.string.openclaw_role_scopes), "${hello.role} · ${hello.scopes.joinToString(", ")}")
+            InfoLine(stringResource(R.string.openclaw_available_methods), hello.methods.size.toString())
+            InfoLine(stringResource(R.string.openclaw_capabilities), hello.capabilities.joinToString(", ").ifBlank { "-" })
+            InfoLine(stringResource(R.string.openclaw_main_session), hello.mainSessionKey ?: "-")
+            InfoLine(stringResource(R.string.openclaw_max_attachment), hello.maxAttachmentBytes?.let { "${it / 1024 / 1024} MB" } ?: "-")
         }
         state.ocHealth?.let { health ->
             Spacer(Modifier.height(4.dp))
@@ -869,10 +895,10 @@ private fun OpenClawStatusTab(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            MinimalButton("刷新健康", onRefreshHealth, outlined = true, compact = true)
-            MinimalButton("连接设置", onReconfigure, outlined = true, compact = true)
-            MinimalButton("断开", { onDisconnect(false) }, outlined = true, compact = true)
-            MinimalButton("解除配对", { onDisconnect(true) }, outlined = true, compact = true)
+            MinimalButton(stringResource(R.string.openclaw_refresh_health), onRefreshHealth, outlined = true, compact = true)
+            MinimalButton(stringResource(R.string.openclaw_connection_settings), onReconfigure, outlined = true, compact = true)
+            MinimalButton(stringResource(R.string.openclaw_disconnect), { onDisconnect(false) }, outlined = true, compact = true)
+            MinimalButton(stringResource(R.string.openclaw_unpair), { onDisconnect(true) }, outlined = true, compact = true)
         }
     }
 }
@@ -894,11 +920,11 @@ private fun OpenClawApprovalsTab(
     LaunchedEffect(Unit) { onRefresh() }
     Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-            Text("待处理审批 ${state.ocApprovals.size}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-            Text("刷新", fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.clickable(onClick = onRefresh).padding(4.dp))
+            Text(stringResource(R.string.openclaw_pending_approvals, state.ocApprovals.size), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.openclaw_refresh), fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.clickable(onClick = onRefresh).padding(4.dp))
         }
         if (state.ocApprovals.isEmpty()) {
-            Text("暂无待审批请求", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp))
+            Text(stringResource(R.string.openclaw_no_approvals), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 20.dp))
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
                 items(state.ocApprovals) { item -> ApprovalCard(item, onResolve) }
@@ -924,15 +950,15 @@ private fun ApprovalCard(item: OcApproval, onResolve: (String, String, String) -
         if (item.command.isNotBlank()) {
             Text(item.command, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onBackground)
         }
-        if (!item.cwd.isNullOrBlank()) InfoLine("工作目录", item.cwd)
-        if (!item.sessionKey.isNullOrBlank()) InfoLine("会话", item.sessionKey)
-        if (!item.host.isNullOrBlank()) InfoLine("主机", item.host)
+        if (!item.cwd.isNullOrBlank()) InfoLine(stringResource(R.string.openclaw_working_dir), item.cwd)
+        if (!item.sessionKey.isNullOrBlank()) InfoLine(stringResource(R.string.openclaw_session_label), item.sessionKey)
+        if (!item.host.isNullOrBlank()) InfoLine(stringResource(R.string.openclaw_host), item.host)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-            MinimalButton("允许一次", { onResolve(item.id, "allow-once", item.kind) }, compact = true)
+            MinimalButton(stringResource(R.string.openclaw_allow_once), { onResolve(item.id, "allow-once", item.kind) }, compact = true)
             if (item.allowAlwaysAvailable) {
-                MinimalButton("始终允许", { onResolve(item.id, "allow-always", item.kind) }, outlined = true, compact = true)
+                MinimalButton(stringResource(R.string.openclaw_allow_always), { onResolve(item.id, "allow-always", item.kind) }, outlined = true, compact = true)
             }
-            MinimalButton("拒绝", { onResolve(item.id, "deny", item.kind) }, outlined = true, compact = true)
+            MinimalButton(stringResource(R.string.openclaw_deny), { onResolve(item.id, "deny", item.kind) }, outlined = true, compact = true)
         }
     }
 }
@@ -942,14 +968,14 @@ private fun OpenClawUsageTab(state: LauncherUiState, onRefresh: () -> Unit) {
     LaunchedEffect(Unit) { onRefresh() }
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text("用量概览", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-            Text("刷新", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable(onClick = onRefresh).padding(4.dp))
+            Text(stringResource(R.string.openclaw_usage_overview), fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.openclaw_refresh), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable(onClick = onRefresh).padding(4.dp))
         }
         val totalTokens = state.ocSessions.sumOf { it.totalTokens }
         val totalCost = state.ocSessions.sumOf { it.estimatedCostUsd }
-        InfoLine("总会话数", state.ocSessions.size.toString())
-        InfoLine("累计 Tokens", totalTokens.toString())
-        InfoLine("估算费用", "$" + String.format(Locale.US, "%.4f", totalCost))
+        InfoLine(stringResource(R.string.openclaw_total_sessions), state.ocSessions.size.toString())
+        InfoLine(stringResource(R.string.openclaw_total_tokens), totalTokens.toString())
+        InfoLine(stringResource(R.string.openclaw_estimated_cost), "$" + String.format(Locale.US, "%.4f", totalCost))
         state.ocUsage?.let { usage ->
             Text(
                 text = usage.toString(),
@@ -960,7 +986,7 @@ private fun OpenClawUsageTab(state: LauncherUiState, onRefresh: () -> Unit) {
             )
         }
         Spacer(Modifier.height(4.dp))
-        Text("各会话用量", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.openclaw_usage_per_session), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.ocSessions.forEach { s ->
             Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp)) {
                 Text(s.label.ifBlank { s.key }, fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground)
@@ -977,6 +1003,7 @@ private fun OpenClawUsageTab(state: LauncherUiState, onRefresh: () -> Unit) {
 @Composable
 private fun OpenClawSkillsTab(client: OpenClawClient, connected: Boolean) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var skills by remember { mutableStateOf<List<OcSkill>>(emptyList()) }
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<OcSkillSearchResult>>(emptyList()) }
@@ -984,12 +1011,12 @@ private fun OpenClawSkillsTab(client: OpenClawClient, connected: Boolean) {
     var loading by remember { mutableStateOf(false) }
 
     fun reload() {
-        if (!connected) { status = "未连接 Gateway"; return }
+        if (!connected) { status = context.getString(R.string.openclaw_not_connected); return }
         loading = true
         scope.launch {
             runCatching { client.skillsStatus() }
                 .onSuccess { skills = it; status = "" }
-                .onFailure { status = it.message ?: "加载技能失败" }
+                .onFailure { status = it.message ?: context.getString(R.string.openclaw_load_skills_failed) }
             loading = false
         }
     }
@@ -998,20 +1025,20 @@ private fun OpenClawSkillsTab(client: OpenClawClient, connected: Boolean) {
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Text("Skills", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-            Text(if (loading) "加载中…" else "刷新", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { reload() }.padding(4.dp))
+            Text(if (loading) stringResource(R.string.openclaw_loading) else stringResource(R.string.openclaw_refresh), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { reload() }.padding(4.dp))
         }
         if (status.isNotBlank()) Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.weight(1f)) {
-                MinimalInput(query, { query = it }, "搜索 ClawHub 技能")
+                MinimalInput(query, { query = it }, stringResource(R.string.openclaw_search_skills_hint))
             }
             Spacer(Modifier.width(8.dp))
-            MinimalButton("搜索", {
+            MinimalButton(stringResource(R.string.openclaw_search), {
                 if (query.isBlank()) return@MinimalButton
                 scope.launch {
                     runCatching { client.skillsSearch(query) }
-                        .onSuccess { results = it; status = if (it.isEmpty()) "未找到技能" else "" }
-                        .onFailure { status = it.message ?: "搜索失败" }
+                        .onSuccess { results = it; status = if (it.isEmpty()) context.getString(R.string.openclaw_no_skills_found) else "" }
+                        .onFailure { status = it.message ?: context.getString(R.string.openclaw_search_failed) }
                 }
             }, compact = true)
         }
@@ -1019,11 +1046,11 @@ private fun OpenClawSkillsTab(client: OpenClawClient, connected: Boolean) {
             Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${r.name} (${r.slug})", fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-                    MinimalButton("安装", {
+                    MinimalButton(stringResource(R.string.openclaw_install), {
                         scope.launch {
                             runCatching { client.skillsInstall(r.slug) }
-                                .onSuccess { status = "已安装 ${r.slug}"; reload() }
-                                .onFailure { status = it.message ?: "安装失败" }
+                                .onSuccess { status = context.getString(R.string.openclaw_installed, r.slug); reload() }
+                                .onFailure { status = it.message ?: context.getString(R.string.openclaw_install_failed) }
                         }
                     }, compact = true)
                 }
@@ -1031,29 +1058,29 @@ private fun OpenClawSkillsTab(client: OpenClawClient, connected: Boolean) {
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text("已安装技能", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.openclaw_installed_skills), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (skills.isEmpty() && connected && !loading) {
-            Text("暂无技能或当前账号无权限", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.openclaw_no_skills_permission), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         skills.forEach { sk ->
             Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(sk.name, fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
                     Text(
-                        if (sk.enabled) "已启用" else "已禁用",
+                        if (sk.enabled) stringResource(R.string.openclaw_enabled) else stringResource(R.string.openclaw_disabled),
                         fontSize = 11.sp,
                         color = if (sk.enabled) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable {
                             scope.launch {
                                 runCatching { client.skillsSetEnabled(sk.key, !sk.enabled) }
                                     .onSuccess { reload() }
-                                    .onFailure { status = it.message ?: "更新失败" }
+                                    .onFailure { status = it.message ?: context.getString(R.string.openclaw_update_failed) }
                             }
                         }.padding(4.dp)
                     )
                 }
                 if (sk.description.isNotBlank()) Text(sk.description, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (sk.missing.isNotEmpty()) Text("缺少依赖: ${sk.missing.joinToString(", ")}", fontSize = 10.sp, color = MaterialTheme.colorScheme.error)
+                if (sk.missing.isNotEmpty()) Text(stringResource(R.string.openclaw_missing_dependencies, sk.missing.joinToString(", ")), fontSize = 10.sp, color = MaterialTheme.colorScheme.error)
             }
         }
     }
@@ -1062,6 +1089,7 @@ private fun OpenClawSkillsTab(client: OpenClawClient, connected: Boolean) {
 @Composable
 private fun OpenClawCronTab(client: OpenClawClient, connected: Boolean) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var jobs by remember { mutableStateOf<List<OcCronJob>>(emptyList()) }
     var runs by remember { mutableStateOf<List<OcCronRun>>(emptyList()) }
     var status by remember { mutableStateOf("") }
@@ -1072,71 +1100,75 @@ private fun OpenClawCronTab(client: OpenClawClient, connected: Boolean) {
     val fmt = remember { SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()) }
 
     fun reload() {
-        if (!connected) { status = "未连接 Gateway"; return }
+        if (!connected) { status = context.getString(R.string.openclaw_not_connected); return }
         scope.launch {
             runCatching {
                 jobs = client.cronList()
                 runs = client.cronRuns(limit = 20)
                 status = ""
-            }.onFailure { status = it.message ?: "加载自动化失败" }
+            }.onFailure { status = it.message ?: context.getString(R.string.openclaw_load_automation_failed) }
         }
     }
     LaunchedEffect(connected) { if (connected) reload() }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text("自动化任务", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-            Text("刷新", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { reload() }.padding(4.dp))
-            Text("新建", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { showAdd = !showAdd }.padding(4.dp))
+            Text(stringResource(R.string.openclaw_automation_jobs), fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.openclaw_refresh), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { reload() }.padding(4.dp))
+            Text(stringResource(R.string.openclaw_new), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable { showAdd = !showAdd }.padding(4.dp))
         }
         if (status.isNotBlank()) Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
         if (showAdd) {
             Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                MinimalInput(name, { name = it }, "任务名称")
-                MinimalInput(expr, { expr = it }, "Cron 表达式，如 0 9 * * *")
-                MinimalInput(message, { message = it }, "触发时发给 Agent 的内容")
+                MinimalInput(name, { name = it }, stringResource(R.string.openclaw_job_name))
+                MinimalInput(expr, { expr = it }, stringResource(R.string.openclaw_cron_expr_hint))
+                MinimalInput(message, { message = it }, stringResource(R.string.openclaw_cron_payload_hint))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MinimalButton("添加", {
+                    MinimalButton(stringResource(R.string.openclaw_add), {
                         if (name.isBlank() || expr.isBlank() || message.isBlank()) {
-                            status = "请填写名称、表达式与内容"
+                            status = context.getString(R.string.openclaw_fill_all_fields)
                         } else {
                             scope.launch {
                                 runCatching { client.cronAdd(name, "cron", expr, message) }
                                     .onSuccess {
-                                        status = "已添加任务"
+                                        status = context.getString(R.string.openclaw_job_added)
                                         name = ""; expr = ""; message = ""; showAdd = false
                                         reload()
                                     }
-                                    .onFailure { status = it.message ?: "添加失败" }
+                                    .onFailure { status = it.message ?: context.getString(R.string.openclaw_add_failed) }
                             }
                         }
                     }, compact = true)
-                    MinimalButton("取消", { showAdd = false }, outlined = true, compact = true)
+                    MinimalButton(stringResource(R.string.openclaw_cancel), { showAdd = false }, outlined = true, compact = true)
                 }
             }
         }
         if (jobs.isEmpty() && connected) {
-            Text("暂无自动化任务", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.openclaw_no_jobs), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         jobs.forEach { job ->
             Column(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(job.name, fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
                     Text(
-                        if (job.enabled) "启用" else "暂停",
+                        if (job.enabled) stringResource(R.string.openclaw_enable) else stringResource(R.string.openclaw_pause),
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.clickable {
                             scope.launch {
                                 runCatching { client.cronSetEnabled(job, !job.enabled) }
                                     .onSuccess { reload() }
-                                    .onFailure { status = it.message ?: "更新失败" }
+                                    .onFailure { status = it.message ?: context.getString(R.string.openclaw_update_failed) }
                             }
                         }.padding(4.dp)
                     )
                 }
+                val nextRunAtMs = job.nextRunAtMs
+                val nextRunSuffix = if (nextRunAtMs != null) {
+                    " · " + stringResource(R.string.openclaw_next_run, fmt.format(Date(nextRunAtMs)))
+                } else ""
                 Text(
-                    "${job.scheduleText} · ${job.sessionTarget.ifBlank { "-" }}${job.nextRunAtMs?.let { " · 下次 ${fmt.format(Date(it))}" }.orEmpty()}",
+                    "${job.scheduleText} · ${job.sessionTarget.ifBlank { "-" }}$nextRunSuffix",
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -1151,26 +1183,29 @@ private fun OpenClawCronTab(client: OpenClawClient, connected: Boolean) {
                         collapsedLines = OC_CRON_PROMPT_COLLAPSED_LINES
                     )
                 }
-                job.lastRunStatus?.let { st ->
+                val lastRunStatus = job.lastRunStatus
+                if (lastRunStatus != null) {
+                    val lastRunText = stringResource(R.string.openclaw_last_run, lastRunStatus) +
+                        job.lastRunError?.let { err -> " · $err" }.orEmpty()
                     Text(
-                        "上次: $st${job.lastRunError?.let { " · $it" }.orEmpty()}",
+                        lastRunText,
                         fontSize = 10.sp,
                         color = if (job.lastRunError.isNullOrBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-                    MinimalButton("立即运行", {
+                    MinimalButton(stringResource(R.string.openclaw_run_now), {
                         scope.launch {
                             runCatching { client.cronRun(job.id) }
-                                .onSuccess { status = "已触发 ${job.name}"; reload() }
-                                .onFailure { status = it.message ?: "运行失败" }
+                                .onSuccess { status = context.getString(R.string.openclaw_triggered, job.name); reload() }
+                                .onFailure { status = it.message ?: context.getString(R.string.openclaw_run_failed) }
                         }
                     }, outlined = true, compact = true)
-                    MinimalButton("删除", {
+                    MinimalButton(stringResource(R.string.openclaw_delete), {
                         scope.launch {
                             runCatching { client.cronRemove(job.id) }
                                 .onSuccess { reload() }
-                                .onFailure { status = it.message ?: "删除失败" }
+                                .onFailure { status = it.message ?: context.getString(R.string.openclaw_delete_failed) }
                         }
                     }, outlined = true, compact = true)
                 }
@@ -1178,7 +1213,7 @@ private fun OpenClawCronTab(client: OpenClawClient, connected: Boolean) {
         }
         if (runs.isNotEmpty()) {
             Spacer(Modifier.height(4.dp))
-            Text("最近运行记录", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.openclaw_recent_runs), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             runs.forEach { run ->
                 Text(
                     "${fmt.format(Date(run.startedAtMs ?: 0L))} · ${run.status}${if (run.summary.isNotBlank()) " · ${run.summary}" else ""}",
@@ -1193,6 +1228,7 @@ private fun OpenClawCronTab(client: OpenClawClient, connected: Boolean) {
 @Composable
 private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, state: LauncherUiState, sessionKey: String) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var agents by remember { mutableStateOf<List<OcAgent>>(emptyList()) }
     var agentId by remember { mutableStateOf("") }
     var path by remember { mutableStateOf("") }
@@ -1205,11 +1241,11 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
         scope.launch {
             runCatching { client.workspaceList(agent, dir) }
                 .onSuccess { entries = it; path = dir; file = null; status = "" }
-                .onFailure { status = it.message ?: "读取工作区失败" }
+                .onFailure { status = it.message ?: context.getString(R.string.openclaw_read_workspace_failed) }
         }
     }
     LaunchedEffect(connected) {
-        if (!connected) { status = "未连接 Gateway"; return@LaunchedEffect }
+        if (!connected) { status = context.getString(R.string.openclaw_not_connected); return@LaunchedEffect }
         runCatching { client.agentsListTyped() }
             .onSuccess { list ->
                 agents = list
@@ -1217,13 +1253,13 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
                 agentId = first
                 loadDir(first, "")
             }
-            .onFailure { status = it.message ?: "加载 Agent 失败" }
+            .onFailure { status = it.message ?: context.getString(R.string.openclaw_load_agent_failed) }
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Text("工作区文件（只读）", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
-            Text("刷新", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable {
+            Text(stringResource(R.string.openclaw_workspace_files_readonly), fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.openclaw_refresh), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable {
                 if (agentId.isNotBlank()) loadDir(agentId, path)
             }.padding(4.dp))
         }
@@ -1241,16 +1277,16 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
         val currentFile = file
         if (currentFile != null) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("‹ 返回目录", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable {
+                Text(stringResource(R.string.openclaw_back_to_dir), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.clickable {
                     file = null
                 }.padding(vertical = 4.dp))
                 Spacer(Modifier.width(10.dp))
                 Text(currentFile.path, fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
             }
             if (currentFile.truncated) {
-                Text("文件较大，内容已截断", fontSize = 10.sp, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.openclaw_file_truncated), fontSize = 10.sp, color = MaterialTheme.colorScheme.error)
             }
-            MinimalButton("分享到当前会话", {
+            MinimalButton(stringResource(R.string.openclaw_share_to_session), {
                 scope.launch {
                     runCatching {
                         repo.shareFileToSession(
@@ -1258,10 +1294,10 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
                             currentFile.path.substringAfterLast('/'),
                             "text/plain",
                             currentFile.content.toByteArray(),
-                            "工作区文件：${currentFile.path}"
+                            context.getString(R.string.openclaw_shared_file_title, currentFile.path)
                         )
-                    }.onSuccess { status = "已发送到会话 $sessionKey" }
-                        .onFailure { status = it.message ?: "发送失败" }
+                    }.onSuccess { status = context.getString(R.string.openclaw_sent_to_session, sessionKey) }
+                        .onFailure { status = it.message ?: context.getString(R.string.openclaw_send_failed) }
                 }
             }, outlined = true, compact = true)
             Text(
@@ -1273,7 +1309,7 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
             )
         } else {
             if (path.isNotBlank()) {
-                Text("当前目录: /$path", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.openclaw_current_dir, path), fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             entries.forEach { entry ->
                 Row(
@@ -1287,7 +1323,7 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
                             scope.launch {
                                 runCatching { client.workspaceGet(agentId, full) }
                                     .onSuccess { file = it; status = "" }
-                                    .onFailure { status = it.message ?: "读取文件失败" }
+                                    .onFailure { status = it.message ?: context.getString(R.string.openclaw_read_file_failed) }
                             }
                         }
                     }.padding(vertical = 6.dp)
@@ -1304,6 +1340,7 @@ private fun OpenClawFilesTab(client: OpenClawClient, repo: OpenClawRepository, s
 @Composable
 private fun OpenClawTerminalTab(client: OpenClawClient, connected: Boolean) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     var sessionId by remember { mutableStateOf("") }
     var output by remember { mutableStateOf("") }
     var input by remember { mutableStateOf("") }
@@ -1318,7 +1355,7 @@ private fun OpenClawTerminalTab(client: OpenClawClient, connected: Boolean) {
                 output = (output + data).takeLast(20_000)
             } else if (event == "terminal.exit" && (sessionId.isBlank() || sid == sessionId)) {
                 val code = payload["exitCode"]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content } ?: "0"
-                output += "\n[进程退出 $code]\n"
+                output += context.getString(R.string.openclaw_process_exited, code)
                 sessionId = ""
             }
         }
@@ -1328,31 +1365,31 @@ private fun OpenClawTerminalTab(client: OpenClawClient, connected: Boolean) {
     Column(modifier = Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
             Text(
-                if (sessionId.isBlank()) "终端未打开" else "终端 $sessionId",
+                if (sessionId.isBlank()) stringResource(R.string.openclaw_terminal_closed) else stringResource(R.string.openclaw_terminal_session, sessionId),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )
             if (sessionId.isBlank()) {
-                MinimalButton("打开终端", {
-                    if (!connected) { status = "未连接 Gateway"; return@MinimalButton }
+                MinimalButton(stringResource(R.string.openclaw_open_terminal), {
+                    if (!connected) { status = context.getString(R.string.openclaw_not_connected); return@MinimalButton }
                     scope.launch {
                         runCatching { client.terminalOpen() }
                             .onSuccess { res ->
                                 val sid = listOf("sessionId", "id", "terminalId").firstNotNullOfOrNull { key ->
                                     res[key]?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
                                 } ?: (res["session"] as? kotlinx.serialization.json.JsonObject)?.get("id")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content }
-                                if (sid.isNullOrBlank()) status = "Gateway 未返回终端会话 ID" else {
+                                if (sid.isNullOrBlank()) status = context.getString(R.string.openclaw_no_terminal_id) else {
                                     sessionId = sid
                                     status = ""
                                     output = ""
                                 }
                             }
-                            .onFailure { status = it.message ?: "打开终端失败" }
+                            .onFailure { status = it.message ?: context.getString(R.string.openclaw_open_terminal_failed) }
                     }
                 }, compact = true)
             } else {
-                MinimalButton("关闭", {
+                MinimalButton(stringResource(R.string.openclaw_close), {
                     scope.launch {
                         runCatching { client.terminalClose(sessionId) }
                         sessionId = ""
@@ -1362,7 +1399,7 @@ private fun OpenClawTerminalTab(client: OpenClawClient, connected: Boolean) {
         }
         if (status.isNotBlank()) Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(bottom = 4.dp))
         Text(
-            text = output.ifBlank { "（终端输出将显示在这里）" },
+            text = if (output.isBlank()) stringResource(R.string.openclaw_terminal_placeholder) else output,
             fontSize = 11.sp,
             fontFamily = FontFamily.Monospace,
             color = MaterialTheme.colorScheme.onBackground,
@@ -1375,24 +1412,24 @@ private fun OpenClawTerminalTab(client: OpenClawClient, connected: Boolean) {
         )
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 6.dp)) {
             Box(modifier = Modifier.weight(1f)) {
-                MinimalInput(input, { input = it }, "输入命令并回车", onSubmit = {
+                MinimalInput(input, { input = it }, stringResource(R.string.openclaw_terminal_input_hint), onSubmit = {
                     if (sessionId.isBlank() || input.isBlank()) return@MinimalInput
                     val cmd = input
                     input = ""
                     scope.launch {
                         runCatching { client.terminalInput(sessionId, cmd + "\n") }
-                            .onFailure { status = it.message ?: "发送失败" }
+                            .onFailure { status = it.message ?: context.getString(R.string.openclaw_send_failed) }
                     }
                 })
             }
             Spacer(Modifier.width(8.dp))
-            MinimalButton("发送", {
+            MinimalButton(stringResource(R.string.openclaw_send), {
                 if (sessionId.isBlank() || input.isBlank()) return@MinimalButton
                 val cmd = input
                 input = ""
                 scope.launch {
                     runCatching { client.terminalInput(sessionId, cmd + "\n") }
-                        .onFailure { status = it.message ?: "发送失败" }
+                        .onFailure { status = it.message ?: context.getString(R.string.openclaw_send_failed) }
                 }
             }, compact = true)
         }
@@ -1436,26 +1473,26 @@ private fun OpenClawVoiceTab(state: LauncherUiState, sessionKey: String, onSend:
 
     fun startListening() {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
-            status = "当前设备不支持系统语音识别"
+            status = context.getString(R.string.openclaw_speech_unsupported)
             return
         }
         runCatching {
             val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
             r.setRecognitionListener(object : android.speech.RecognitionListener {
-                override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true; status = "正在聆听…" }
+                override fun onReadyForSpeech(params: android.os.Bundle?) { listening = true; status = context.getString(R.string.openclaw_listening_status) }
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(rmsdB: Float) = Unit
                 override fun onBufferReceived(buffer: ByteArray?) = Unit
                 override fun onEndOfSpeech() { listening = false }
                 override fun onError(error: Int) {
                     listening = false
-                    status = "语音识别失败 ($error)"
+                    status = context.getString(R.string.openclaw_speech_failed, error)
                 }
                 override fun onResults(results: android.os.Bundle?) {
                     listening = false
                     val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                     recognized = text
-                    status = if (text.isBlank()) "未识别到内容" else "已识别，可编辑后发送"
+                    status = if (text.isBlank()) context.getString(R.string.openclaw_no_speech_text) else context.getString(R.string.openclaw_speech_recognized)
                 }
                 override fun onPartialResults(partialResults: android.os.Bundle?) {
                     val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
@@ -1471,47 +1508,47 @@ private fun OpenClawVoiceTab(state: LauncherUiState, sessionKey: String, onSend:
             r.startListening(intent)
         }.onFailure {
             listening = false
-            status = "无法启动语音识别: ${it.message}"
+            status = context.getString(R.string.openclaw_speech_start_failed, it.message.orEmpty())
         }
     }
 
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startListening() else status = "未授予麦克风权限"
+        if (granted) startListening() else status = context.getString(R.string.openclaw_mic_permission_denied)
     }
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("语音对话（按住说话 / 语音播报）", fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground)
-        Text("语音会转为文字发送到当前会话 $sessionKey；回复可自动使用系统 TTS 播报。", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.openclaw_voice_title), fontSize = 13.sp, color = MaterialTheme.colorScheme.onBackground)
+        Text(stringResource(R.string.openclaw_voice_desc, sessionKey), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MinimalButton(if (listening) "聆听中…" else "开始语音输入", {
+            MinimalButton(if (listening) stringResource(R.string.openclaw_listening) else stringResource(R.string.openclaw_start_voice_input), {
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                     startListening()
                 } else {
                     micLauncher.launch(Manifest.permission.RECORD_AUDIO)
                 }
             }, enabled = !listening)
-            MinimalButton(if (autoSpeak) "自动播报：开" else "自动播报：关", { autoSpeak = !autoSpeak }, outlined = true)
+            MinimalButton(if (autoSpeak) stringResource(R.string.openclaw_auto_speak_on) else stringResource(R.string.openclaw_auto_speak_off), { autoSpeak = !autoSpeak }, outlined = true)
         }
         if (status.isNotBlank()) Text(status, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        MinimalInput(recognized, { recognized = it }, "识别结果可编辑")
+        MinimalInput(recognized, { recognized = it }, stringResource(R.string.openclaw_recognized_editable))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            MinimalButton("发送到会话", {
+            MinimalButton(stringResource(R.string.openclaw_send_to_session), {
                 if (recognized.isBlank()) return@MinimalButton
                 onSend(recognized.trim())
                 recognized = ""
-                status = "已发送"
+                status = context.getString(R.string.openclaw_sent)
             })
-            MinimalButton("朗读最近回复", {
+            MinimalButton(stringResource(R.string.openclaw_speak_last_reply), {
                 val last = state.ocMessages.lastOrNull { it.role == "assistant" && it.text.isNotBlank() }
-                if (last == null) status = "暂无可朗读的回复"
-                else if (!ttsReady) status = "TTS 未就绪"
+                if (last == null) status = context.getString(R.string.openclaw_no_reply_to_speak)
+                else if (!ttsReady) status = context.getString(R.string.openclaw_tts_not_ready)
                 else {
                     tts?.speak(last.text, TextToSpeech.QUEUE_FLUSH, null, "oc_manual")
-                    status = "正在朗读"
+                    status = context.getString(R.string.openclaw_speaking)
                 }
             }, outlined = true)
         }
-        Text("提示：语音唤醒（Voice Wake）依赖系统离线语音服务，后续版本再评估集成。", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.openclaw_voice_wake_note), fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -1540,7 +1577,7 @@ private fun CollapsibleText(
         )
         if (overflows || expanded) {
             Text(
-                text = if (expanded) "▾ 收起" else "▸ 展开 · ${text.length} 字",
+                text = if (expanded) stringResource(R.string.openclaw_collapse) else stringResource(R.string.openclaw_expand_with_count, text.length),
                 fontFamily = JetBrainsMono,
                 fontSize = 9.5.sp,
                 lineHeight = 13.sp,

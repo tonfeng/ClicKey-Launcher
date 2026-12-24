@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OpenClaw 标签页 -->
+    <string name="openclaw_tab_chat">聊天</string>
+    <string name="openclaw_tab_status">状态</string>
+    <string name="openclaw_tab_approvals">审批</string>
+    <string name="openclaw_tab_usage">用量</string>
+    <string name="openclaw_tab_skills">技能</string>
+    <string name="openclaw_tab_automation">自动化</string>
+    <string name="openclaw_tab_files">文件</string>
+    <string name="openclaw_tab_terminal">终端</string>
+    <string name="openclaw_tab_voice">语音</string>
+    <string name="openclaw_tab_with_count">%1$s %2$d</string>
+
+    <!-- 连接引导 / 手动设置 -->
+    <string name="openclaw_connect_gateway_title">连接 OpenClaw Gateway</string>
+    <string name="openclaw_connect_gateway_desc">使用 Gateway 生成的 Setup Code 二维码快捷配对，或手动填写地址与令牌。</string>
+    <string name="openclaw_scan_to_pair">扫码配对</string>
+    <string name="openclaw_manual_connect">手动连接</string>
+    <string name="openclaw_gateway_url_hint">Gateway 地址，如 ws://192.168.1.5:18789 或粘贴配对码</string>
+    <string name="openclaw_gateway_token_hint">Gateway Token / Password（可留空）</string>
+    <string name="openclaw_default_session_hint">默认会话 Key（如 main）</string>
+    <string name="openclaw_save_and_connect">保存并连接</string>
+    <string name="openclaw_back">‹ 返回</string>
+    <string name="openclaw_connection_settings">连接设置</string>
+    <string name="openclaw_gateway_url">Gateway 地址</string>
+    <string name="openclaw_gateway_token">Gateway Token / Password</string>
+    <string name="openclaw_default_session_key">默认会话 Key</string>
+    <string name="openclaw_disconnect_gateway_node">断开连接（Gateway 与节点）</string>
+    <string name="openclaw_reconnect_gateway_node">重新连接（Gateway 与节点）</string>
+
+    <!-- 聊天 -->
+    <string name="openclaw_session_prefix">会话 · %1$s</string>
+    <string name="openclaw_refresh">刷新</string>
+    <string name="openclaw_new">新建</string>
+    <string name="openclaw_list">列表</string>
+    <string name="openclaw_thinking_off">关闭</string>
+    <string name="openclaw_thinking_low">低</string>
+    <string name="openclaw_thinking_medium">中</string>
+    <string name="openclaw_thinking_high">高</string>
+    <string name="openclaw_model_locked">模型：已锁定</string>
+    <string name="openclaw_model_label">模型：%1$s ▾</string>
+    <string name="openclaw_follow_default">跟随默认</string>
+    <string name="openclaw_thinking_label">思考：%1$s ▾</string>
+    <string name="openclaw_tag_pinned">置顶</string>
+    <string name="openclaw_tag_default">默认</string>
+    <string name="openclaw_tag_reminder">提醒</string>
+    <string name="openclaw_tag_muted">静音</string>
+    <string name="openclaw_session_summary">总结：%1$s</string>
+    <string name="openclaw_pin">置顶</string>
+    <string name="openclaw_unpin">取消置顶</string>
+    <string name="openclaw_mute">静音</string>
+    <string name="openclaw_unmute">取消静音</string>
+    <string name="openclaw_refresh_list">刷新列表</string>
+    <string name="openclaw_compact_session">压缩当前会话</string>
+    <string name="openclaw_delete_session">删除当前会话</string>
+    <string name="openclaw_permission_mode">权限模式</string>
+    <string name="openclaw_permission_readonly">只读</string>
+    <string name="openclaw_permission_guarded">受保护</string>
+    <string name="openclaw_permission_workspace">工作区</string>
+    <string name="openclaw_permission_full">完全</string>
+    <string name="openclaw_new_session_key_hint">会话 Key（留空自动生成）</string>
+    <string name="openclaw_agent_id_optional">Agent ID（可选）</string>
+    <string name="openclaw_display_name_optional">显示名称（可选）</string>
+    <string name="openclaw_create_session">创建会话</string>
+    <string name="openclaw_cancel">取消</string>
+    <string name="openclaw_outbox_pending">离线发件箱 %1$d 条待发送</string>
+    <string name="openclaw_resend">重发</string>
+    <string name="openclaw_role_you">你</string>
+    <string name="openclaw_sending">发送中…</string>
+    <string name="openclaw_send_failed">发送失败</string>
+    <string name="openclaw_agent_generating">Agent · 生成中</string>
+    <string name="openclaw_stream_more_lines">… 前面还有 %1$d 行</string>
+    <string name="openclaw_stop">■ 停止</string>
+
+    <!-- 状态 -->
+    <string name="openclaw_node">Node 节点</string>
+    <string name="openclaw_server_version">服务端版本</string>
+    <string name="openclaw_server_name">服务端名称</string>
+    <string name="openclaw_role_scopes">角色 / 权限</string>
+    <string name="openclaw_available_methods">可用方法</string>
+    <string name="openclaw_capabilities">能力</string>
+    <string name="openclaw_main_session">主会话</string>
+    <string name="openclaw_max_attachment">附件上限</string>
+    <string name="openclaw_refresh_health">刷新健康</string>
+    <string name="openclaw_disconnect">断开</string>
+    <string name="openclaw_unpair">解除配对</string>
+
+    <!-- 审批 -->
+    <string name="openclaw_pending_approvals">待处理审批 %1$d</string>
+    <string name="openclaw_no_approvals">暂无待审批请求</string>
+    <string name="openclaw_working_dir">工作目录</string>
+    <string name="openclaw_session_label">会话</string>
+    <string name="openclaw_host">主机</string>
+    <string name="openclaw_allow_once">允许一次</string>
+    <string name="openclaw_allow_always">始终允许</string>
+    <string name="openclaw_deny">拒绝</string>
+
+    <!-- 用量 -->
+    <string name="openclaw_usage_overview">用量概览</string>
+    <string name="openclaw_total_sessions">总会话数</string>
+    <string name="openclaw_total_tokens">累计 Tokens</string>
+    <string name="openclaw_estimated_cost">估算费用</string>
+    <string name="openclaw_usage_per_session">各会话用量</string>
+
+    <!-- 技能 -->
+    <string name="openclaw_not_connected">未连接 Gateway</string>
+    <string name="openclaw_load_skills_failed">加载技能失败</string>
+    <string name="openclaw_loading">加载中…</string>
+    <string name="openclaw_search_skills_hint">搜索 ClawHub 技能</string>
+    <string name="openclaw_search">搜索</string>
+    <string name="openclaw_no_skills_found">未找到技能</string>
+    <string name="openclaw_search_failed">搜索失败</string>
+    <string name="openclaw_install">安装</string>
+    <string name="openclaw_installed">已安装 %1$s</string>
+    <string name="openclaw_install_failed">安装失败</string>
+    <string name="openclaw_installed_skills">已安装技能</string>
+    <string name="openclaw_no_skills_permission">暂无技能或当前账号无权限</string>
+    <string name="openclaw_enabled">已启用</string>
+    <string name="openclaw_disabled">已禁用</string>
+    <string name="openclaw_update_failed">更新失败</string>
+    <string name="openclaw_missing_dependencies">缺少依赖: %1$s</string>
+
+    <!-- 自动化 -->
+    <string name="openclaw_load_automation_failed">加载自动化失败</string>
+    <string name="openclaw_automation_jobs">自动化任务</string>
+    <string name="openclaw_job_name">任务名称</string>
+    <string name="openclaw_cron_expr_hint">Cron 表达式，如 0 9 * * *</string>
+    <string name="openclaw_cron_payload_hint">触发时发给 Agent 的内容</string>
+    <string name="openclaw_add">添加</string>
+    <string name="openclaw_fill_all_fields">请填写名称、表达式与内容</string>
+    <string name="openclaw_job_added">已添加任务</string>
+    <string name="openclaw_add_failed">添加失败</string>
+    <string name="openclaw_no_jobs">暂无自动化任务</string>
+    <string name="openclaw_enable">启用</string>
+    <string name="openclaw_pause">暂停</string>
+    <string name="openclaw_next_run">下次 %1$s</string>
+    <string name="openclaw_last_run">上次: %1$s</string>
+    <string name="openclaw_run_now">立即运行</string>
+    <string name="openclaw_delete">删除</string>
+    <string name="openclaw_triggered">已触发 %1$s</string>
+    <string name="openclaw_run_failed">运行失败</string>
+    <string name="openclaw_delete_failed">删除失败</string>
+    <string name="openclaw_recent_runs">最近运行记录</string>
+
+    <!-- 文件 -->
+    <string name="openclaw_read_workspace_failed">读取工作区失败</string>
+    <string name="openclaw_read_file_failed">读取文件失败</string>
+    <string name="openclaw_load_agent_failed">加载 Agent 失败</string>
+    <string name="openclaw_workspace_files_readonly">工作区文件（只读）</string>
+    <string name="openclaw_back_to_dir">‹ 返回目录</string>
+    <string name="openclaw_file_truncated">文件较大，内容已截断</string>
+    <string name="openclaw_share_to_session">分享到当前会话</string>
+    <string name="openclaw_shared_file_title">工作区文件：%1$s</string>
+    <string name="openclaw_sent_to_session">已发送到会话 %1$s</string>
+    <string name="openclaw_current_dir">当前目录: /%1$s</string>
+
+    <!-- 终端 -->
+    <string name="openclaw_process_exited">\n[进程退出 %1$s]\n</string>
+    <string name="openclaw_terminal_closed">终端未打开</string>
+    <string name="openclaw_terminal_session">终端 %1$s</string>
+    <string name="openclaw_open_terminal">打开终端</string>
+    <string name="openclaw_no_terminal_id">Gateway 未返回终端会话 ID</string>
+    <string name="openclaw_open_terminal_failed">打开终端失败</string>
+    <string name="openclaw_close">关闭</string>
+    <string name="openclaw_terminal_placeholder">（终端输出将显示在这里）</string>
+    <string name="openclaw_terminal_input_hint">输入命令并回车</string>
+    <string name="openclaw_send">发送</string>
+
+    <!-- 语音 -->
+    <string name="openclaw_speech_unsupported">当前设备不支持系统语音识别</string>
+    <string name="openclaw_listening_status">正在聆听…</string>
+    <string name="openclaw_speech_failed">语音识别失败 (%1$d)</string>
+    <string name="openclaw_no_speech_text">未识别到内容</string>
+    <string name="openclaw_speech_recognized">已识别，可编辑后发送</string>
+    <string name="openclaw_speech_start_failed">无法启动语音识别: %1$s</string>
+    <string name="openclaw_mic_permission_denied">未授予麦克风权限</string>
+    <string name="openclaw_voice_title">语音对话（按住说话 / 语音播报）</string>
+    <string name="openclaw_voice_desc">语音会转为文字发送到当前会话 %1$s；回复可自动使用系统 TTS 播报。</string>
+    <string name="openclaw_listening">聆听中…</string>
+    <string name="openclaw_start_voice_input">开始语音输入</string>
+    <string name="openclaw_auto_speak_on">自动播报：开</string>
+    <string name="openclaw_auto_speak_off">自动播报：关</string>
+    <string name="openclaw_recognized_editable">识别结果可编辑</string>
+    <string name="openclaw_send_to_session">发送到会话</string>
+    <string name="openclaw_sent">已发送</string>
+    <string name="openclaw_speak_last_reply">朗读最近回复</string>
+    <string name="openclaw_no_reply_to_speak">暂无可朗读的回复</string>
+    <string name="openclaw_tts_not_ready">TTS 未就绪</string>
+    <string name="openclaw_speaking">正在朗读</string>
+    <string name="openclaw_voice_wake_note">提示：语音唤醒（Voice Wake）依赖系统离线语音服务，后续版本再评估集成。</string>
+
+    <!-- 长文本折叠 -->
+    <string name="openclaw_collapse">▾ 收起</string>
+    <string name="openclaw_expand_with_count">▸ 展开 · %1$d 字</string>
+
+    <!-- 命令行底栏 -->
+    <string name="clibottom_hint_help_all">help 查看全部指令</string>
+    <string name="clibottom_hint_open_settings">打开设置</string>
+    <string name="clibottom_hint_list_inbox">list 收件箱</string>
+    <string name="clibottom_hint_sms_args">&lt;号码&gt; &lt;内容&gt;</string>
+    <string name="clibottom_hint_dial_args">&lt;号码&gt; 拨打</string>
+    <string name="clibottom_hint_log_calls">log 通话记录</string>
+    <string name="clibottom_hint_note_args">&lt;内容&gt; 记笔记</string>
+    <string name="clibottom_hint_list_view">list 查看</string>
+    <string name="clibottom_hint_todo_args">&lt;内容&gt; 加待办</string>
+    <string name="clibottom_hint_timer_example">如 10m</string>
+    <string name="clibottom_hint_stop">stop 停止</string>
+    <string name="clibottom_hint_city">[城市]</string>
+    <string name="clibottom_hint_set_city">set &lt;城市&gt;</string>
+    <string name="clibottom_hint_off">off 关闭</string>
+    <string name="clibottom_hint_on">on 开启</string>
+    <string name="clibottom_hint_fav_args">&lt;应用名&gt; 收藏/取消</string>
+    <string name="clibottom_hint_list_all">list 全部</string>
+    <string name="clibottom_hint_install">install 安装</string>
+    <string name="clibottom_hint_start">start 启动</string>
+    <string name="clibottom_hint_status">status 状态</string>
+    <string name="clibottom_hint_logs">logs 日志</string>
+    <string name="clibottom_hint_net">net 网络</string>
+    <string name="clibottom_hint_bg">bg 后台</string>
+    <string name="clibottom_hint_new">new 新建</string>
+    <string name="clibottom_hint_del">del 删除</string>
+    <string name="clibottom_hint_enter_ext_alias">输入扩展别名</string>
+    <string name="clibottom_hint_enter_ext_alias_or_all">输入扩展别名或 all</string>
+    <string name="clibottom_hint_install_source">install &lt;源&gt;</string>
+    <string name="clibottom_hint_start_alias">start &lt;别名&gt;</string>
+    <string name="clibottom_hint_stop_alias_all">stop &lt;别名|all&gt;</string>
+    <string name="clibottom_hint_status_alias">status [别名]</string>
+    <string name="clibottom_hint_logs_alias">logs &lt;别名&gt;</string>
+    <string name="clibottom_hint_net_alias_mode">net &lt;别名&gt; &lt;模式&gt;</string>
+    <string name="clibottom_hint_bg_alias">bg &lt;别名&gt; &lt;on|off&gt;</string>
+    <string name="clibottom_hint_new_alias">new &lt;别名&gt;</string>
+    <string name="clibottom_hint_del_alias">del &lt;别名&gt;</string>
+    <string name="clibottom_hint_loopback">loopback 回环</string>
+    <string name="clibottom_hint_nat">nat 映射</string>
+    <string name="clibottom_hint_passthrough">passthrough 透传</string>
+    <string name="clibottom_hint_auto">auto 自动</string>
+    <string name="clibottom_hint_raw">raw 原文</string>
+    <string name="clibottom_hint_json_path">JSON 路径</string>
+    <string name="clibottom_hint_enter_auto_port">回车自动分配端口</string>
+    <string name="clibottom_hint_enter_external_port">输入外部端口</string>
+    <string name="clibottom_hint_enter_send_sms">回车发送短信</string>
+    <string name="clibottom_hint_enter_call">回车拨打</string>
+    <string name="clibottom_hint_add_contact">+ 添加到联系人</string>
+    <string name="clibottom_hint_enter_note_id">输入笔记 id</string>
+    <string name="clibottom_hint_enter_save_note">回车保存笔记</string>
+    <string name="clibottom_hint_enter_todo_id">输入待办 id</string>
+    <string name="clibottom_hint_enter_add_todo">回车添加待办</string>
+    <string name="clibottom_hint_enter_start_timer">回车开始计时</string>
+    <string name="clibottom_hint_enter_city">输入城市名</string>
+    <string name="clibottom_hint_enter_query_weather">回车查询天气</string>
+    <string name="clibottom_hint_enter_toggle_favorite">回车切换收藏</string>
+    <string name="clibottom_hint_enter_show_help">回车查看帮助</string>
+    <string name="clibottom_hint_enter_open_settings">回车打开设置</string>
+    <string name="clibottom_hint_sms_prefix">短信: &lt;号码&gt; &lt;内容&gt;</string>
+    <string name="clibottom_hint_dial_prefix">电话: 号码/姓名直拨</string>
+    <string name="clibottom_hint_log">log 记录</string>
+    <string name="clibottom_hint_note_prefix">笔记: 直接输入内容</string>
+    <string name="clibottom_hint_todo_prefix">待办: 直接输入内容</string>
+    <string name="clibottom_hint_open_calendar">打开日历</string>
+    <string name="clibottom_hint_quick_add">快速添加: &lt;标题&gt; &lt;时间&gt;</string>
+    <string name="clibottom_hint_enter_quick_add_event">回车快速添加日程</string>
+    <string name="clibottom_hint_enter_send_ai">回车发送给 AI</string>
+    <string name="clibottom_hint_convert_to_ai">转为 /ai 指令</string>
+    <string name="clibottom_hint_enter_open_app_search">回车打开应用 / 搜索</string>
+
+    <string name="clibottom_hint_help_msg">&lt;号码&gt; &lt;内容&gt; · list 收件箱</string>
+    <string name="clibottom_hint_help_dial">&lt;号码&gt; 拨打 · log 通话记录</string>
+    <string name="clibottom_hint_help_note">&lt;内容&gt; 记笔记 · list 查看 · del &lt;id&gt; 删除</string>
+    <string name="clibottom_hint_help_todo">&lt;内容&gt; 加待办 · list 查看 · done &lt;id&gt; 完成</string>
+    <string name="clibottom_hint_help_timer">&lt;时长&gt; [备注] 如 10m · stop 停止</string>
+    <string name="clibottom_hint_help_weather">[城市] · set &lt;城市&gt; 设置 · off 关闭</string>
+    <string name="clibottom_hint_help_fav">&lt;应用名&gt; 收藏/取消 · 留空查看收藏</string>
+    <string name="clibottom_hint_help_notify">查看活动通知 / 开启通知监听</string>
+    <string name="clibottom_hint_help_oc">&lt;内容&gt; 对话 · open 对话界面 · summary 摘要 · usage 用量</string>
+    <string name="clibottom_hint_help_cal">留空打开日历 · &lt;标题&gt; &lt;时间&gt; 快速添加 · today 今日 · del &lt;id&gt;</string>
+    <string name="clibottom_hint_help_ext">list · install · start/stop/status/logs &lt;别名&gt;</string>
+    <string name="clibottom_hint_help_set">留空打开设置 · oc &lt;地址&gt; &lt;token&gt; · theme 切换主题</string>
+    <string name="clibottom_hint_help_open">&lt;应用名&gt; 启动应用</string>
+    <string name="clibottom_hint_sym_sms">短信: &lt;号码&gt; &lt;内容&gt; · list 收件箱</string>
+    <string name="clibottom_hint_sym_dial">电话: 号码(可含+)直拨 · 姓名/拼音联想 · log 记录</string>
+    <string name="clibottom_hint_sym_note">笔记: 直接输入内容 · list 查看</string>
+    <string name="clibottom_hint_sym_cal">日历: 留空打开 · &lt;标题&gt; &lt;时间&gt; 快速添加</string>
+    <string name="clibottom_hint_sym_timer">计时: &lt;时长&gt; [备注] 如 10m · stop 停止</string>
+    <string name="clibottom_hint_sym_todo">待办: 直接输入内容 · list 查看 · done &lt;id&gt;</string>
+
+    <string name="clibottom_switch_to_command">切换为 %1$s 命令</string>
+    <string name="clibottom_switch_to_note">切换为 %1$s 笔记</string>
+    <string name="clibottom_switch_to_todo">切换为 %1$s 待办</string>
+    <string name="clibottom_switch_to_dial">切换为 %1$s 拨号</string>
+    <string name="clibottom_switch_to_calendar">切换为 %1$s 日历</string>
+    <string name="clibottom_switch_to_timer">切换为 %1$s 计时</string>
+    <string name="clibottom_switch_to_sms">切换为 %1$s 短信</string>
+    <string name="clibottom_switch_to_symbol">切换为 %1$s</string>
+
+    <string name="clibottom_service_starting">启动中</string>
+    <string name="clibottom_service_active">● 服务 %1$s %2$s</string>
+    <string name="clibottom_service_active_more">● 服务 %1$s %2$s 等 %3$d 个</string>
+
+    <string name="clibottom_status_running">运行中: %1$s</string>
+    <string name="clibottom_status_oc_active">OC: %1$d活跃</string>
+    <string name="clibottom_locked_to_bottom">锁定在底部</string>
+    <string name="clibottom_delete_extension_confirm">⚠ 删除 /%1$s？</string>
+    <string name="clibottom_approve_delete">批准删除</string>
+    <string name="clibottom_deny">拒绝</string>
+    <string name="clibottom_waiting_deletion_approval">等待扩展删除审批 · /%1$s</string>
+    <string name="clibottom_append_prompt_hint">补充提示词后一并发送 · %1$s</string>
+    <string name="clibottom_send_to_ai">发送给 AI · %1$s</string>
+    <string name="clibottom_stop">■ 停止</string>
+    <string name="clibottom_cancel">✕ 取消</string>
+    <string name="clibottom_builtin_keyboard">‹ 内置英文键盘</string>
+    <string name="clibottom_done">完成 ✓</string>
+</resources>

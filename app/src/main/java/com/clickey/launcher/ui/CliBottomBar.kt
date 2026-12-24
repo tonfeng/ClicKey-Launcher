@@ -101,7 +101,7 @@ internal data class CliHintAction(
 /**
  * 将输入框提示语拆分为可点击项：点击后用 fillText 自动填充输入框；fillText 为 null 时仅聚焦输入框。
  */
-internal fun cliHintActions(rawInput: String, extAliases: List<String> = emptyList()): List<CliHintAction> {
+internal fun cliHintActions(context: Context, rawInput: String, extAliases: List<String> = emptyList()): List<CliHintAction> {
     if (rawInput.isBlank()) {
         return listOf(
             CliHintAction("@ msg", "@"),
@@ -121,7 +121,7 @@ internal fun cliHintActions(rawInput: String, extAliases: List<String> = emptyLi
         val cmdPart = t.drop(1)
         val rawCmd = cmdPart.substringBefore(" ").lowercase()
         if (!cmdPart.contains(" ")) {
-            if (rawCmd.isEmpty()) return listOf(leaf("help 查看全部指令", "/help"))
+            if (rawCmd.isEmpty()) return listOf(leaf(context.getString(R.string.clibottom_hint_help_all), "/help"))
             val allCommands = listOf("help", "msg", "dial", "note", "todo", "timer", "weather", "fav", "ext", "settings")
             val matches = when {
                 rawCmd == "sms" -> listOf("msg")
@@ -129,34 +129,34 @@ internal fun cliHintActions(rawInput: String, extAliases: List<String> = emptyLi
                 rawCmd in allCommands -> listOf(rawCmd)
                 else -> allCommands.filter { it.startsWith(rawCmd) }
             }
-            if (matches.isEmpty()) return listOf(CliHintAction(cliHint(rawInput), null))
+            if (matches.isEmpty()) return listOf(CliHintAction(cliHint(context, rawInput), null))
             if (matches.size > 1) {
                 return matches.map { CliHintAction("/$it", "/$it ") }
             }
             val base = "/${matches.first()}"
             return when (matches.first()) {
-                "help" -> listOf(leaf("help 查看全部指令", "/help"))
-                "settings" -> listOf(leaf("打开设置", "/settings"))
-                "msg" -> listOf(arg(base, "<号码> <内容>"), arg(base, "list 收件箱", "list"))
-                "dial" -> listOf(arg(base, "<号码> 拨打"), arg(base, "log 通话记录", "log"))
-                "note" -> listOf(arg(base, "<内容> 记笔记"), arg(base, "list 查看", "list"), CliHintAction("del <id>", "$base del "))
-                "todo" -> listOf(arg(base, "<内容> 加待办"), arg(base, "list 查看", "list"), CliHintAction("done <id>", "$base done "))
-                "timer" -> listOf(leaf("如 10m", "$base 10m"), leaf("stop 停止", "$base stop"))
-                "weather" -> listOf(arg(base, "[城市]"), CliHintAction("set <城市>", "$base set "), leaf("off 关闭", "$base off"))
-                "fav" -> listOf(arg(base, "<应用名> 收藏/取消"))
+                "help" -> listOf(leaf(context.getString(R.string.clibottom_hint_help_all), "/help"))
+                "settings" -> listOf(leaf(context.getString(R.string.clibottom_hint_open_settings), "/settings"))
+                "msg" -> listOf(arg(base, context.getString(R.string.clibottom_hint_sms_args)), arg(base, context.getString(R.string.clibottom_hint_list_inbox), "list"))
+                "dial" -> listOf(arg(base, context.getString(R.string.clibottom_hint_dial_args)), arg(base, context.getString(R.string.clibottom_hint_log_calls), "log"))
+                "note" -> listOf(arg(base, context.getString(R.string.clibottom_hint_note_args)), arg(base, context.getString(R.string.clibottom_hint_list_view), "list"), CliHintAction("del <id>", "$base del "))
+                "todo" -> listOf(arg(base, context.getString(R.string.clibottom_hint_todo_args)), arg(base, context.getString(R.string.clibottom_hint_list_view), "list"), CliHintAction("done <id>", "$base done "))
+                "timer" -> listOf(leaf(context.getString(R.string.clibottom_hint_timer_example), "$base 10m"), leaf(context.getString(R.string.clibottom_hint_stop), "$base stop"))
+                "weather" -> listOf(arg(base, context.getString(R.string.clibottom_hint_city)), CliHintAction(context.getString(R.string.clibottom_hint_set_city), "$base set "), leaf(context.getString(R.string.clibottom_hint_off), "$base off"))
+                "fav" -> listOf(arg(base, context.getString(R.string.clibottom_hint_fav_args)))
                 "ext" -> listOf(
-                    leaf("list 全部", "$base list"),
-                    CliHintAction("install 安装", "$base install "),
-                    CliHintAction("start 启动", "$base start "),
-                    CliHintAction("stop 停止", "$base stop "),
-                    leaf("status 状态", "$base status"),
-                    CliHintAction("logs 日志", "$base logs "),
-                    CliHintAction("net 网络", "$base net "),
-                    CliHintAction("bg 后台", "$base bg "),
-                    CliHintAction("new 新建", "$base new "),
-                    CliHintAction("del 删除", "$base del ")
+                    leaf(context.getString(R.string.clibottom_hint_list_all), "$base list"),
+                    CliHintAction(context.getString(R.string.clibottom_hint_install), "$base install "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_start), "$base start "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_stop), "$base stop "),
+                    leaf(context.getString(R.string.clibottom_hint_status), "$base status"),
+                    CliHintAction(context.getString(R.string.clibottom_hint_logs), "$base logs "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_net), "$base net "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_bg), "$base bg "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_new), "$base new "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_del), "$base del ")
                 )
-                else -> listOf(CliHintAction(cliHint(rawInput), null))
+                else -> listOf(CliHintAction(cliHint(context, rawInput), null))
             }
         }
         val canonicalCmd = when (rawCmd) {
@@ -175,7 +175,7 @@ internal fun cliHintActions(rawInput: String, extAliases: List<String> = emptyLi
                 extAliases.forEach { add(it) }
             }.filter { it.startsWith(prefix, ignoreCase = true) }
             if (pool.isEmpty()) {
-                return listOf(CliHintAction(if (sub == "stop") "输入扩展别名或 all" else "输入扩展别名", null))
+                return listOf(CliHintAction(if (sub == "stop") context.getString(R.string.clibottom_hint_enter_ext_alias_or_all) else context.getString(R.string.clibottom_hint_enter_ext_alias), null))
             }
             return pool.map { alias ->
                 if (needMore) CliHintAction(alias, "$base $sub $alias ")
@@ -186,15 +186,15 @@ internal fun cliHintActions(rawInput: String, extAliases: List<String> = emptyLi
             if (!rest.contains(" ")) {
                 return listOf(
                     leaf("list", "$base list"),
-                    CliHintAction("install <源>", "$base install "),
-                    CliHintAction("start <别名>", "$base start "),
-                    CliHintAction("stop <别名|all>", "$base stop "),
-                    leaf("status [别名]", "$base status"),
-                    CliHintAction("logs <别名>", "$base logs "),
-                    CliHintAction("net <别名> <模式>", "$base net "),
-                    CliHintAction("bg <别名> <on|off>", "$base bg "),
-                    CliHintAction("new <别名>", "$base new "),
-                    CliHintAction("del <别名>", "$base del ")
+                    CliHintAction(context.getString(R.string.clibottom_hint_install_source), "$base install "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_start_alias), "$base start "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_stop_alias_all), "$base stop "),
+                    leaf(context.getString(R.string.clibottom_hint_status_alias), "$base status"),
+                    CliHintAction(context.getString(R.string.clibottom_hint_logs_alias), "$base logs "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_net_alias_mode), "$base net "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_bg_alias), "$base bg "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_new_alias), "$base new "),
+                    CliHintAction(context.getString(R.string.clibottom_hint_del_alias), "$base del ")
                 ).filter { subCmd.isEmpty() || it.label.substringBefore(" ").startsWith(subCmd) }
             }
             val afterSub = rest.substringAfter(" ", "").trimStart()
@@ -205,143 +205,143 @@ internal fun cliHintActions(rawInput: String, extAliases: List<String> = emptyLi
                     "start", "logs", "del" -> aliasHints(subCmd, needMore = false)
                     "stop" -> aliasHints(subCmd, needMore = false, includeAll = true)
                     "status", "net", "bg", "parser" -> aliasHints(subCmd, needMore = true)
-                    else -> listOf(CliHintAction(cliHint(rawInput), null))
+                    else -> listOf(CliHintAction(cliHint(context, rawInput), null))
                 }
             }
             if (!hasThirdArg) {
                 when (subCmd) {
                     "net" -> return listOf(
-                        leaf("loopback 回环", "$base net $target loopback"),
-                        leaf("nat 映射", "$base net $target nat"),
-                        leaf("passthrough 透传", "$base net $target passthrough")
+                        leaf(context.getString(R.string.clibottom_hint_loopback), "$base net $target loopback"),
+                        leaf(context.getString(R.string.clibottom_hint_nat), "$base net $target nat"),
+                        leaf(context.getString(R.string.clibottom_hint_passthrough), "$base net $target passthrough")
                     )
                     "bg" -> return listOf(
-                        leaf("on 开启", "$base bg $target on"),
-                        leaf("off 关闭", "$base bg $target off")
+                        leaf(context.getString(R.string.clibottom_hint_on), "$base bg $target on"),
+                        leaf(context.getString(R.string.clibottom_hint_off), "$base bg $target off")
                     )
                     "parser" -> return listOf(
-                        leaf("auto 自动", "$base parser $target auto"),
-                        leaf("raw 原文", "$base parser $target raw"),
-                        CliHintAction("JSON 路径", "$base parser $target ")
+                        leaf(context.getString(R.string.clibottom_hint_auto), "$base parser $target auto"),
+                        leaf(context.getString(R.string.clibottom_hint_raw), "$base parser $target raw"),
+                        CliHintAction(context.getString(R.string.clibottom_hint_json_path), "$base parser $target ")
                     )
                 }
             }
             val thirdArg = afterSub.substringAfter(" ", "").substringBefore(" ").trim()
             if (subCmd == "net" && thirdArg == "nat" && afterSub.substringAfter(" ", "").endsWith(" ")) {
                 return listOf(
-                    leaf("回车自动分配端口", "$base net $target nat"),
-                    CliHintAction("输入外部端口", null)
+                    leaf(context.getString(R.string.clibottom_hint_enter_auto_port), "$base net $target nat"),
+                    CliHintAction(context.getString(R.string.clibottom_hint_enter_external_port), null)
                 )
             }
-            return listOf(CliHintAction(cliHint(rawInput), null))
+            return listOf(CliHintAction(cliHint(context, rawInput), null))
         }
         return when (canonicalCmd) {
             "msg" -> when {
-                rest.isEmpty() -> listOf(arg(base, "<号码> <内容>"), arg(base, "list 收件箱", "list"))
-                "list".startsWith(subCmd) -> listOf(arg(base, "list 收件箱", "list"))
-                else -> listOf(CliHintAction("回车发送短信", null))
+                rest.isEmpty() -> listOf(arg(base, context.getString(R.string.clibottom_hint_sms_args)), arg(base, context.getString(R.string.clibottom_hint_list_inbox), "list"))
+                "list".startsWith(subCmd) -> listOf(arg(base, context.getString(R.string.clibottom_hint_list_inbox), "list"))
+                else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_send_sms), null))
             }
             "dial" -> when {
                 rest.isEmpty() -> listOf(
-                    arg(base, "<号码> 拨打"),
-                    arg(base, "log 通话记录", "log")
+                    arg(base, context.getString(R.string.clibottom_hint_dial_args)),
+                    arg(base, context.getString(R.string.clibottom_hint_log_calls), "log")
                 )
-                "log".startsWith(subCmd) -> listOf(arg(base, "log 通话记录", "log"))
+                "log".startsWith(subCmd) -> listOf(arg(base, context.getString(R.string.clibottom_hint_log_calls), "log"))
                 com.clickey.launcher.data.PhoneInput.isDialableNumber(rest) -> listOf(
-                    CliHintAction("回车拨打", null),
-                    CliHintAction("+ 添加到联系人", null, navigateToPhone = rest)
+                    CliHintAction(context.getString(R.string.clibottom_hint_enter_call), null),
+                    CliHintAction(context.getString(R.string.clibottom_hint_add_contact), null, navigateToPhone = rest)
                 )
-                else -> listOf(CliHintAction("回车拨打", null))
+                else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_call), null))
             }
             "note" -> when {
                 rest.isEmpty() -> listOf(
-                    arg(base, "<内容> 记笔记"), arg(base, "list 查看", "list"), CliHintAction("del <id>", "$base del ")
+                    arg(base, context.getString(R.string.clibottom_hint_note_args)), arg(base, context.getString(R.string.clibottom_hint_list_view), "list"), CliHintAction("del <id>", "$base del ")
                 )
-                subCmd == "del" && rest.contains(" ") -> listOf(CliHintAction("输入笔记 id", null))
-                "list".startsWith(subCmd) -> listOf(arg(base, "list 查看", "list"))
+                subCmd == "del" && rest.contains(" ") -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_note_id), null))
+                "list".startsWith(subCmd) -> listOf(arg(base, context.getString(R.string.clibottom_hint_list_view), "list"))
                 "del".startsWith(subCmd) -> listOf(CliHintAction("del <id>", "$base del "))
-                else -> listOf(CliHintAction("回车保存笔记", null))
+                else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_save_note), null))
             }
             "todo" -> when {
                 rest.isEmpty() -> listOf(
-                    arg(base, "<内容> 加待办"), arg(base, "list 查看", "list"), CliHintAction("done <id>", "$base done ")
+                    arg(base, context.getString(R.string.clibottom_hint_todo_args)), arg(base, context.getString(R.string.clibottom_hint_list_view), "list"), CliHintAction("done <id>", "$base done ")
                 )
-                subCmd == "done" && rest.contains(" ") -> listOf(CliHintAction("输入待办 id", null))
-                "list".startsWith(subCmd) -> listOf(arg(base, "list 查看", "list"))
+                subCmd == "done" && rest.contains(" ") -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_todo_id), null))
+                "list".startsWith(subCmd) -> listOf(arg(base, context.getString(R.string.clibottom_hint_list_view), "list"))
                 "done".startsWith(subCmd) -> listOf(CliHintAction("done <id>", "$base done "))
-                else -> listOf(CliHintAction("回车添加待办", null))
+                else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_add_todo), null))
             }
             "timer" -> when {
-                rest.isEmpty() -> listOf(leaf("如 10m", "$base 10m"), leaf("stop 停止", "$base stop"))
-                "stop".startsWith(subCmd) -> listOf(leaf("stop 停止", "$base stop"))
-                else -> listOf(CliHintAction("回车开始计时", null))
+                rest.isEmpty() -> listOf(leaf(context.getString(R.string.clibottom_hint_timer_example), "$base 10m"), leaf(context.getString(R.string.clibottom_hint_stop), "$base stop"))
+                "stop".startsWith(subCmd) -> listOf(leaf(context.getString(R.string.clibottom_hint_stop), "$base stop"))
+                else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_start_timer), null))
             }
             "weather" -> when {
                 rest.isEmpty() -> listOf(
-                    arg(base, "[城市]"), CliHintAction("set <城市>", "$base set "), leaf("off 关闭", "$base off")
+                    arg(base, context.getString(R.string.clibottom_hint_city)), CliHintAction(context.getString(R.string.clibottom_hint_set_city), "$base set "), leaf(context.getString(R.string.clibottom_hint_off), "$base off")
                 )
-                subCmd == "set" && rest.contains(" ") -> listOf(CliHintAction("输入城市名", null))
-                "set".startsWith(subCmd) -> listOf(CliHintAction("set <城市>", "$base set "))
-                "off".startsWith(subCmd) -> listOf(leaf("off 关闭", "$base off"))
-                else -> listOf(CliHintAction("回车查询天气", null))
+                subCmd == "set" && rest.contains(" ") -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_city), null))
+                "set".startsWith(subCmd) -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_set_city), "$base set "))
+                "off".startsWith(subCmd) -> listOf(leaf(context.getString(R.string.clibottom_hint_off), "$base off"))
+                else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_query_weather), null))
             }
-            "fav" -> listOf(CliHintAction("回车切换收藏", null))
-            "help" -> listOf(leaf("回车查看帮助", "/help"))
-            "settings" -> listOf(leaf("回车打开设置", "/settings"))
-            else -> listOf(CliHintAction(cliHint(rawInput), null))
+            "fav" -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_toggle_favorite), null))
+            "help" -> listOf(leaf(context.getString(R.string.clibottom_hint_enter_show_help), "/help"))
+            "settings" -> listOf(leaf(context.getString(R.string.clibottom_hint_enter_open_settings), "/settings"))
+            else -> listOf(CliHintAction(cliHint(context, rawInput), null))
         }
     }
     val symPrefix = t.take(1)
     val symArg = t.drop(1).trimStart().lowercase()
     // 中文输入法输出的全角符号：给出半角补全建议，方便快速切换
-    fullWidthSymbolSuggestion(rawInput)?.let { return listOf(it) }
+    fullWidthSymbolSuggestion(context, rawInput)?.let { return listOf(it) }
     return when (t.first()) {
         '@' -> when {
-            symArg.isEmpty() -> listOf(CliHintAction("短信: <号码> <内容>", "@"), leaf("list 收件箱", "@list"))
-            "list".startsWith(symArg) -> listOf(leaf("list 收件箱", "@list"))
-            else -> listOf(CliHintAction("回车发送短信", null))
+            symArg.isEmpty() -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_sms_prefix), "@"), leaf(context.getString(R.string.clibottom_hint_list_inbox), "@list"))
+            "list".startsWith(symArg) -> listOf(leaf(context.getString(R.string.clibottom_hint_list_inbox), "@list"))
+            else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_send_sms), null))
         }
         '#', ':' -> when {
-            symArg.isEmpty() -> listOf(CliHintAction("电话: 号码/姓名直拨", symPrefix), leaf("log 记录", "${symPrefix}log"))
-            "log".startsWith(symArg) -> listOf(leaf("log 记录", "${symPrefix}log"))
+            symArg.isEmpty() -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_dial_prefix), symPrefix), leaf(context.getString(R.string.clibottom_hint_log), "${symPrefix}log"))
+            "log".startsWith(symArg) -> listOf(leaf(context.getString(R.string.clibottom_hint_log), "${symPrefix}log"))
             com.clickey.launcher.data.PhoneInput.isDialableNumber(symArg) -> listOf(
-                CliHintAction("回车拨打", null),
-                CliHintAction("+ 添加到联系人", null, navigateToPhone = symArg)
+                CliHintAction(context.getString(R.string.clibottom_hint_enter_call), null),
+                CliHintAction(context.getString(R.string.clibottom_hint_add_contact), null, navigateToPhone = symArg)
             )
-            else -> listOf(CliHintAction("回车拨打", null))
+            else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_call), null))
         }
         '!' -> when {
-            symArg.isEmpty() -> listOf(CliHintAction("笔记: 直接输入内容", "!"), leaf("list 查看", "!list"))
-            "list".startsWith(symArg) -> listOf(leaf("list 查看", "!list"))
-            else -> listOf(CliHintAction("回车保存笔记", null))
+            symArg.isEmpty() -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_note_prefix), "!"), leaf(context.getString(R.string.clibottom_hint_list_view), "!list"))
+            "list".startsWith(symArg) -> listOf(leaf(context.getString(R.string.clibottom_hint_list_view), "!list"))
+            else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_save_note), null))
         }
         '+' -> when {
-            symArg.isEmpty() -> listOf(leaf("如 10m", "+10m"), leaf("stop 停止", "+stop"))
-            "stop".startsWith(symArg) -> listOf(leaf("stop 停止", "+stop"))
-            else -> listOf(CliHintAction("回车开始计时", null))
+            symArg.isEmpty() -> listOf(leaf(context.getString(R.string.clibottom_hint_timer_example), "+10m"), leaf(context.getString(R.string.clibottom_hint_stop), "+stop"))
+            "stop".startsWith(symArg) -> listOf(leaf(context.getString(R.string.clibottom_hint_stop), "+stop"))
+            else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_start_timer), null))
         }
         '-' -> when {
             symArg.isEmpty() -> listOf(
-                CliHintAction("待办: 直接输入内容", "-"),
-                leaf("list 查看", "-list"),
+                CliHintAction(context.getString(R.string.clibottom_hint_todo_prefix), "-"),
+                leaf(context.getString(R.string.clibottom_hint_list_view), "-list"),
                 CliHintAction("done <id>", "-done ")
             )
-            "list".startsWith(symArg) -> listOf(leaf("list 查看", "-list"))
+            "list".startsWith(symArg) -> listOf(leaf(context.getString(R.string.clibottom_hint_list_view), "-list"))
             "done".startsWith(symArg) -> listOf(CliHintAction("done <id>", "-done "))
-            else -> listOf(CliHintAction("回车添加待办", null))
+            else -> listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_add_todo), null))
         }
         '*' -> if (symArg.isEmpty()) {
-            listOf(CliHintAction("打开日历", "*"), CliHintAction("快速添加: <标题> <时间>", "*"))
+            listOf(CliHintAction(context.getString(R.string.clibottom_hint_open_calendar), "*"), CliHintAction(context.getString(R.string.clibottom_hint_quick_add), "*"))
         } else {
-            listOf(CliHintAction("回车快速添加日程", null))
+            listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_quick_add_event), null))
         }
         else -> if (com.clickey.launcher.cli.CliParser.isPlainAiCandidate(rawInput)) {
             listOf(
-                CliHintAction("回车发送给 AI", null),
-                CliHintAction("转为 /ai 指令", "/ai $rawInput")
+                CliHintAction(context.getString(R.string.clibottom_hint_enter_send_ai), null),
+                CliHintAction(context.getString(R.string.clibottom_hint_convert_to_ai), "/ai $rawInput")
             )
         } else {
-            listOf(CliHintAction("回车打开应用 / 搜索", null))
+            listOf(CliHintAction(context.getString(R.string.clibottom_hint_enter_open_app_search), null))
         }
     }
 }
@@ -393,37 +393,37 @@ private fun InputWithHintLayout(
     }
 }
 
-internal fun cliHint(input: String): String {
+internal fun cliHint(context: Context, input: String): String {
     if (input.isBlank()) return "@ msg  # dail  ! note  * cal  + timer  - todo"
     val t = com.clickey.launcher.data.PhoneInput.normalizeSymbols(input).trimStart()
     if (t.startsWith("/")) {
         val cmd = t.drop(1).trimStart().substringBefore(" ").lowercase()
         return when {
-            cmd.isEmpty() || "help".startsWith(cmd) -> "help 查看全部指令"
-            "msg".startsWith(cmd) || "sms".startsWith(cmd) -> "<号码> <内容> · list 收件箱"
-            "dail".startsWith(cmd) || "dial".startsWith(cmd) -> "<号码> 拨打 · log 通话记录"
-            "note".startsWith(cmd) -> "<内容> 记笔记 · list 查看 · del <id> 删除"
-            "todo".startsWith(cmd) -> "<内容> 加待办 · list 查看 · done <id> 完成"
-            "timer".startsWith(cmd) -> "<时长> [备注] 如 10m · stop 停止"
-            "weather".startsWith(cmd) -> "[城市] · set <城市> 设置 · off 关闭"
-            "fav".startsWith(cmd) -> "<应用名> 收藏/取消 · 留空查看收藏"
-            "notify".startsWith(cmd) -> "查看活动通知 / 开启通知监听"
-            "oc".startsWith(cmd) || "openclaw".startsWith(cmd) -> "<内容> 对话 · open 对话界面 · summary 摘要 · usage 用量"
-            "cal".startsWith(cmd) -> "留空打开日历 · <标题> <时间> 快速添加 · today 今日 · del <id>"
-            "ext".startsWith(cmd) -> "list · install · start/stop/status/logs <别名>"
-            "setting".startsWith(cmd) -> "打开设置"
-            "set".startsWith(cmd) -> "留空打开设置 · oc <地址> <token> · theme 切换主题"
-            "open".startsWith(cmd) -> "<应用名> 启动应用"
+            cmd.isEmpty() || "help".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_all)
+            "msg".startsWith(cmd) || "sms".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_msg)
+            "dail".startsWith(cmd) || "dial".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_dial)
+            "note".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_note)
+            "todo".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_todo)
+            "timer".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_timer)
+            "weather".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_weather)
+            "fav".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_fav)
+            "notify".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_notify)
+            "oc".startsWith(cmd) || "openclaw".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_oc)
+            "cal".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_cal)
+            "ext".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_ext)
+            "setting".startsWith(cmd) -> context.getString(R.string.clibottom_hint_open_settings)
+            "set".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_set)
+            "open".startsWith(cmd) -> context.getString(R.string.clibottom_hint_help_open)
             else -> ""
         }
     }
     return when (t.first()) {
-        '@' -> if (t.drop(1).isBlank()) "短信: <号码> <内容> · list 收件箱" else ""
-        '#', ':' -> if (t.drop(1).isBlank()) "电话: 号码(可含+)直拨 · 姓名/拼音联想 · log 记录" else ""
-        '!' -> if (t.drop(1).isBlank()) "笔记: 直接输入内容 · list 查看" else ""
-        '*' -> if (t.drop(1).isBlank()) "日历: 留空打开 · <标题> <时间> 快速添加" else ""
-        '+' -> if (t.drop(1).isBlank()) "计时: <时长> [备注] 如 10m · stop 停止" else ""
-        '-' -> if (t.drop(1).isBlank()) "待办: 直接输入内容 · list 查看 · done <id>" else ""
+        '@' -> if (t.drop(1).isBlank()) context.getString(R.string.clibottom_hint_sym_sms) else ""
+        '#', ':' -> if (t.drop(1).isBlank()) context.getString(R.string.clibottom_hint_sym_dial) else ""
+        '!' -> if (t.drop(1).isBlank()) context.getString(R.string.clibottom_hint_sym_note) else ""
+        '*' -> if (t.drop(1).isBlank()) context.getString(R.string.clibottom_hint_sym_cal) else ""
+        '+' -> if (t.drop(1).isBlank()) context.getString(R.string.clibottom_hint_sym_timer) else ""
+        '-' -> if (t.drop(1).isBlank()) context.getString(R.string.clibottom_hint_sym_todo) else ""
         else -> ""
     }
 }
@@ -432,7 +432,7 @@ internal fun cliHint(input: String): String {
  * 中文输入法下输入的全角符号前缀，给出对应的半角补全建议。
  * 例如输入「／」「！」「—」时提示可切换为「/」「!」「-」。
  */
-internal fun fullWidthSymbolSuggestion(rawInput: String): CliHintAction? {
+internal fun fullWidthSymbolSuggestion(context: Context, rawInput: String): CliHintAction? {
     val t = rawInput.trimStart()
     val first = t.firstOrNull() ?: return null
     val halfWidth = when (first) {
@@ -450,31 +450,31 @@ internal fun fullWidthSymbolSuggestion(rawInput: String): CliHintAction? {
     }
     val rest = t.drop(1)
     val label = when (halfWidth) {
-        "/" -> "切换为 / 命令"
-        "!" -> "切换为 ! 笔记"
-        "-" -> "切换为 - 待办"
-        ":" -> "切换为 : 拨号"
-        "#" -> "切换为 # 拨号"
-        "*" -> "切换为 * 日历"
-        "+" -> "切换为 + 计时"
-        "@" -> "切换为 @ 短信"
-        else -> "切换为 $halfWidth"
+        "/" -> context.getString(R.string.clibottom_switch_to_command, halfWidth)
+        "!" -> context.getString(R.string.clibottom_switch_to_note, halfWidth)
+        "-" -> context.getString(R.string.clibottom_switch_to_todo, halfWidth)
+        ":" -> context.getString(R.string.clibottom_switch_to_dial, halfWidth)
+        "#" -> context.getString(R.string.clibottom_switch_to_dial, halfWidth)
+        "*" -> context.getString(R.string.clibottom_switch_to_calendar, halfWidth)
+        "+" -> context.getString(R.string.clibottom_switch_to_timer, halfWidth)
+        "@" -> context.getString(R.string.clibottom_switch_to_sms, halfWidth)
+        else -> context.getString(R.string.clibottom_switch_to_symbol, halfWidth)
     }
     return CliHintAction(label, halfWidth + rest)
 }
 
-internal fun activeServicesStatus(instances: Collection<ExtensionInstanceState>): String? {
+internal fun activeServicesStatus(context: Context, instances: Collection<ExtensionInstanceState>): String? {
     val active = instances.filter { it.isActive }.sortedBy { it.alias }
     if (active.isEmpty()) return null
     val first = active.first()
     val detail = when {
-        first.status == InstanceStatus.STARTING -> "启动中"
+        first.status == InstanceStatus.STARTING -> context.getString(R.string.clibottom_service_starting)
         first.networkMode == ExtensionNetworkMode.NAT && first.natExternalPort > 0 -> ":${first.natExternalPort}"
         first.port > 0 -> ":${first.port}"
         else -> "PID ${first.pid}"
     }
-    return if (active.size == 1) "● 服务 ${first.alias} $detail"
-    else "● 服务 ${first.alias} $detail 等 ${active.size} 个"
+    return if (active.size == 1) context.getString(R.string.clibottom_service_active, first.alias, detail)
+    else context.getString(R.string.clibottom_service_active_more, first.alias, detail, active.size)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -647,7 +647,7 @@ fun CliBottomBar(
         val reminderVisible = reminderText.isNotEmpty() && state.ocReminderAt > 0L &&
             nowMs - state.ocReminderAt in 0..(60L * 60 * 1000)
         val statusParts = buildList {
-            if (state.executing) add("运行中: ${state.executingCommand.take(20)}")
+            if (state.executing) add(context.getString(R.string.clibottom_status_running, state.executingCommand.take(20)))
             if (state.smsUnread > 0) add(stringResource(R.string.status_sms_unread, state.smsUnread))
             if (timerIsRunning) {
                 val timeText = stringResource(R.string.status_timer, TimerState.format(timerSeconds))
@@ -660,9 +660,9 @@ fun CliBottomBar(
                 add(stringResource(R.string.status_upcoming_events, state.upcomingEvents.size))
             }
             if (!state.settings.localMode && state.ocRunningSessions.isNotEmpty()) {
-                add("OC: ${state.ocRunningSessions.size}活跃")
+                add(context.getString(R.string.clibottom_status_oc_active, state.ocRunningSessions.size))
             }
-            activeServicesStatus(state.extensionInstances.values)?.let { add(it) }
+            activeServicesStatus(context, state.extensionInstances.values)?.let { add(it) }
         }
         if (statusParts.isNotEmpty() || reminderVisible) {
             val statusStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.5.sp, lineHeight = 15.sp)
@@ -670,9 +670,9 @@ fun CliBottomBar(
             // 各状态条目对应的跳转目标；null 表示纯展示不可点击
             val smsUnreadText = stringResource(R.string.status_sms_unread, state.smsUnread)
             val upcomingText = stringResource(R.string.status_upcoming_events, state.upcomingEvents.size)
-            val ocActiveText = "OC: ${state.ocRunningSessions.size}活跃"
+            val ocActiveText = context.getString(R.string.clibottom_status_oc_active, state.ocRunningSessions.size)
             val statusClickable: List<Pair<String, (() -> Unit)?>> = buildList {
-                if (state.executing) add("运行中: ${state.executingCommand.take(20)}" to null)
+                if (state.executing) add(context.getString(R.string.clibottom_status_running, state.executingCommand.take(20)) to null)
                 if (state.smsUnread > 0) add(smsUnreadText to onOpenMessages)
                 if (timerIsRunning) {
                     val timeText = stringResource(R.string.status_timer, TimerState.format(timerSeconds))
@@ -683,7 +683,7 @@ fun CliBottomBar(
                 }
                 if (state.upcomingEvents.isNotEmpty()) add(upcomingText to onOpenCalendar)
                 if (!state.settings.localMode && state.ocRunningSessions.isNotEmpty()) add(ocActiveText to onOpenLatestActiveOcSession)
-                activeServicesStatus(state.extensionInstances.values)?.let { add(it to null) }
+                activeServicesStatus(context, state.extensionInstances.values)?.let { add(it to null) }
             }
             fun AnnotatedString.Builder.appendStatus(parts: List<Pair<String, (() -> Unit)?>>) {
                 parts.forEachIndexed { i, (text, onClick) ->
@@ -741,7 +741,7 @@ fun CliBottomBar(
         ) {
             Icon(
                 imageVector = Icons.Filled.Lock,
-                contentDescription = if (isLockedToBottom) "锁定在底部" else null,
+                contentDescription = if (isLockedToBottom) context.getString(R.string.clibottom_locked_to_bottom) else null,
                 tint = if (isLockedToBottom) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0f),
                 modifier = Modifier
@@ -771,7 +771,7 @@ fun CliBottomBar(
             ) {
                 Text(
                     text = buildString {
-                        append("⚠ 删除 /${req.alias}？")
+                        append(context.getString(R.string.clibottom_delete_extension_confirm, req.alias))
                         if (reason.isNotBlank()) append(" ($reason)")
                     },
                     fontFamily = JetBrainsMono,
@@ -784,7 +784,7 @@ fun CliBottomBar(
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    text = "批准删除",
+                    text = context.getString(R.string.clibottom_approve_delete),
                     fontFamily = JetBrainsMono,
                     fontSize = 10.5.sp,
                     lineHeight = 13.sp,
@@ -796,7 +796,7 @@ fun CliBottomBar(
                         .padding(horizontal = 7.dp, vertical = 2.dp)
                 )
                 Text(
-                    text = "拒绝",
+                    text = context.getString(R.string.clibottom_deny),
                     fontFamily = JetBrainsMono,
                     fontSize = 10.5.sp,
                     lineHeight = 13.sp,
@@ -811,22 +811,22 @@ fun CliBottomBar(
         }
 
         val pendingHint = when {
-            state.pendingExtensionDeletion != null -> "等待扩展删除审批 · /${state.pendingExtensionDeletion.alias}"
-            state.pendingSharedFile != null -> "补充提示词后一并发送 · ${state.pendingSharedFile.name}"
+            state.pendingExtensionDeletion != null -> context.getString(R.string.clibottom_waiting_deletion_approval, state.pendingExtensionDeletion.alias)
+            state.pendingSharedFile != null -> context.getString(R.string.clibottom_append_prompt_hint, state.pendingSharedFile.name)
             else -> null
         }
-        val baseHint = pendingHint ?: hintOverride?.invoke(state.cliText) ?: cliHint(state.cliText)
+        val baseHint = pendingHint ?: hintOverride?.invoke(state.cliText) ?: cliHint(context, state.cliText)
         val cliHint = if (baseHint.isEmpty() && aiTargetLabel.isNotBlank() &&
             state.filteredApps.isEmpty() && com.clickey.launcher.cli.CliParser.isPlainAiCandidate(state.cliText)
         ) {
-            "发送给 AI · $aiTargetLabel"
+            context.getString(R.string.clibottom_send_to_ai, aiTargetLabel)
         } else baseHint
         val extEntities by remember {
             (context.applicationContext as com.clickey.launcher.ClicKeyApp).db.extensionDao().observeAll()
         }.collectAsStateWithLifecycle(initialValue = emptyList())
         val extAliases = remember(extEntities) { extEntities.map { it.alias } }
         val hintActions = if (pendingHint == null && hintOverride == null) {
-            remember(state.cliText, extAliases) { cliHintActions(state.cliText, extAliases) }
+            remember(state.cliText, extAliases, context) { cliHintActions(context, state.cliText, extAliases) }
         } else emptyList()
         val onHintActionClick: (CliHintAction) -> Unit = { action ->
             val phoneNav = action.navigateToPhone
@@ -1008,7 +1008,7 @@ fun CliBottomBar(
                 state.executing -> {
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "■ 停止",
+                        text = context.getString(R.string.clibottom_stop),
                         fontFamily = JetBrainsMono,
                         fontSize = 10.sp,
                         lineHeight = 14.sp,
@@ -1023,7 +1023,7 @@ fun CliBottomBar(
                 defaultSessionRunning -> {
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "■ 停止",
+                        text = context.getString(R.string.clibottom_stop),
                         fontFamily = JetBrainsMono,
                         fontSize = 10.sp,
                         lineHeight = 14.sp,
@@ -1038,7 +1038,7 @@ fun CliBottomBar(
                 state.pendingSharedFile != null -> {
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "✕ 取消",
+                        text = context.getString(R.string.clibottom_cancel),
                         fontFamily = JetBrainsMono,
                         fontSize = 10.sp,
                         lineHeight = 14.sp,
@@ -1063,7 +1063,7 @@ fun CliBottomBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "‹ 内置英文键盘",
+                    text = context.getString(R.string.clibottom_builtin_keyboard),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
@@ -1075,7 +1075,7 @@ fun CliBottomBar(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    text = "完成 ✓",
+                    text = context.getString(R.string.clibottom_done),
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier

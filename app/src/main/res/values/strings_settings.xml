@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI integration -->
+    <string name="settings_ai_integration">AI integration</string>
+    <string name="settings_local_mode">Local mode</string>
+    <string name="settings_ai_integration_mode">AI integration mode</string>
+    <string name="settings_local_mode_hint">Only the local Home screen and local tools are used; no AI source is connected</string>
+    <string name="settings_ai_mode_hint">Local tools work together with the single selected AI source (OpenClaw or CLI)</string>
+    <string name="settings_ai_source">AI source</string>
+    <string name="settings_connection_status">Connection status: %1$s</string>
+    <string name="settings_oc_url_session">%1$s · Session %2$s</string>
+    <string name="settings_oc_main_session">Main session</string>
+    <string name="settings_oc_default_chat">Default chat %1$s</string>
+    <string name="settings_oc_reminder">Reminder %1$s</string>
+    <string name="settings_oc_notification_delivery">Notification delivery %1$s</string>
+    <string name="settings_oc_not_connected_hint">The Gateway is not connected yet. Scan the code or enter the address manually to start pairing.</string>
+    <string name="settings_scan_to_pair">Scan to pair</string>
+    <string name="settings_disconnect">Disconnect</string>
+    <string name="settings_reconnect">Reconnect</string>
+    <string name="settings_connection_settings">Connection settings ›</string>
+    <string name="settings_connection_notice">Connection notice: %1$s</string>
+    <string name="settings_back">‹ Back</string>
+    <string name="settings_openclaw_connection_settings">OpenClaw connection settings</string>
+    <string name="settings_gateway_address_pairing_code">Gateway address / pairing code</string>
+    <string name="settings_gateway_token_hint">Access token (optional)</string>
+    <string name="settings_default_session_key">Default session key</string>
+    <string name="settings_default_session_key_hint">e.g. main</string>
+    <string name="settings_paired_locked_hint">Paired. Connection settings are locked. To change the Gateway address or Token, unpair first.</string>
+    <string name="settings_special_sessions">Special sessions</string>
+    <string name="settings_refresh_sessions">Refresh session list</string>
+    <string name="settings_default_chat_session">Default chat session</string>
+    <string name="settings_reminder_session">Reminder session</string>
+    <string name="settings_notification_session">Notification delivery session (main session by default)</string>
+    <string name="settings_main_session_default">Main session (default)</string>
+    <string name="settings_connect">Connect</string>
+    <string name="settings_unpair">Unpair</string>
+    <plurals name="settings_node_commands_desc">
+        <item quantity="one">The Android node declares %1$d device command to the Gateway based on Capability permissions below; permissions and shared capabilities can be adjusted in Capability permissions.</item>
+        <item quantity="other">The Android node declares %1$d device commands to the Gateway based on Capability permissions below; permissions and shared capabilities can be adjusted in Capability permissions.</item>
+    </plurals>
+    <string name="settings_ai_chat_source">AI chat source</string>
+    <string name="settings_no_ai_cli_ext_hint">No AI-capable CLI extension yet. Use the entry below to install one first.</string>
+    <string name="settings_configure">Configure ›</string>
+    <string name="settings_context_window">Context window (tokens)</string>
+    <string name="settings_context_window_auto">Auto (reference %1$s)</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_context_window_hint">Leave empty or enter 0 to match the model automatically (MiniMax/Claude 200k, Kimi/GPT 128k, Gemini 1M, etc.). 20% of the window is reserved for output, and the context is compressed before reaching the limit.</string>
+    <string name="settings_install_manage_cli_ext">Install and manage CLI extensions</string>
+    <plurals name="settings_cli_ext_count_subtitle">
+        <item quantity="one">%1$d extension · API keys, model names, login commands and argument templates</item>
+        <item quantity="other">%1$d extensions · API keys, model names, login commands and argument templates</item>
+    </plurals>
+    <string name="settings_skill_management">Skill management (Skills)</string>
+    <string name="settings_skill_management_desc">Create or import SKILL.md / ZIP files and control skill enablement and progressive loading</string>
+
+    <!-- CLI extensions screen -->
+    <string name="settings_cli_extensions_title">CLI extensions</string>
+    <string name="settings_ai_create_permission">AI creation permission</string>
+    <string name="settings_allow_ai_create_on">Allow AI to create extensions: on (tap to turn off)</string>
+    <string name="settings_allow_ai_create_off">Allow AI to create extensions: off (tap to turn on)</string>
+    <string name="settings_allow_ai_create_desc">Off by default. When on, the AI can install extensions via ext.install, or create a blank extension via ext.create (read/write permission for that extension is on by default) and write the code itself. Modifying an existing extension configuration still requires AI callable to be on for that extension.</string>
+    <string name="settings_install_extension">Install extension</string>
+    <string name="settings_extension_config_count">Extension configuration (%1$d)</string>
+    <string name="settings_extension_config_desc">Tap an extension to configure its API key; extra options such as the model and templates are under Advanced options. The extension marked Current AI is used for /ai and plain-text chat.</string>
+    <string name="settings_no_cli_ext_hint">No CLI extension yet. Install one above or add one with /ext add.</string>
+    <string name="settings_current_ai">Current AI</string>
+    <string name="settings_ai_callable_on">Callable by AI: on</string>
+    <string name="settings_ai_callable_off">Callable by AI: off</string>
+    <string name="settings_ai_write_files_on">AI can modify files: on</string>
+    <string name="settings_ai_write_files_off">AI can modify files: off</string>
+    <string name="settings_allow_background_on">Allow background running: on (tap to turn off)</string>
+    <string name="settings_allow_background_off">Allow background running: off (tap to turn on)</string>
+    <string name="settings_network_mode_desc">Network mode: internal loopback is reachable only from 127.0.0.1 on this device; NAT mapping forwards only the specified external port to the LAN; passthrough puts no restriction on interfaces/IPv6/broadcast. Resident instances can be started once Allow background running is enabled.</string>
+    <string name="settings_management_commands_title">Management commands</string>
+    <string name="settings_management_commands">/ext list List all extensions\n/ext install &lt;npm:package|URL&gt; Install an extension or a service app\n/ext start &lt;alias&gt; · /ext stop &lt;alias|all&gt; Start / force-stop background instances\n/ext status [alias] · /ext logs &lt;alias&gt; Show instance status and logs\n/ext net &lt;alias&gt; &lt;loopback|nat|passthrough&gt; [external port] Network mode\n/ext bg &lt;alias&gt; &lt;on|off&gt; Allow background running\n/ext auth &lt;alias&gt; &lt;key&gt; Write credentials and log in natively\n/ext parser &lt;alias&gt; &lt;auto|raw|JSON path&gt; Configure output parsing\n/ext update &lt;alias&gt; Update · /ext del &lt;alias&gt; Uninstall</string>
+
+    <!-- Extension instance panel -->
+    <string name="settings_port_range_error">Port must be within 1-65535, or left empty for automatic allocation</string>
+    <string name="settings_port_conflict_error">The NAT external port must differ from the internal loopback port</string>
+    <string name="settings_port_saved">Port settings saved (effective after the instance restarts)</string>
+    <string name="settings_loopback_address">Loopback address: %1$s</string>
+    <string name="settings_lan_address">LAN address: %1$s (tap to open)</string>
+    <string name="settings_internal_port_auto">Internal loopback port (auto)</string>
+    <string name="settings_fixed_port_auto">Fixed port (empty = auto)</string>
+    <string name="settings_nat_external_port_auto">NAT external port (auto)</string>
+    <string name="settings_starting">Starting…</string>
+    <string name="settings_start_instance">Start instance</string>
+    <string name="settings_force_stop">Force stop</string>
+    <string name="settings_hide_logs">Hide logs</string>
+    <string name="settings_view_logs">View logs</string>
+    <string name="settings_no_logs">No runtime logs yet</string>
+
+    <!-- Install extension card -->
+    <string name="settings_install_ext_desc">Supports npm packages (e.g. npm:mmx-cli), extension URLs in zip/tgz/js/sh/json, or local files. No APK update required.</string>
+    <string name="settings_install_ext_placeholder">npm:package name / https://.../ext.zip / local path</string>
+    <string name="settings_installing">Installing…</string>
+    <string name="settings_choose_local_file">Choose local file</string>
+
+    <!-- CLI extension selector -->
+    <string name="settings_select_cli_ext_placeholder">Select a CLI extension  ▾</string>
+
+    <!-- CLI key config card -->
+    <string name="settings_oauth_login_hint">This extension signs in with OAuth. Go to Advanced options to start authorization.</string>
+    <string name="settings_api_key">API key</string>
+    <string name="settings_api_key_saved_hint">Stored encrypted; enter a new key to overwrite</string>
+    <string name="settings_api_key_input_hint">Enter API Key / Token</string>
+    <string name="settings_saving_login">Saving and writing login state…</string>
+    <string name="settings_save_key">Save key</string>
+    <string name="settings_advanced_options">Advanced options</string>
+    <string name="settings_advanced_options_desc">Model name, login command, argument templates, environment variables and deletion</string>
+
+    <!-- CLI extension advanced screen -->
+    <string name="settings_ext_advanced_title">Extension advanced settings</string>
+    <string name="settings_ext_not_found">The extension does not exist or has been deleted.</string>
+    <string name="settings_ext_advanced_with_alias">/%1$s advanced settings</string>
+    <string name="settings_target">Target: %1$s</string>
+    <string name="settings_auth_method">Authentication method</string>
+    <string name="settings_api_key_in_parent">The API key is configured on the previous page; current status: %1$s</string>
+    <string name="settings_start_oauth">Start OAuth login</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="settings_auth_code_token">Authorization code / access token</string>
+    <string name="settings_auth_code_hint">Paste the authorization code to finish binding</string>
+    <string name="settings_model_name">Model name</string>
+    <string name="settings_model_name_hint">Optional; shown at the top right of the Home screen</string>
+    <string name="settings_bridge_url">Bridge URL</string>
+    <string name="settings_bridge_url_hint">Optional, e.g. http://192.168.x.x:8787</string>
+    <string name="settings_env_key">Credential env var name</string>
+    <string name="settings_env_key_hint">Optional, e.g. MINIMAX_API_KEY / OPENAI_API_KEY</string>
+    <string name="settings_login_command">Native login command</string>
+    <string name="settings_login_command_hint">Optional; {key} is replaced with the key, e.g. mmx auth login --api-key {key}</string>
+    <string name="settings_ai_template">AI chat argument template</string>
+    <string name="settings_ai_template_hint">e.g. text chat --message "{prompt}" --output json</string>
+    <string name="settings_output_path">Response JSON path</string>
+    <string name="settings_output_path_hint">Leave empty to detect automatically, e.g. content[0].text</string>
+    <string name="settings_delete_extension">Delete extension</string>
+    <string name="settings_saving">Saving…</string>
+    <string name="settings_save_advanced">Save advanced settings</string>
+
+    <!-- Capability permissions -->
+    <string name="settings_capability_permissions">Capability permissions</string>
+    <string name="settings_capability_permissions_desc">Off = disabled · Local read/write = available on this device only · AI read = read access for AI only · AI read/write = write access as well (falls back to Off without system authorization)</string>
+    <string name="settings_forward_ai">Forward to AI</string>
+    <string name="settings_forward_ai_oc_only">Only selectable in OpenClaw mode</string>
+    <string name="settings_forward_ai_need_listener">Enable notification access first</string>
+    <string name="settings_forward_ai_on">On: notifications from other apps are forwarded to OpenClaw</string>
+    <string name="settings_forward_ai_desc">Forward notifications from other apps to OpenClaw (following the official app policy)</string>
+    <string name="settings_disable">Off</string>
+    <string name="settings_enable">On</string>
+    <string name="settings_background_location">Background location updates</string>
+    <string name="settings_background_location_need_perm">Grant location permission first</string>
+    <string name="settings_background_location_on">On: the location cache is refreshed in the background every 15 minutes</string>
+    <string name="settings_background_location_off">Off: location is fetched only when AI requests it</string>
+    <string name="settings_plugin_not_installed">Plugin not installed</string>
+    <string name="settings_plugin_status">Plugin status: %1$s</string>
+    <string name="settings_plugin_no_response">Plugin not responding</string>
+    <string name="settings_location_plugin_unconfigured">Not configured: system location and cache only</string>
+    <string name="settings_location_plugin_not_installed">Selected plugin is not installed: %1$s</string>
+    <string name="settings_location_plugin_signature_mismatch">The plugin signature does not match the record. Please choose again.</string>
+    <string name="settings_location_plugin_enabled">Enabled: %1$s</string>
+    <string name="settings_location_plugin">Location source plugin</string>
+    <string name="settings_collapse">Collapse</string>
+    <string name="settings_select">Select</string>
+    <string name="settings_open_plugin">Open plugin</string>
+    <string name="settings_do_not_use">Do not use</string>
+    <string name="settings_no_location_plugin_hint">No location plugin detected. Install a location plugin extension package from extensions and it will appear here automatically.</string>
+    <string name="settings_selected">Selected</string>
+    <string name="settings_enable_plugin">Enable</string>
+    <string name="settings_system_permissions">System permissions</string>
+    <string name="settings_self_notification_push">App notification push</string>
+    <string name="settings_granted">Granted</string>
+    <string name="settings_not_granted">Not granted</string>
+    <string name="settings_self_notification_push_desc">Used only for ClicKey reminder notifications (timers, todos, etc.). Never exposed to AI and has no exposure option.</string>
+    <string name="settings_grant_notification_permission">Tap to grant notification permission</string>
+    <string name="settings_microphone">Microphone</string>
+    <string name="settings_microphone_desc">Used only to record audio and send it to AI; no on-device speech recognition and no exposure option.</string>
+    <string name="settings_grant_microphone_permission">Tap to grant microphone permission</string>
+    <string name="settings_func1_overlay">Func1 floating window</string>
+    <string name="settings_func1_overlay_desc">Shows a press animation indicator above other apps while the red key is held.</string>
+    <string name="settings_grant_overlay_permission">Tap to grant overlay permission</string>
+
+    <!-- Capability permission row -->
+    <string name="settings_sensitive">Sensitive</string>
+    <string name="settings_notification_listener_on">Notification access is on</string>
+    <string name="settings_notification_listener_off">Notification access is off · tap to enable</string>
+    <plurals name="settings_folders_granted">
+        <item quantity="one">%1$d folder authorized · tap to add more</item>
+        <item quantity="other">%1$d folders authorized · tap to add more</item>
+    </plurals>
+    <string name="settings_folders_not_granted">No authorized folder · tap to choose</string>
+    <string name="settings_no_extra_permission">No extra system permission required</string>
+    <string name="settings_system_permission_granted">System permission granted</string>
+    <string name="settings_system_permission_not_granted">System permission not granted · tap to grant</string>
+    <string name="settings_remove">Remove</string>
+
+    <!-- Skill settings -->
+    <string name="settings_skill_settings_title">Skill management</string>
+    <string name="settings_install_and_create">Install and create</string>
+    <string name="settings_skill_desc">Skills are stored as SKILL.md files (YAML front matter + Markdown instructions) in the private directory. The full text is loaded on demand when the AI matches the description.</string>
+    <string name="settings_new_skill">New skill</string>
+    <string name="settings_importing">Importing…</string>
+    <string name="settings_import_md_zip">Import .md / .zip</string>
+    <string name="settings_edit_skill">Edit skill: %1$s</string>
+    <string name="settings_skill_name_hint">Skill identifier, e.g. weekly-report</string>
+    <string name="settings_skill_desc_hint">Description of use cases and trigger conditions (injected into the system prompt)</string>
+    <string name="settings_skill_body">SKILL.md body (Markdown instructions)</string>
+    <string name="settings_save_and_enable">Save and enable</string>
+    <string name="settings_save_disabled">Save (disabled)</string>
+    <string name="settings_skill_name_required">Please enter a skill identifier</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_installed_skills_count">Installed skills (%1$d)</string>
+    <string name="settings_no_skills_hint">No skills yet. Create one above or import a ZIP package containing SKILL.md.</string>
+    <string name="settings_enabled">Enabled</string>
+    <string name="settings_disabled">Disabled</string>
+
+    <!-- Session selector -->
+    <string name="settings_unspecified">Unspecified</string>
+    <string name="settings_no_sessions_hint">No session available. Connect and refresh first.</string>
+</resources>

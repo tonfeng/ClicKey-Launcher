@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AI 集成 -->
+    <string name="settings_ai_integration">AI 集成</string>
+    <string name="settings_local_mode">本地模式</string>
+    <string name="settings_ai_integration_mode">AI 集成模式</string>
+    <string name="settings_local_mode_hint">仅使用本机桌面与本地工具，不连接任何 AI 来源</string>
+    <string name="settings_ai_mode_hint">本地工具与唯一选定的 AI 来源（OpenClaw 或 CLI）协同工作</string>
+    <string name="settings_ai_source">AI 来源</string>
+    <string name="settings_connection_status">连接状态：%1$s</string>
+    <string name="settings_oc_url_session">%1$s · 会话 %2$s</string>
+    <string name="settings_oc_main_session">主会话</string>
+    <string name="settings_oc_default_chat">默认聊天 %1$s</string>
+    <string name="settings_oc_reminder">提醒 %1$s</string>
+    <string name="settings_oc_notification_delivery">投递通知 %1$s</string>
+    <string name="settings_oc_not_connected_hint">尚未连接 Gateway，扫码或手动填写地址即可开始配对</string>
+    <string name="settings_scan_to_pair">扫码配对</string>
+    <string name="settings_disconnect">断开连接</string>
+    <string name="settings_reconnect">重新连接</string>
+    <string name="settings_connection_settings">连接设置 ›</string>
+    <string name="settings_connection_notice">连接提示：%1$s</string>
+    <string name="settings_back">‹ 返回</string>
+    <string name="settings_openclaw_connection_settings">OpenClaw 连接设置</string>
+    <string name="settings_gateway_address_pairing_code">Gateway 地址 / 配对码</string>
+    <string name="settings_gateway_token_hint">访问令牌（可留空）</string>
+    <string name="settings_default_session_key">默认会话 Key</string>
+    <string name="settings_default_session_key_hint">如 main</string>
+    <string name="settings_paired_locked_hint">已配对，连接配置已锁定。如需修改 Gateway 地址或 Token，请先「解除配对」。</string>
+    <string name="settings_special_sessions">特殊会话</string>
+    <string name="settings_refresh_sessions">刷新会话列表</string>
+    <string name="settings_default_chat_session">默认聊天会话</string>
+    <string name="settings_reminder_session">提醒会话</string>
+    <string name="settings_notification_session">投递通知会话（默认主会话）</string>
+    <string name="settings_main_session_default">主会话（默认）</string>
+    <string name="settings_connect">连接</string>
+    <string name="settings_unpair">解除配对</string>
+    <plurals name="settings_node_commands_desc">
+        <item quantity="one">Android 节点会按下方「能力权限」向 Gateway 声明 %1$d 项设备指令；权限与共享能力可在「能力权限」中调整。</item>
+        <item quantity="other">Android 节点会按下方「能力权限」向 Gateway 声明 %1$d 项设备指令；权限与共享能力可在「能力权限」中调整。</item>
+    </plurals>
+    <string name="settings_ai_chat_source">AI 对话来源</string>
+    <string name="settings_no_ai_cli_ext_hint">暂无支持 AI 的 CLI 扩展，请先点击下方入口安装扩展。</string>
+    <string name="settings_configure">配置 ›</string>
+    <string name="settings_context_window">上下文窗口 (tokens)</string>
+    <string name="settings_context_window_auto">自动（参考 %1$s）</string>
+    <string name="settings_save">保存</string>
+    <string name="settings_context_window_hint">留空或填 0 按模型自动匹配（MiniMax/Claude 200k、Kimi/GPT 128k、Gemini 1M 等），预留 20% 输出余量，接近上限前自动压缩。</string>
+    <string name="settings_install_manage_cli_ext">安装与管理 CLI 扩展</string>
+    <plurals name="settings_cli_ext_count_subtitle">
+        <item quantity="one">%1$d 个扩展 · 密钥、模型名称、登录命令与参数模板</item>
+        <item quantity="other">%1$d 个扩展 · 密钥、模型名称、登录命令与参数模板</item>
+    </plurals>
+    <string name="settings_skill_management">技能管理 (Skills)</string>
+    <string name="settings_skill_management_desc">创建或导入 SKILL.md / ZIP，控制技能启停与渐进式加载</string>
+
+    <!-- CLI 扩展 -->
+    <string name="settings_cli_extensions_title">CLI 扩展</string>
+    <string name="settings_ai_create_permission">AI 创建权限</string>
+    <string name="settings_allow_ai_create_on">允许 AI 创建扩展: 开（点击关闭）</string>
+    <string name="settings_allow_ai_create_off">允许 AI 创建扩展: 关（点击开启）</string>
+    <string name="settings_allow_ai_create_desc">默认关闭。开启后 AI 可通过 ext.install 拉取安装扩展，或通过 ext.create 创建空白扩展（默认开启该扩展读写权限）并自行编写代码；修改已有扩展配置仍需目标扩展开启「AI 可调用」。</string>
+    <string name="settings_install_extension">安装扩展</string>
+    <string name="settings_extension_config_count">扩展配置 (%1$d)</string>
+    <string name="settings_extension_config_desc">点击扩展配置 API 密钥；模型、模板等附加项在「附加选项」中。带「当前 AI」标记的扩展用于 /ai 与纯文本对话。</string>
+    <string name="settings_no_cli_ext_hint">暂无 CLI 扩展，可通过上方安装或使用 /ext add 添加。</string>
+    <string name="settings_current_ai">当前 AI</string>
+    <string name="settings_ai_callable_on">AI 可调用: 开</string>
+    <string name="settings_ai_callable_off">AI 可调用: 关</string>
+    <string name="settings_ai_write_files_on">AI 可改文件: 开</string>
+    <string name="settings_ai_write_files_off">AI 可改文件: 关</string>
+    <string name="settings_allow_background_on">允许后台运行: 开（点击关闭）</string>
+    <string name="settings_allow_background_off">允许后台运行: 关（点击开启）</string>
+    <string name="settings_network_mode_desc">网络模式：内部回环仅 127.0.0.1 本机可访问；NAT 映射仅将指定外部端口转发到局域网；透传不限制网卡/IPv6/广播。「允许后台运行」开启后可启动常驻实例。</string>
+    <string name="settings_management_commands_title">管理指令</string>
+    <string name="settings_management_commands">/ext list 查看全部扩展\n/ext install &lt;npm:包|URL&gt; 安装扩展或服务类应用\n/ext start &lt;别名&gt; · /ext stop &lt;别名|all&gt; 启动/强制停止后台实例\n/ext status [别名] · /ext logs &lt;别名&gt; 查看实例状态与日志\n/ext net &lt;别名&gt; &lt;loopback|nat|passthrough&gt; [外部端口] 网络模式\n/ext bg &lt;别名&gt; &lt;on|off&gt; 允许后台运行\n/ext auth &lt;别名&gt; &lt;密钥&gt; 写入凭证并原生登录\n/ext parser &lt;别名&gt; &lt;auto|raw|JSON路径&gt; 配置输出解析\n/ext update &lt;别名&gt; 更新 · /ext del &lt;别名&gt; 卸载</string>
+
+    <!-- 扩展实例面板 -->
+    <string name="settings_port_range_error">端口范围需为 1-65535，或留空自动分配</string>
+    <string name="settings_port_conflict_error">NAT 外部端口不能与内部回环端口相同</string>
+    <string name="settings_port_saved">已保存端口配置（重启实例后生效）</string>
+    <string name="settings_loopback_address">回环地址: %1$s</string>
+    <string name="settings_lan_address">局域网地址: %1$s（点击打开）</string>
+    <string name="settings_internal_port_auto">内部回环端口(自动)</string>
+    <string name="settings_fixed_port_auto">固定端口(留空自动)</string>
+    <string name="settings_nat_external_port_auto">NAT外部端口(自动)</string>
+    <string name="settings_starting">启动中…</string>
+    <string name="settings_start_instance">启动实例</string>
+    <string name="settings_force_stop">强制停止</string>
+    <string name="settings_hide_logs">收起日志</string>
+    <string name="settings_view_logs">查看日志</string>
+    <string name="settings_no_logs">暂无运行日志</string>
+
+    <!-- 安装扩展卡片 -->
+    <string name="settings_install_ext_desc">支持 npm 包（如 npm:mmx-cli）、zip/tgz/js/sh/json 扩展 URL 或本地文件，无需更新 APK。</string>
+    <string name="settings_install_ext_placeholder">npm:包名 / https://.../ext.zip / 本地路径</string>
+    <string name="settings_installing">安装中…</string>
+    <string name="settings_choose_local_file">选择本地文件</string>
+
+    <!-- CLI 扩展选择器 -->
+    <string name="settings_select_cli_ext_placeholder">请选择 CLI 扩展  ▾</string>
+
+    <!-- CLI 密钥配置 -->
+    <string name="settings_oauth_login_hint">该扩展使用 OAuth 登录，请前往「附加选项」发起授权。</string>
+    <string name="settings_api_key">API 密钥</string>
+    <string name="settings_api_key_saved_hint">已加密保存，输入新密钥可覆盖</string>
+    <string name="settings_api_key_input_hint">输入 API Key / Token</string>
+    <string name="settings_saving_login">保存并写入登录态…</string>
+    <string name="settings_save_key">保存密钥</string>
+    <string name="settings_advanced_options">附加选项</string>
+    <string name="settings_advanced_options_desc">模型名称、登录命令、参数模板、环境变量与删除</string>
+
+    <!-- 扩展高级配置 -->
+    <string name="settings_ext_advanced_title">扩展高级配置</string>
+    <string name="settings_ext_not_found">扩展不存在或已被删除。</string>
+    <string name="settings_ext_advanced_with_alias">/%1$s 高级配置</string>
+    <string name="settings_target">目标：%1$s</string>
+    <string name="settings_auth_method">鉴权方式</string>
+    <string name="settings_api_key_in_parent">API 密钥在上一级页面配置；当前状态：%1$s</string>
+    <string name="settings_start_oauth">发起 OAuth 登录</string>
+    <string name="settings_sign_out">退出登录</string>
+    <string name="settings_auth_code_token">授权码 / 访问令牌</string>
+    <string name="settings_auth_code_hint">粘贴授权码以完成绑定</string>
+    <string name="settings_model_name">模型名称</string>
+    <string name="settings_model_name_hint">可选，显示在首页右上角</string>
+    <string name="settings_bridge_url">桥接地址</string>
+    <string name="settings_bridge_url_hint">可选，如 http://192.168.x.x:8787</string>
+    <string name="settings_env_key">凭证环境变量名</string>
+    <string name="settings_env_key_hint">可选，如 MINIMAX_API_KEY / OPENAI_API_KEY</string>
+    <string name="settings_login_command">原生登录命令</string>
+    <string name="settings_login_command_hint">可选，{key} 会被替换为密钥，如 mmx auth login --api-key {key}</string>
+    <string name="settings_ai_template">AI 对话参数模板</string>
+    <string name="settings_ai_template_hint">如 text chat --message "{prompt}" --output json</string>
+    <string name="settings_output_path">返回解析 JSON 路径</string>
+    <string name="settings_output_path_hint">留空自动识别，如 content[0].text</string>
+    <string name="settings_delete_extension">删除扩展</string>
+    <string name="settings_saving">保存中…</string>
+    <string name="settings_save_advanced">保存高级配置</string>
+
+    <!-- 能力权限 -->
+    <string name="settings_capability_permissions">能力权限</string>
+    <string name="settings_capability_permissions_desc">关闭 = 禁用 · 本地读写 = 仅本机可用 · AI 读取 = 仅向 AI 开放读取 · AI 读写 = 同时开放写入（未获系统授权将自动回到关闭）</string>
+    <string name="settings_forward_ai">转发AI</string>
+    <string name="settings_forward_ai_oc_only">仅在 OpenClaw 模式下可选择</string>
+    <string name="settings_forward_ai_need_listener">需先开启通知监听权限</string>
+    <string name="settings_forward_ai_on">已开启：其他应用的通知将转发给 OpenClaw</string>
+    <string name="settings_forward_ai_desc">将其他应用的通知转发给 OpenClaw（参考官方 App 策略）</string>
+    <string name="settings_disable">关闭</string>
+    <string name="settings_enable">开启</string>
+    <string name="settings_background_location">后台定位更新</string>
+    <string name="settings_background_location_need_perm">需先授予定位权限</string>
+    <string name="settings_background_location_on">已开启：每 15 分钟在后台刷新一次定位缓存</string>
+    <string name="settings_background_location_off">已关闭：仅在 AI 调用定位时临时获取</string>
+    <string name="settings_plugin_not_installed">插件未安装</string>
+    <string name="settings_plugin_status">插件状态：%1$s</string>
+    <string name="settings_plugin_no_response">插件无响应</string>
+    <string name="settings_location_plugin_unconfigured">未配置：仅使用系统定位与缓存</string>
+    <string name="settings_location_plugin_not_installed">已选插件未安装：%1$s</string>
+    <string name="settings_location_plugin_signature_mismatch">插件签名与记录不一致，请重新选择</string>
+    <string name="settings_location_plugin_enabled">已启用：%1$s</string>
+    <string name="settings_location_plugin">定位源插件</string>
+    <string name="settings_collapse">收起</string>
+    <string name="settings_select">选择</string>
+    <string name="settings_open_plugin">打开插件</string>
+    <string name="settings_do_not_use">不使用</string>
+    <string name="settings_no_location_plugin_hint">未检测到已安装的定位插件。可在扩展里安装定位插件扩展包，装完会自动出现在这里。</string>
+    <string name="settings_selected">已选</string>
+    <string name="settings_enable_plugin">启用</string>
+    <string name="settings_system_permissions">系统权限</string>
+    <string name="settings_self_notification_push">自身通知推送</string>
+    <string name="settings_granted">已授权</string>
+    <string name="settings_not_granted">未授权</string>
+    <string name="settings_self_notification_push_desc">仅用于 ClicKey 自身提醒（计时器、提醒事项等），不向 AI 暴露，无暴露选项。</string>
+    <string name="settings_grant_notification_permission">点击授权通知权限</string>
+    <string name="settings_microphone">麦克风</string>
+    <string name="settings_microphone_desc">仅用于语音录音并发送给 AI，不做本地语音识别，无暴露选项。</string>
+    <string name="settings_grant_microphone_permission">点击授权麦克风权限</string>
+    <string name="settings_func1_overlay">Func1 悬浮窗</string>
+    <string name="settings_func1_overlay_desc">按住红键时在其他应用上方显示按压动画指示器。</string>
+    <string name="settings_grant_overlay_permission">点击授权悬浮窗权限</string>
+
+    <!-- 能力权限行 -->
+    <string name="settings_sensitive">敏感</string>
+    <string name="settings_notification_listener_on">通知监听已开启</string>
+    <string name="settings_notification_listener_off">通知监听未开启 · 点击前往开启</string>
+    <plurals name="settings_folders_granted">
+        <item quantity="one">已授权 %1$d 个文件夹 · 点击添加更多</item>
+        <item quantity="other">已授权 %1$d 个文件夹 · 点击添加更多</item>
+    </plurals>
+    <string name="settings_folders_not_granted">未选择授权文件夹 · 点击选择</string>
+    <string name="settings_no_extra_permission">无需额外系统权限</string>
+    <string name="settings_system_permission_granted">系统权限已授予</string>
+    <string name="settings_system_permission_not_granted">系统权限未授予 · 点击授权</string>
+    <string name="settings_remove">移除</string>
+
+    <!-- 技能管理 -->
+    <string name="settings_skill_settings_title">技能管理</string>
+    <string name="settings_install_and_create">安装与创建</string>
+    <string name="settings_skill_desc">技能以 SKILL.md（YAML 头 + Markdown 指令）保存在私有目录，AI 命中描述时按需加载全文。</string>
+    <string name="settings_new_skill">新建技能</string>
+    <string name="settings_importing">导入中…</string>
+    <string name="settings_import_md_zip">导入 .md / .zip</string>
+    <string name="settings_edit_skill">编辑技能: %1$s</string>
+    <string name="settings_skill_name_hint">技能标识，如 weekly-report</string>
+    <string name="settings_skill_desc_hint">适用场景与触发条件描述（注入系统提示词）</string>
+    <string name="settings_skill_body">SKILL.md 正文（Markdown 指令）</string>
+    <string name="settings_save_and_enable">保存并启用</string>
+    <string name="settings_save_disabled">保存（停用）</string>
+    <string name="settings_skill_name_required">请填写技能标识</string>
+    <string name="settings_cancel">取消</string>
+    <string name="settings_installed_skills_count">已安装技能 (%1$d)</string>
+    <string name="settings_no_skills_hint">暂无技能。可点击上方新建，或导入包含 SKILL.md 的 ZIP 包。</string>
+    <string name="settings_enabled">已启用</string>
+    <string name="settings_disabled">已停用</string>
+
+    <!-- 会话选择器 -->
+    <string name="settings_unspecified">未指定</string>
+    <string name="settings_no_sessions_hint">暂无可选会话，请先连接并刷新</string>
+</resources>
