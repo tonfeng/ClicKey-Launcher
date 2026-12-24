@@ -52,7 +52,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 第三方组件（不在上方的 MIT 许可范围内，遵循各自许可）
 
 · 高德定位 SDK（com.amap.api:location）
-由高德（北京高德图强科技有限公司）提供，受《高德开放平台服务协议》约束，仅在本应用通过「高德定位插件」调用时使用，相关权利归高德所有。
+当本应用关联使用「高德定位插件」时，会使用到高德定位 SDK。该 SDK 由高德（北京高德图强科技有限公司）提供，受《高德开放平台服务协议》约束，相关权利归高德所有，不在上方的 MIT 许可范围内。
 
 · Node.js 运行时（app/src/main/jniLibs 下的 libnode_exec.so、libicudata 等）
 由 Node.js 项目提供，遵循其 MIT 许可与 ICU 许可。
