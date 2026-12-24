@@ -1,0 +1,131 @@
+{
+  "mmx-cli": {
+    "aiEntry": "text chat --message \"{prompt}\" --output json --non-interactive --no-color",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "MINIMAX_API_KEY",
+      "loginArgs": "auth login --api-key {key} --non-interactive --no-color"
+    },
+    "visionEntry": "vision describe --image \"{file}\" --prompt \"{prompt}\" --output json --non-interactive --no-color",
+    "transcribeEntry": "speech transcribe --file \"{file}\" --output json --non-interactive --no-color",
+    "imageEntry": "image generate --prompt \"{prompt}\" --out-dir \"{outDir}\" --output json --non-interactive --no-color",
+    "videoEntry": "video generate --prompt \"{prompt}\" --download \"{outFile}\" --output json --non-interactive --no-color",
+    "speechEntry": "speech synthesize --text \"{prompt}\" --out \"{outFile}\" --output json --non-interactive --no-color",
+    "searchEntry": "search query --q \"{prompt}\" --output json --non-interactive --no-color",
+    "aiOutput": { "mode": "auto" }
+  },
+  "mmx": {
+    "aiEntry": "text chat --message \"{prompt}\" --output json --non-interactive --no-color",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "MINIMAX_API_KEY",
+      "loginArgs": "auth login --api-key {key} --non-interactive --no-color"
+    },
+    "visionEntry": "vision describe --image \"{file}\" --prompt \"{prompt}\" --output json --non-interactive --no-color",
+    "transcribeEntry": "speech transcribe --file \"{file}\" --output json --non-interactive --no-color",
+    "imageEntry": "image generate --prompt \"{prompt}\" --out-dir \"{outDir}\" --output json --non-interactive --no-color",
+    "videoEntry": "video generate --prompt \"{prompt}\" --download \"{outFile}\" --output json --non-interactive --no-color",
+    "speechEntry": "speech synthesize --text \"{prompt}\" --out \"{outFile}\" --output json --non-interactive --no-color",
+    "searchEntry": "search query --q \"{prompt}\" --output json --non-interactive --no-color",
+    "aiOutput": { "mode": "auto" }
+  },
+  "@minimax-ai/mmx-cli": {
+    "aiEntry": "text chat --message \"{prompt}\" --output json --non-interactive --no-color",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "MINIMAX_API_KEY",
+      "loginArgs": "auth login --api-key {key} --non-interactive --no-color"
+    },
+    "visionEntry": "vision describe --image \"{file}\" --prompt \"{prompt}\" --output json --non-interactive --no-color",
+    "transcribeEntry": "speech transcribe --file \"{file}\" --output json --non-interactive --no-color",
+    "imageEntry": "image generate --prompt \"{prompt}\" --out-dir \"{outDir}\" --output json --non-interactive --no-color",
+    "videoEntry": "video generate --prompt \"{prompt}\" --download \"{outFile}\" --output json --non-interactive --no-color",
+    "speechEntry": "speech synthesize --text \"{prompt}\" --out \"{outFile}\" --output json --non-interactive --no-color",
+    "searchEntry": "search query --q \"{prompt}\" --output json --non-interactive --no-color",
+    "aiOutput": { "mode": "auto" }
+  },
+  "@anthropic-ai/claude-code": {
+    "aiEntry": "-p \"{prompt}\" --output-format json",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "ANTHROPIC_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "claude": {
+    "aiEntry": "-p \"{prompt}\" --output-format json",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "ANTHROPIC_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "@moonshot-ai/kimi-cli": {
+    "aiEntry": "-p \"{prompt}\"",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "MOONSHOT_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "kimi-cli": {
+    "aiEntry": "-p \"{prompt}\"",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "MOONSHOT_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "kimi": {
+    "aiEntry": "-p \"{prompt}\"",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "MOONSHOT_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "@openai/codex": {
+    "aiEntry": "exec \"{prompt}\" --json",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "OPENAI_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "codex": {
+    "aiEntry": "exec \"{prompt}\" --json",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "OPENAI_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "@google/gemini-cli": {
+    "aiEntry": "-p \"{prompt}\" --output-format json",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "GEMINI_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  },
+  "gemini": {
+    "aiEntry": "-p \"{prompt}\" --output-format json",
+    "aiCapable": true,
+    "auth": {
+      "mode": "api_key",
+      "env": "GEMINI_API_KEY"
+    },
+    "aiOutput": { "mode": "auto" }
+  }
+}

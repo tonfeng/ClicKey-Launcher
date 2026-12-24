@@ -1,0 +1,577 @@
+[
+  {
+    "name": "mmx_text_chat",
+    "description": "Send a chat completion (MiniMax Messages API)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Model ID (default: MiniMax-M3.1-Flash)",
+          "type": "string"
+        },
+        "message": {
+          "description": "Message text (repeatable, prefix role: to set role)",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "messagesFile": {
+          "description": "JSON file with messages array (use - for stdin)",
+          "type": "string"
+        },
+        "system": {
+          "description": "System prompt",
+          "type": "string"
+        },
+        "maxTokens": {
+          "description": "Maximum tokens to generate (default: 4096)",
+          "type": "number"
+        },
+        "temperature": {
+          "description": "Sampling temperature (0.0, 1.0]",
+          "type": "number"
+        },
+        "topP": {
+          "description": "Nucleus sampling threshold",
+          "type": "number"
+        },
+        "stream": {
+          "description": "Stream response tokens (default: on in TTY)",
+          "type": "boolean"
+        },
+        "tool": {
+          "description": "Tool definition as JSON or file path (repeatable)",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "message"
+      ]
+    }
+  },
+  {
+    "name": "mmx_text_repl",
+    "description": "Start an interactive multi-turn chat session",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Model ID (default: MiniMax-M3.1-Flash)",
+          "type": "string"
+        },
+        "system": {
+          "description": "System prompt",
+          "type": "string"
+        },
+        "maxTokens": {
+          "description": "Maximum tokens per response (default: 4096)",
+          "type": "number"
+        },
+        "temperature": {
+          "description": "Sampling temperature (0.0, 1.0]",
+          "type": "number"
+        },
+        "topP": {
+          "description": "Nucleus sampling threshold",
+          "type": "number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_speech_synthesize",
+    "description": "Synchronous TTS, up to 10k chars (speech-2.8-hd / 2.6 / 02)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Model ID (default: speech-2.8-hd)",
+          "type": "string"
+        },
+        "text": {
+          "description": "Text to synthesize",
+          "type": "string"
+        },
+        "textFile": {
+          "description": "Read text from file (use - for stdin)",
+          "type": "string"
+        },
+        "voice": {
+          "description": "Voice ID (default: English_expressive_narrator)",
+          "type": "string"
+        },
+        "speed": {
+          "description": "Speech speed multiplier",
+          "type": "number"
+        },
+        "volume": {
+          "description": "Volume level",
+          "type": "number"
+        },
+        "pitch": {
+          "description": "Pitch adjustment",
+          "type": "number"
+        },
+        "emotion": {
+          "description": "Emotion: happy, sad, angry, fearful, disgusted, surprised, calm, fluent, whisper (passed through as-is; see API Reference below for new values)",
+          "type": "string"
+        },
+        "textNormalization": {
+          "description": "Enable Chinese/English text normalization",
+          "type": "boolean"
+        },
+        "latexRead": {
+          "description": "Read LaTeX formulas ($$...$$, Chinese only)",
+          "type": "boolean"
+        },
+        "format": {
+          "description": "Audio format: mp3, pcm, flac, wav, pcmu_raw, pcmu_wav, opus (default: mp3)",
+          "type": "string"
+        },
+        "sampleRate": {
+          "description": "Sample rate (default: 32000)",
+          "type": "number"
+        },
+        "bitrate": {
+          "description": "Bitrate (default: 128000)",
+          "type": "number"
+        },
+        "channels": {
+          "description": "Audio channels (default: 1)",
+          "type": "number"
+        },
+        "language": {
+          "description": "Language boost",
+          "type": "string"
+        },
+        "subtitles": {
+          "description": "Include subtitle timing data",
+          "type": "boolean"
+        },
+        "pronunciation": {
+          "description": "Custom pronunciation (repeatable)",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "out": {
+          "description": "Save audio to file (uses hex decoding)",
+          "type": "string"
+        },
+        "stream": {
+          "description": "Stream raw audio to stdout",
+          "type": "boolean"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_speech_transcribe",
+    "description": "Transcribe an audio file to text (asr-1.0)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Audio file to transcribe (mp3, wav, m4a, flac, aac, opus, ogg, aiff)",
+          "type": "string"
+        },
+        "model": {
+          "description": "Model ID (default: asr-1.0)",
+          "type": "string"
+        },
+        "responseFormat": {
+          "description": "Transcription format: json, verbose_json, srt, vtt (default: json)",
+          "type": "string"
+        },
+        "language": {
+          "description": "BCP-47 language hint (zh, en, ja, ...); omit for automatic detection",
+          "type": "string"
+        },
+        "timestampLevel": {
+          "description": "Timestamp granularity: sentence, word (verbose_json / srt / vtt only)",
+          "type": "string"
+        },
+        "stream": {
+          "description": "Stream incremental text (json only; pair with --output text when piping)",
+          "type": "boolean"
+        },
+        "out": {
+          "description": "Write the result to a file instead of stdout",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ]
+    }
+  },
+  {
+    "name": "mmx_speech_voices",
+    "description": "List available system voices",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "description": "Filter voices by language (e.g. english, korean, japanese)",
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_image_generate",
+    "description": "Generate or edit images (image-01 / MiniMax-H3-Image)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Model ID: image-01 (default), image-01-live, or MiniMax-H3-Image. Other values are passed to the image-01 endpoint as-is.",
+          "type": "string"
+        },
+        "prompt": {
+          "description": "Image description",
+          "type": "string"
+        },
+        "image": {
+          "description": "H3: reference image for image editing (repeatable, 1-16; local file, URL, data URI, or mm_file:// ID).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "aspectRatio": {
+          "description": "Aspect ratio (e.g. 16:9, 1:1). image-01: ignored if --width and --height are both specified. H3: auto or X:Y (integers 1-300) between 1:3 and 3:1; cannot be combined with --size/--width/--height.",
+          "type": "string"
+        },
+        "size": {
+          "description": "H3: output size, auto (default) or WIDTHxHEIGHT (e.g. 2720x1536). Cannot be combined with --aspect-ratio/--area.",
+          "type": "string"
+        },
+        "area": {
+          "description": "H3: area level 1K, 2K, or 4K (default: 4K).",
+          "type": "string"
+        },
+        "outputFormat": {
+          "description": "H3: jpg (default), png, or webp.",
+          "type": "string"
+        },
+        "outputCompression": {
+          "description": "H3: JPEG/WEBP quality 0-100 (default: 95).",
+          "type": "number"
+        },
+        "noPromptEnhance": {
+          "description": "H3 text-to-image: disable prompt enhancement (requires --size or a concrete --aspect-ratio).",
+          "type": "boolean"
+        },
+        "n": {
+          "description": "Number of images to generate (default: 1; H3: 1-10)",
+          "type": "number"
+        },
+        "seed": {
+          "description": "Random seed for reproducible generation (same seed + prompt = identical output)",
+          "type": "number"
+        },
+        "width": {
+          "description": "Custom width in pixels. image-01: range [512, 2048], multiple of 8, overrides --aspect-ratio. H3: shorthand for --size WIDTHxHEIGHT.",
+          "type": "number"
+        },
+        "height": {
+          "description": "Custom height in pixels. image-01: range [512, 2048], multiple of 8, overrides --aspect-ratio. H3: shorthand for --size WIDTHxHEIGHT.",
+          "type": "number"
+        },
+        "promptOptimizer": {
+          "description": "Automatically optimize the prompt before generation for better results.",
+          "type": "boolean"
+        },
+        "aigcWatermark": {
+          "description": "Embed AI-generated content watermark in the output image.",
+          "type": "boolean"
+        },
+        "subjectRef": {
+          "description": "Subject reference for character consistency. Format: type=character,image=path-or-url",
+          "type": "string"
+        },
+        "out": {
+          "description": "Save image to exact file path (single image only)",
+          "type": "string"
+        },
+        "responseFormat": {
+          "description": "Response format: url (download), base64 (embed). Default: url. H3 also accepts b64_json; total area n x W x H is limited to 20 MP (png) or 80 MP (jpg/webp).",
+          "type": "string"
+        },
+        "outDir": {
+          "description": "Download images to directory",
+          "type": "string"
+        },
+        "outPrefix": {
+          "description": "Filename prefix (default: image)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    }
+  },
+  {
+    "name": "mmx_video_generate",
+    "description": "Generate a video\n  V2:   MiniMax-H3 (text/image/video/audio content, 768P/2K)\n  T2V:  Hailuo-2.3\n  I2V:  Hailuo-2.3 (default) / Hailuo-2.3-Fast (fast mode, requires --image)\n  SEF:  Hailuo-02 (requires --image and --last-frame)\n  S2V:  S2V-01 (requires --subject-image)",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "description": "Model ID. V2: MiniMax-H3. Legacy: MiniMax-Hailuo-2.3 or MiniMax-Hailuo-2.3-Fast. Auto-switched to Hailuo-02 with --last-frame, or S2V-01 with --subject-image.",
+          "type": "string"
+        },
+        "prompt": {
+          "description": "Video description",
+          "type": "string"
+        },
+        "image": {
+          "description": "Input image for image-to-video (local path or URL).",
+          "type": "string"
+        },
+        "lastFrame": {
+          "description": "Optional ending image. Legacy SEF also requires --image; MiniMax-H3 supports a last frame alone.",
+          "type": "string"
+        },
+        "subjectImage": {
+          "description": "Subject reference image for character consistency (local path or URL). Switches to S2V-01 model.",
+          "type": "string"
+        },
+        "referenceImage": {
+          "description": "H3 reference image (repeatable).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "referenceVideo": {
+          "description": "H3 reference video (repeatable; local MP4/MOV, URL, data URI, or mm_file:// ID).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "referenceAudio": {
+          "description": "H3 reference audio (repeatable; requires a reference image or video).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "duration": {
+          "description": "Output duration. H3 supports integer values from 4 to 15 (default: 5).",
+          "type": "number"
+        },
+        "resolution": {
+          "description": "H3 output resolution: 768P or 2K (default: 2K).",
+          "type": "string"
+        },
+        "ratio": {
+          "description": "H3 aspect ratio: adaptive, 21:9, 16:9, 4:3, 1:1, 3:4, or 9:16.",
+          "type": "string"
+        },
+        "callbackUrl": {
+          "description": "Webhook URL for completion notification",
+          "type": "string"
+        },
+        "download": {
+          "description": "Save video to file on completion",
+          "type": "string"
+        },
+        "noWait": {
+          "description": "Return task ID immediately without waiting",
+          "type": "boolean"
+        },
+        "async": {
+          "description": "Return task ID immediately (agent/CI mode, same as --no-wait but explicit)",
+          "type": "boolean"
+        },
+        "pollInterval": {
+          "description": "Polling interval when waiting (default: 5)",
+          "type": "number"
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    }
+  },
+  {
+    "name": "mmx_video_task_get",
+    "description": "Query video task status",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "description": "Video generation task ID",
+          "type": "string"
+        },
+        "model": {
+          "description": "Use MiniMax-H3 for Video Generation V2 tasks; defaults to the legacy V1 query.",
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_video_download",
+    "description": "Download a completed video by file ID",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "fileId": {
+          "description": "File ID to download",
+          "type": "string"
+        },
+        "out": {
+          "description": "Output file path",
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_search_query",
+    "description": "Search the web via MiniMax. Note: the underlying /v1/coding_plan/search API returns at most 10 results per call and does not currently support pagination, so refining your --q is the only way to see different results.",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "q": {
+          "description": "Search query string",
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_vision_describe",
+    "description": "Describe an image using MiniMax VLM",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "image": {
+          "description": "Local image path or URL (base64 encoded automatically)",
+          "type": "string"
+        },
+        "fileId": {
+          "description": "Pre-uploaded file ID (skips base64 conversion)",
+          "type": "string"
+        },
+        "prompt": {
+          "description": "Question about the image (default: \"Describe the image.\")",
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_quota_show",
+    "description": "Display Token Plan usage and remaining quotas",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_file_upload",
+    "description": "Upload a file to MiniMax storage",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Local path to the file",
+          "type": "string"
+        },
+        "purpose": {
+          "description": "File purpose (default: retrieval)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ]
+    }
+  },
+  {
+    "name": "mmx_file_list",
+    "description": "List uploaded files in MiniMax storage",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_file_delete",
+    "description": "Delete an uploaded file from MiniMax storage",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "fileId": {
+          "description": "ID of the file to delete",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fileId"
+      ]
+    }
+  },
+  {
+    "name": "mmx_help",
+    "description": "Show MiniMax API documentation links",
+    "input_schema": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "mmx_agent_setup",
+    "description": "Configure coding agents using a MiniMax API key and optionally install missing agents",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "description": "Agent: claude-code, codex, grok/grok-build, opencode, hermes, pi, oh-my-pi/omp, zed, deepseek-harness/dsh (repeatable)",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "apiKey": {
+          "description": "API key; reuses an existing Codex MiniMax provider Key when --api-key is omitted. Token Plan (sk-cp) and pay-as-you-go (sk-api) keys are not interchangeable",
+          "type": "string"
+        },
+        "all": {
+          "description": "Configure every supported agent",
+          "type": "boolean"
+        },
+        "model": {
+          "description": "Default model (MiniMax-M3.1-Flash, MiniMax-M4, MiniMax-M3)",
+          "type": "string"
+        },
+        "m31ContextWindow": {
+          "description": "MiniMax-M3.1-Flash window for Claude Code, Codex, and OpenCode: 512k (recommended) or 1m",
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  }
+]

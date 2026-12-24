@@ -1,0 +1,41 @@
+
+███╗   ███╗███╗   ███╗██╗  ██╗
+████╗ ████║████╗ ████║╚██╗██╔╝
+██╔████╔██║██╔████╔██║ ╚███╔╝ 
+██║╚██╔╝██║██║╚██╔╝██║ ██╔██╗ 
+██║ ╚═╝ ██║██║ ╚═╝ ██║██╔╝ ██╗
+╚═╝     ╚═╝╚═╝     ╚═╝╚═╝  ╚═╝
+
+Usage: mmx <resource> <command> [flags]
+
+Resources:
+  auth       Authentication (login, status, refresh, logout)
+  text       Text generation (chat)
+  speech     Speech synthesis and transcription (synthesize, voices, transcribe)
+  image      Image generation and editing (generate)
+  video      Video generation (generate, task get, download)
+  search     Web search (query)
+  vision     Image understanding (describe)
+  quota      Usage quotas (show)
+  config     CLI configuration (show, set, export-schema)
+  agent      External coding agent integration (setup)
+  file       File storage (upload, list, delete)
+  update     Update mmx to a newer version
+
+Global Flags:
+  --api-key <key>        API key (overrides all other auth)
+  --region <region>      API region: global (default), cn
+  --base-url <url>       API base URL (overrides region)
+  --output <format>      Output format: text, json
+  --quiet                Suppress non-essential output
+  --verbose              Print HTTP request/response details
+  --timeout <seconds>    Request timeout (default: 300)
+  --no-color             Disable ANSI colors and spinners
+  --dry-run              Show what would happen without executing
+  --non-interactive      Disable interactive prompts (CI/agent mode)
+  --version              Print version and exit
+  --help                 Show help
+
+Getting Help:
+  Add --help after any command to see its full list of options, defaults,
+  and usage examples. For example: mmx text chat --help

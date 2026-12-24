@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClicKey</string>
+    <string name="timer_channel_name">Timer</string>
+    <string name="status_sms_unread">SMS: %1$d unread</string>
+    <string name="status_timer">Timer: %1$s</string>
+    <string name="status_timer_finished">Timer finished</string>
+    <string name="status_upcoming_events">Calendar: %1$d upcoming</string>
+</resources>

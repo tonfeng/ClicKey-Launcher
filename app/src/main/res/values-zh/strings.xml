@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_sms_unread">短信: %1$d 未读</string>
+    <string name="status_timer">计时: %1$s</string>
+    <string name="status_timer_finished">计时结束</string>
+    <string name="status_upcoming_events">日程: %1$d 项临近</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知栏小图标：ClicKey 黑白标志的粗笔画版本，撑满 24dp 画布，系统着色后接近纯白 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7.3,2.9 L16.7,2.9 A4.4,4.4 0 0 1 21.1,7.3 L21.1,16.7 A4.4,4.4 0 0 1 16.7,21.1 L7.3,21.1 A4.4,4.4 0 0 1 2.9,16.7 L2.9,7.3 A4.4,4.4 0 0 1 7.3,2.9 Z"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8.6,7.8 L12.4,12 L8.6,16.2"
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M14.6,10.1 m-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M14.6,15.4 m-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0"
+        android:fillColor="#FFFFFFFF" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.clickey.launcher.MainActivity"
+    android:recognitionService="com.clickey.launcher.assistant.ClickeyRecognitionService"
+    android:sessionService="com.clickey.launcher.assistant.ClickeyAssistantSessionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true" />
